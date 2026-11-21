@@ -1,40 +1,74 @@
 import { describe, it, expect } from "vitest";
-import { calcularGrade } from "./grade";
+import { calcularGrade, calcularProgresso, curriculo, DISCIPLINAS, periodoDisciplina } from "./grade";
 
-const base = { periodo: 2, engenharia: "computacao" as const, disponibilidade: "integral" as const, aprovadas: ["BICT101","BICT102","BICT103","BICT104"], reprovadas: [], maxCreditos: 30 };
+const base = { periodo: 2, engenharia: "computacao" as const, disponibilidade: "integral" as const, aprovadas: [], reprovadas: [], maxCreditos: 30 };
 
 describe("calcularGrade", () => {
   it("prioriza disciplinas reprovadas", () => {
-    const r = calcularGrade({ ...base, aprovadas: ["BICT102","BICT103","BICT104"], reprovadas: ["BICT101"] });
-    expect(r.grade[0]?.disciplina.codigo).toBe("BICT101");
+    const r = calcularGrade({ ...base, reprovadas: ["BC001"] });
+    expect(r.grade[0]?.disciplina.codigo).toBe("BC001");
   });
-  it("não sugere disciplina sem pré-requisito", () => {
-    const r = calcularGrade({ ...base, aprovadas: [] , periodo: 1 });
-    expect(r.grade.some((s) => s.disciplina.codigo === "BICT201")).toBe(false);
+  it("não transforma conhecimentos aconselhados em pré-requisitos", () => {
+    const r = calcularGrade({ ...base, periodo: 8, maxCreditos: 999 });
+    expect(r.grade.some((s) => s.disciplina.nome === "Compiladores")).toBe(true);
   });
   it("só noite respeita turno", () => {
     const r = calcularGrade({ ...base, disponibilidade: "noite" });
+    expect(r.grade.length).toBeGreaterThan(0);
     expect(r.grade.every((s) => s.turno === "noite")).toBe(true);
   });
   it("respeita limite de créditos", () => {
     const r = calcularGrade({ ...base, maxCreditos: 10 });
     expect(r.creditos).toBeLessThanOrEqual(10);
   });
+  it("não recomenda componentes cujas normas não estão no PPC", () => {
+    const r = calcularGrade({ ...base, periodo: 10, maxCreditos: 999 });
+    expect(r.grade.some((s) => s.disciplina.nome === "Estágio Supervisionado")).toBe(false);
+    expect(r.bloqueadas.some((s) => s.disciplina.nome === "Estágio Supervisionado")).toBe(true);
+  });
 });
 
-import { calcularProgresso, curriculo, categoria } from "./grade";
-describe("calcularProgresso", () => {
-  it("sem nada aprovado faltam todos os cálculos", () => {
-    const p = calcularProgresso("computacao", [], 24);
-    const calc = p.porCategoria.find((c) => c.categoria === "calculo")!;
-    expect(calc.faltam).toBe(curriculo("computacao").filter((d) => categoria(d) === "calculo").length);
+describe("catálogo dos PPCs anexados", () => {
+  it("inclui os 23 componentes comuns e as 1200 horas do BICT", () => {
+    const comum = DISCIPLINAS.filter((d) => d.grupo === "comum");
+    expect(comum).toHaveLength(23);
+    expect(comum.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1200);
+    expect(comum.reduce((n, d) => n + d.creditos, 0)).toBe(76);
   });
-  it("tudo aprovado = 0 semestres", () => {
-    const p = calcularProgresso("civil", curriculo("civil").map((d) => d.codigo), 24);
-    expect(p.semestres).toBe(0);
+  it("inclui as 24 formativas e 19 generalistas do BICT", () => {
+    expect(DISCIPLINAS.filter((d) => d.grupo === "formativo")).toHaveLength(24);
+    expect(DISCIPLINAS.filter((d) => d.grupo === "generalista")).toHaveLength(19);
   });
-  it("cadeia de pré-requisitos limita semestres mesmo com carga alta", () => {
-    const p = calcularProgresso("computacao", [], 999);
-    expect(p.semestres).toBeGreaterThanOrEqual(4);
+  it("inclui o apêndice tecnológico completo, com 750 horas", () => {
+    const ds = DISCIPLINAS.filter((d) => d.grupo === "tecnologico");
+    expect(ds).toHaveLength(12);
+    expect(ds.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(750);
+  });
+  it("inclui as 14 opções de optativas do segundo ciclo", () => {
+    expect(DISCIPLINAS.filter((d) => d.grupo === "optativa-computacao")).toHaveLength(14);
+  });
+  it("distingue a matriz noturna da matutina", () => {
+    const desenho = DISCIPLINAS.find((d) => d.nome === "Desenho Computacional");
+    expect(desenho).toBeDefined();
+    if (!desenho) throw new Error("Disciplina ausente");
+    expect(periodoDisciplina(desenho, "integral")).toBe(1);
+    expect(periodoDisciplina(desenho, "noite")).toBe(3);
+  });
+  it("não mistura o núcleo de Computação com outras engenharias", () => {
+    expect(curriculo("civil").some((d) => d.grupo === "especifico")).toBe(false);
+    expect(curriculo("computacao").some((d) => d.nome === "Inteligência Artificial")).toBe(true);
+  });
+});
+
+describe("progresso parcial", () => {
+  it("contabiliza os cinco cálculos obrigatórios do BICT", () => {
+    expect(calcularProgresso("computacao", [], 24).porCategoria.find((c) => c.categoria === "calculo")?.faltam).toBe(5);
+  });
+  it("todas as disciplinas aprovadas zeram a carga cadastrada", () => {
+    expect(calcularProgresso("computacao", curriculo("computacao").map((d) => d.codigo), 24).semestres).toBe(0);
+  });
+  it("as três optativas de computação não são substituídas por eletivas BICT", () => {
+    const bict = DISCIPLINAS.filter((d) => d.engenharias === "bict").map((d) => d.codigo);
+    expect(calcularProgresso("computacao", bict, 24).porCategoria.find((c) => c.categoria === "optativa")?.faltam).toBe(3);
   });
 });

@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISCIPLINAS, DISPONIBILIDADES, ENGENHARIAS,
-  type Disponibilidade, type Engenharia, type Resultado, type Turno,
+  calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISPONIBILIDADES, ENGENHARIAS,
+  curriculo, GRUPO_LABEL, periodoDisciplina, type Disponibilidade, type Engenharia, type Resultado, type Turno,
 } from "@/lib/grade";
+
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -41,10 +43,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 
 function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick}
-      className={`rounded-lg border px-4 py-2.5 text-left text-sm transition ${active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:border-primary/50"}`}>
+    <Button variant="outline" type="button" onClick={onClick}
+      className={`h-auto whitespace-normal rounded-lg border px-4 py-2.5 text-left text-sm transition ${active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:border-primary/50"}`}>
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -53,14 +55,17 @@ function Index() {
   const [engenharia, setEngenharia] = useState<Engenharia>("computacao");
   const [disp, setDisp] = useState<Disponibilidade>("trabalha-manha");
   const [maxCreditos, setMaxCreditos] = useState(24);
-  const [status, setStatus] = useState<Record<string, Status>>({
-    BICT101: "aprovada", BICT102: "aprovada", BICT103: "aprovada", BICT104: "aprovada",
-    BICT201: "reprovada", BICT202: "aprovada", BICT203: "aprovada", BICT204: "aprovada",
-  });
+  const [status, setStatus] = useState<Record<string, Status>>({});
+  const [busca, setBusca] = useState("");
+  const [nucleo, setNucleo] = useState("todos");
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [calculando, setCalculando] = useState(false);
 
-  const cursadas = useMemo(() => DISCIPLINAS.filter((d) => d.periodo < periodo && d.engenharias === "bict"), [periodo]);
+  const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
+  const visiveis = useMemo(() => cursadas.filter((d) => {
+    const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return (nucleo === "todos" || d.grupo === nucleo) && normalizar(`${d.nome} ${d.codigo}`).includes(normalizar(busca));
+  }), [cursadas, nucleo, busca]);
   const aprovadasAtuais = useMemo(
     () => cursadas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
     [cursadas, status],
@@ -69,10 +74,6 @@ function Index() {
     () => calcularProgresso(engenharia, aprovadasAtuais, maxCreditos),
     [engenharia, aprovadasAtuais, maxCreditos],
   );
-  const cycle = (c: string) => setStatus((s) => {
-    const next: Status = s[c] === "aprovada" ? "reprovada" : s[c] === "reprovada" ? "pendente" : "aprovada";
-    return { ...s, [c]: next };
-  });
 
   const gerar = () => {
     setCalculando(true);
@@ -95,7 +96,7 @@ function Index() {
             A grade certa para o seu semestre.
           </h1>
           <p className="mt-4 max-w-xl text-primary-foreground/80">
-            Conte em que período você está, o que já passou, qual engenharia quer seguir e quando pode estudar. A IA monta a melhor combinação de disciplinas.
+            Conte em que período você está, o que já passou, qual engenharia quer seguir e quando pode estudar. As sugestões consideram seu histórico e a carga disponível.
           </p>
         </div>
       </header>
@@ -104,45 +105,52 @@ function Index() {
         <div className="space-y-6">
           <Step n={1} title="Seu período atual">
             <div className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5, 6].map((p) => (
+              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => (
                 <Chip key={p} active={periodo === p} onClick={() => setPeriodo(p)}>{p}º período</Chip>
               ))}
             </div>
           </Step>
 
-          <Step n={2} title="Disciplinas já cursadas">
-            {cursadas.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No 1º período ainda não há disciplinas cursadas.</p>
-            ) : (
-              <>
-                <p className="mb-4 text-sm text-muted-foreground">Toque para alternar: aprovada → reprovada → não cursada.</p>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {cursadas.map((d) => {
-                    const st = status[d.codigo] ?? "pendente";
-                    return (
-                      <button key={d.codigo} onClick={() => cycle(d.codigo)}
-                        className={`flex items-center justify-between rounded-lg border px-4 py-3 text-left text-sm transition ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
-                        <span>
-                          <span className="block font-medium">{d.nome}</span>
-                          <span className="font-mono text-xs text-muted-foreground">{d.codigo} · {d.periodo}º</span>
-                        </span>
-                        <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${st === "aprovada" ? "bg-success text-primary-foreground" : st === "reprovada" ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground"}`}>
-                          {st === "aprovada" ? "Aprovada" : st === "reprovada" ? "Reprovada" : "Não cursada"}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+          <Step n={2} title="Seu histórico de disciplinas">
+            <p className="mb-3 text-sm text-muted-foreground">PPC BICT 2017 e PPC de Computação anexado · {cursadas.length} componentes</p>
+            <div className="mb-4 grid gap-3 sm:grid-cols-2">
+              <input aria-label="Buscar disciplina" type="search" placeholder="Buscar disciplina" value={busca} onChange={(e) => setBusca(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm" />
+              <select aria-label="Filtrar núcleo" value={nucleo} onChange={(e) => setNucleo(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm">
+                <option value="todos">Todos os núcleos</option>
+                {Object.entries(GRUPO_LABEL).filter(([id]) => cursadas.some((d) => d.grupo === id)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </div>
+            <p className="mb-3 text-xs text-muted-foreground">{visiveis.length} componentes · {aprovadasAtuais.length} aprovados</p>
+            <div className="grid max-h-[560px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+              {visiveis.map((d) => {
+                const st = status[d.codigo] ?? "pendente";
+                return (
+                  <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
+                    <p className="break-words text-sm font-medium">{d.nome}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{periodoDisciplina(d, disp)}º sugerido · {d.cargaHoraria}h · {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{d.grupo ? GRUPO_LABEL[d.grupo] : ""} · {d.optativa ? "Eletiva" : "Obrigatória"}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{d.fonte} · ID local {d.codigo}</p>
+                    {d.exigeNorma && <p className="mt-1 text-xs text-muted-foreground">Requisitos definidos pelo colegiado</p>}
+                    <select aria-label={`Situação de ${d.nome} (${d.codigo})`} value={st} onChange={(e) => { const value = e.target.value as Status; setStatus((s) => ({ ...s, [d.codigo]: value })); setResultado(null); }} className="mt-3 w-full rounded-md border bg-background px-2 py-2 text-xs">
+                      <option value="pendente">Não cursada</option>
+                      <option value="aprovada">Aprovada</option>
+                      <option value="reprovada">Reprovada</option>
+                    </select>
+                  </div>
+                );
+              })}
+              {visiveis.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma disciplina encontrada.</p>}
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">Créditos conforme as tabelas das matrizes. Há divergências com algumas ementas. IDs são locais, não códigos SIGAA. Períodos são sugestões; a oferta de turmas precisa ser confirmada.</p>
           </Step>
 
           <Step n={3} title="Engenharia pretendida">
             <div className="grid gap-2 sm:grid-cols-2">
               {ENGENHARIAS.map((e) => (
-                <Chip key={e.id} active={engenharia === e.id} onClick={() => setEngenharia(e.id)}>{e.nome}</Chip>
+                <Chip key={e.id} active={engenharia === e.id} onClick={() => { setEngenharia(e.id); setNucleo("todos"); setResultado(null); }}>{e.nome}</Chip>
               ))}
             </div>
+            {engenharia !== "computacao" && <p className="mt-3 text-xs text-muted-foreground">Sem PPC específico anexado para esta engenharia; o catálogo mostra apenas os componentes do BICT.</p>}
           </Step>
 
           <Step n={4} title="Sua disponibilidade">
@@ -168,7 +176,7 @@ function Index() {
           <div className="mb-6 rounded-xl bg-hero p-6 text-primary-foreground shadow-card">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Previsão de formatura</p>
             <p className="mt-2 font-display text-4xl font-bold">
-              {progresso.semestres === 0 ? "Formado!" : `${progresso.semestres} semestre${progresso.semestres > 1 ? "s" : ""}`}
+              {progresso.semestres === 0 ? "Disciplinas concluídas" : `${progresso.semestres} semestre${progresso.semestres > 1 ? "s" : ""}`}
             </p>
             <p className="mt-1 text-sm text-primary-foreground/80">
               ≈ {(progresso.semestres / 2).toLocaleString("pt-BR")} ano(s) · {progresso.faltamDisciplinas} disciplinas · {progresso.faltamCreditos} créditos restantes
@@ -186,21 +194,21 @@ function Index() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-xs text-primary-foreground/70">Estimativa com {maxCreditos} créditos por semestre, considerando pré-requisitos.</p>
+            <p className="mt-4 text-xs text-primary-foreground/70">Estimativa parcial da carga cadastrada, com {maxCreditos} créditos por semestre. Não certifica formatura: faltam validar equivalências entre os PPCs, oferta de turmas e exigências complementares do BICT.</p>
           </div>
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <h3 className="font-display text-lg font-semibold">Resumo</h3>
             <dl className="mt-4 space-y-2 text-sm">
               <Row k="Período" v={`${periodo}º`} />
-              <Row k="Engenharia" v={ENGENHARIAS.find((e) => e.id === engenharia)!.nome.replace("Engenharia ", "")} />
-              <Row k="Horário" v={DISPONIBILIDADES.find((d) => d.id === disp)!.nome} />
+              <Row k="Engenharia" v={(ENGENHARIAS.find((e) => e.id === engenharia)?.nome ?? "").replace("Engenharia ", "")} />
+              <Row k="Horário" v={DISPONIBILIDADES.find((d) => d.id === disp)?.nome ?? ""} />
               <Row k="Reprovações" v={String(cursadas.filter((d) => status[d.codigo] === "reprovada").length)} />
               <Row k="Créditos máx." v={String(maxCreditos)} />
             </dl>
-            <button onClick={gerar} disabled={calculando}
+            <Button onClick={gerar} disabled={calculando}
               className="mt-6 w-full rounded-lg bg-accent px-4 py-3 font-semibold text-accent-foreground transition hover:brightness-95 disabled:opacity-60">
               {calculando ? "Calculando a melhor grade…" : "Gerar minha grade"}
-            </button>
+            </Button>
           </div>
         </aside>
 
@@ -223,6 +231,7 @@ function ResultadoView({ r }: { r: Resultado }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Grade recomendada</p>
+          <p className="mb-2 text-sm text-muted-foreground">Turnos do curso segundo os PPCs, não horários de turmas confirmados.</p>
           <h2 className="font-display text-3xl font-bold">{r.grade.length} disciplinas · {r.creditos} créditos</h2>
         </div>
       </div>

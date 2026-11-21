@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep source-backed curriculum data in `src/lib/catalogo-ppc.ts`, separate from scheduling logic, with local IDs and document references so missing official identifiers are never implied.
+- Use curriculum matrix tables for credits when ementas conflict; treat recommended knowledge as advisory and leave college-specific requirements unverified rather than inventing prerequisites.
+- Course-history selection must use the entire selected curriculum, independently of search filters or current semester, so advanced and repeated courses retain their status.
