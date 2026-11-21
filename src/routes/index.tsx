@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  calcularGrade, DISCIPLINAS, DISPONIBILIDADES, ENGENHARIAS,
+  calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISCIPLINAS, DISPONIBILIDADES, ENGENHARIAS,
   type Disponibilidade, type Engenharia, type Resultado, type Turno,
 } from "@/lib/grade";
 
@@ -61,6 +61,14 @@ function Index() {
   const [calculando, setCalculando] = useState(false);
 
   const cursadas = useMemo(() => DISCIPLINAS.filter((d) => d.periodo < periodo && d.engenharias === "bict"), [periodo]);
+  const aprovadasAtuais = useMemo(
+    () => cursadas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
+    [cursadas, status],
+  );
+  const progresso = useMemo(
+    () => calcularProgresso(engenharia, aprovadasAtuais, maxCreditos),
+    [engenharia, aprovadasAtuais, maxCreditos],
+  );
   const cycle = (c: string) => setStatus((s) => {
     const next: Status = s[c] === "aprovada" ? "reprovada" : s[c] === "reprovada" ? "pendente" : "aprovada";
     return { ...s, [c]: next };
@@ -157,6 +165,29 @@ function Index() {
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
+          <div className="mb-6 rounded-xl bg-hero p-6 text-primary-foreground shadow-card">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">Previsão de formatura</p>
+            <p className="mt-2 font-display text-4xl font-bold">
+              {progresso.semestres === 0 ? "Formado!" : `${progresso.semestres} semestre${progresso.semestres > 1 ? "s" : ""}`}
+            </p>
+            <p className="mt-1 text-sm text-primary-foreground/80">
+              ≈ {(progresso.semestres / 2).toLocaleString("pt-BR")} ano(s) · {progresso.faltamDisciplinas} disciplinas · {progresso.faltamCreditos} créditos restantes
+            </p>
+            <ul className="mt-5 space-y-3">
+              {progresso.porCategoria.map((c) => (
+                <li key={c.categoria}>
+                  <div className="flex justify-between text-sm">
+                    <span>{CATEGORIA_LABEL[c.categoria]}</span>
+                    <span className="font-mono">faltam {c.faltam}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-primary-foreground/20">
+                    <div className="h-full rounded-full bg-accent transition-all" style={{ width: `${c.total ? (c.feitas / c.total) * 100 : 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs text-primary-foreground/70">Estimativa com {maxCreditos} créditos por semestre, considerando pré-requisitos.</p>
+          </div>
           <div className="rounded-xl border bg-card p-6 shadow-card">
             <h3 className="font-display text-lg font-semibold">Resumo</h3>
             <dl className="mt-4 space-y-2 text-sm">

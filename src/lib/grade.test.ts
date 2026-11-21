@@ -21,3 +21,20 @@ describe("calcularGrade", () => {
     expect(r.creditos).toBeLessThanOrEqual(10);
   });
 });
+
+import { calcularProgresso, curriculo, categoria } from "./grade";
+describe("calcularProgresso", () => {
+  it("sem nada aprovado faltam todos os cálculos", () => {
+    const p = calcularProgresso("computacao", [], 24);
+    const calc = p.porCategoria.find((c) => c.categoria === "calculo")!;
+    expect(calc.faltam).toBe(curriculo("computacao").filter((d) => categoria(d) === "calculo").length);
+  });
+  it("tudo aprovado = 0 semestres", () => {
+    const p = calcularProgresso("civil", curriculo("civil").map((d) => d.codigo), 24);
+    expect(p.semestres).toBe(0);
+  });
+  it("cadeia de pré-requisitos limita semestres mesmo com carga alta", () => {
+    const p = calcularProgresso("computacao", [], 999);
+    expect(p.semestres).toBeGreaterThanOrEqual(4);
+  });
+});

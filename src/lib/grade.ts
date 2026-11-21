@@ -10,6 +10,7 @@ export interface Disciplina {
   preReq: string[];
   turnos: Turno[];
   engenharias: Engenharia[] | "bict";
+  optativa?: boolean;
 }
 
 export const ENGENHARIAS: { id: Engenharia; nome: string }[] = [
@@ -37,6 +38,7 @@ export const DISCIPLINAS: Disciplina[] = [
   { codigo: "BICT202", nome: "Álgebra Linear", periodo: 2, creditos: 4, preReq: ["BICT102"], turnos: ["tarde", "noite"], engenharias: "bict" },
   { codigo: "BICT203", nome: "Física I", periodo: 2, creditos: 6, preReq: ["BICT101"], turnos: ["manha", "tarde"], engenharias: "bict" },
   { codigo: "BICT204", nome: "Estrutura de Dados", periodo: 2, creditos: 4, preReq: ["BICT103"], turnos: ["tarde"], engenharias: "bict" },
+  { codigo: "BICT305", nome: "Química Tecnológica", periodo: 3, creditos: 4, preReq: ["BICT104"], turnos: ["manha", "noite"], engenharias: "bict" },
   { codigo: "BICT301", nome: "Cálculo III", periodo: 3, creditos: 4, preReq: ["BICT201"], turnos: ["manha", "noite"], engenharias: "bict" },
   { codigo: "BICT302", nome: "Física II", periodo: 3, creditos: 6, preReq: ["BICT203"], turnos: ["manha", "noite"], engenharias: "bict" },
   { codigo: "BICT303", nome: "Probabilidade e Estatística", periodo: 3, creditos: 4, preReq: ["BICT201"], turnos: ["tarde", "noite"], engenharias: "bict" },
@@ -53,7 +55,80 @@ export const DISCIPLINAS: Disciplina[] = [
   { codigo: "EME501", nome: "Termodinâmica", periodo: 5, creditos: 4, preReq: ["BICT302"], turnos: ["tarde", "noite"], engenharias: ["mecanica", "producao"] },
   { codigo: "EPR501", nome: "Pesquisa Operacional", periodo: 5, creditos: 4, preReq: ["BICT303", "BICT202"], turnos: ["noite"], engenharias: ["producao", "computacao"] },
   { codigo: "EPR502", nome: "Gestão da Produção", periodo: 5, creditos: 4, preReq: [], turnos: ["tarde", "noite"], engenharias: ["producao"] },
+  { codigo: "OPT01", nome: "Empreendedorismo", periodo: 3, creditos: 2, preReq: [], turnos: ["noite"], engenharias: "bict", optativa: true },
+  { codigo: "OPT02", nome: "Inglês Instrumental", periodo: 2, creditos: 2, preReq: [], turnos: ["tarde", "noite"], engenharias: "bict", optativa: true },
+  { codigo: "OPT03", nome: "Ciência de Dados", periodo: 4, creditos: 4, preReq: ["BICT303"], turnos: ["noite"], engenharias: "bict", optativa: true },
+  { codigo: "OPT04", nome: "Ética e Sociedade", periodo: 1, creditos: 2, preReq: [], turnos: ["manha", "noite"], engenharias: "bict", optativa: true },
 ];
+
+/** Créditos de optativas exigidos para formar. */
+export const CREDITOS_OPTATIVOS_EXIGIDOS = 6;
+
+export type Categoria = "calculo" | "fisica" | "quimica" | "obrigatoria" | "optativa";
+export const CATEGORIA_LABEL: Record<Categoria, string> = {
+  calculo: "Cálculo", fisica: "Física", quimica: "Química", obrigatoria: "Outras obrigatórias", optativa: "Optativas",
+};
+
+export function categoria(d: Disciplina): Categoria {
+  if (d.optativa) return "optativa";
+  if (/Cálculo|Equações Diferenciais/.test(d.nome)) return "calculo";
+  if (/Física/.test(d.nome)) return "fisica";
+  if (/Química/.test(d.nome)) return "quimica";
+  return "obrigatoria";
+}
+
+export function curriculo(eng: Engenharia): Disciplina[] {
+  return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng));
+}
+
+export interface Progresso {
+  porCategoria: { categoria: Categoria; feitas: number; total: number; faltam: number }[];
+  faltamDisciplinas: number;
+  faltamCreditos: number;
+  semestres: number;
+}
+
+/**
+ * Estima a formatura: optativas contam por créditos exigidos; semestres = maior entre
+ * créditos restantes / carga por semestre e a cadeia de pré-requisitos restante.
+ */
+export function calcularProgresso(eng: Engenharia, aprovadasLista: string[], maxCreditos: number): Progresso {
+  const aprovadas = new Set(aprovadasLista);
+  const cur = curriculo(eng);
+  const obrig = cur.filter((d) => !d.optativa);
+  const ordem: Categoria[] = ["calculo", "fisica", "quimica", "obrigatoria"];
+  const porCategoria: Progresso["porCategoria"] = ordem.map((c) => {
+    const ds = obrig.filter((d) => categoria(d) === c);
+    const feitas = ds.filter((d) => aprovadas.has(d.codigo)).length;
+    return { categoria: c, feitas, total: ds.length, faltam: ds.length - feitas };
+  });
+  const opts = cur.filter((d) => d.optativa);
+  const credOpt = opts.filter((d) => aprovadas.has(d.codigo)).reduce((a, d) => a + d.creditos, 0);
+  const faltaCredOpt = Math.max(0, CREDITOS_OPTATIVOS_EXIGIDOS - credOpt);
+  const optFeitas = opts.filter((d) => aprovadas.has(d.codigo)).length;
+  // menor número de optativas que cobre os créditos que faltam
+  const restantesOpt = opts.filter((d) => !aprovadas.has(d.codigo)).sort((a, b) => b.creditos - a.creditos);
+  let faltamOpt = 0, acc = 0;
+  for (const d of restantesOpt) { if (acc >= faltaCredOpt) break; acc += d.creditos; faltamOpt++; }
+  porCategoria.push({ categoria: "optativa", feitas: optFeitas, total: optFeitas + faltamOpt, faltam: faltamOpt });
+
+  const pendObrig = obrig.filter((d) => !aprovadas.has(d.codigo));
+  const faltamCreditos = pendObrig.reduce((a, d) => a + d.creditos, 0) + faltaCredOpt;
+  // profundidade da cadeia de pré-requisitos pendentes
+  const memo = new Map<string, number>();
+  const prof = (c: string): number => {
+    if (aprovadas.has(c)) return 0;
+    if (memo.has(c)) return memo.get(c)!;
+    const d = DISCIPLINAS.find((x) => x.codigo === c);
+    const v = 1 + Math.max(0, ...(d?.preReq ?? []).map(prof));
+    memo.set(c, v);
+    return v;
+  };
+  const cadeia = Math.max(0, ...pendObrig.map((d) => prof(d.codigo)));
+  const semestres = faltamCreditos === 0 ? 0 : Math.max(cadeia, Math.ceil(faltamCreditos / Math.max(1, maxCreditos)));
+  const faltamDisciplinas = porCategoria.reduce((a, c) => a + c.faltam, 0);
+  return { porCategoria, faltamDisciplinas, faltamCreditos, semestres };
+}
 
 export interface Perfil {
   periodo: number;
