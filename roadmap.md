@@ -4,5 +4,8 @@
 - [x] Validar seleção, recomendações e testes do catálogo (15 testes; busca, histórico e sugestões verificados na página).
 
 # Anexo do histórico
-- [ ] Adicionar seleção, substituição e remoção do arquivo do histórico.
-- [ ] Verificar o campo na página, sem alterar o histórico marcado manualmente.
+- [x] Adicionar seleção, substituição e remoção do arquivo do histórico.
+- [x] Verificar o campo na página, sem alterar o histórico marcado manualmente.
+
+# Hall por período
+- [x] Ordenar as disciplinas do hall pelo período a que pertencem, não alfabeticamente.

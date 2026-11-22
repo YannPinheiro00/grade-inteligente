@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISPONIBILIDADES, ENGENHARIAS,
   curriculo, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, ordenarPorPeriodo, periodoDisciplina, type Disponibilidade, type Disciplina, type Engenharia, type Resultado, type Turno,
@@ -60,6 +60,11 @@ function Index() {
   const [nucleo, setNucleo] = useState("todos");
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [calculando, setCalculando] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [arquivo, setArquivo] = useState<{ nome: string; tamanho: number } | null>(null);
+  const [lendo, setLendo] = useState(false);
+  const [erroArquivo, setErroArquivo] = useState<string | null>(null);
+  const [encontradas, setEncontradas] = useState<string[]>([]);
 
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
   const filtradas = useMemo(() => cursadas.filter((d) => {
@@ -83,6 +88,41 @@ function Index() {
     () => calcularProgresso(engenharia, aprovadasAtuais, maxCreditos),
     [engenharia, aprovadasAtuais, maxCreditos],
   );
+
+  const aoSelecionarArquivo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    setArquivo({ nome: f.name, tamanho: f.size });
+    setErroArquivo(null);
+    setEncontradas([]);
+    setLendo(true);
+    try {
+      const { extrairTexto, casarHistorico } = await import("@/lib/historico");
+      const { texto } = await extrairTexto(f);
+      setEncontradas(casarHistorico(texto, cursadas));
+    } catch (err) {
+      setErroArquivo(err instanceof Error ? err.message : "Não foi possível ler este arquivo.");
+    } finally {
+      setLendo(false);
+      e.target.value = "";
+    }
+  };
+
+  const removerArquivo = () => {
+    setArquivo(null);
+    setEncontradas([]);
+    setErroArquivo(null);
+    setLendo(false);
+  };
+
+  const marcarEncontradas = () => {
+    setStatus((s) => {
+      const novo = { ...s };
+      for (const c of encontradas) if (!novo[c] || novo[c] === "pendente") novo[c] = "aprovada";
+      return novo;
+    });
+    setResultado(null);
+  };
 
   const gerar = () => {
     setCalculando(true);
@@ -122,6 +162,32 @@ function Index() {
 
           <Step n={2} title="Seu histórico de disciplinas">
             <p className="mb-3 text-sm text-muted-foreground">PPC BICT 2017 e PPC de Computação anexado · {cursadas.length} componentes</p>
+            <div className="mb-4 rounded-lg border border-dashed p-4">
+              <p className="text-sm font-medium">Anexe seu histórico escolar</p>
+              <p className="mt-1 text-xs text-muted-foreground">PDF ou arquivo de texto. O arquivo fica só neste navegador — nada é enviado para nenhum servidor.</p>
+              <input ref={fileRef} type="file" accept=".pdf,.txt,.csv,application/pdf,text/plain,text/csv" className="sr-only" onChange={aoSelecionarArquivo} />
+              {!arquivo ? (
+                <Button type="button" variant="outline" className="mt-3" onClick={() => fileRef.current?.click()}>Selecionar arquivo</Button>
+              ) : (
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <span className="min-w-0 break-all font-mono text-xs">{arquivo.nome} · {(arquivo.tamanho / 1024).toFixed(0)} KB</span>
+                  <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>Trocar</Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={removerArquivo}>Remover</Button>
+                </div>
+              )}
+              {lendo && <p className="mt-2 text-xs text-muted-foreground">Lendo o arquivo…</p>}
+              {erroArquivo && <p className="mt-2 text-xs text-destructive">{erroArquivo}</p>}
+              {!lendo && !erroArquivo && arquivo && encontradas.length === 0 && (
+                <p className="mt-2 text-xs text-muted-foreground">Nenhuma disciplina do catálogo foi reconhecida no arquivo. Você pode marcar tudo manualmente abaixo.</p>
+              )}
+              {!lendo && encontradas.length > 0 && (
+                <div className="mt-3 rounded-md bg-success/10 p-3">
+                  <p className="text-xs">{encontradas.length} disciplinas do catálogo foram encontradas no arquivo.</p>
+                  <Button type="button" size="sm" className="mt-2" onClick={marcarEncontradas}>Marcar como aprovadas</Button>
+                  <p className="mt-1 text-xs text-muted-foreground">Isso preenche apenas o que está como "Não cursada". Suas marcações já feitas não mudam — confira antes de gerar a grade.</p>
+                </div>
+              )}
+            </div>
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
               <input aria-label="Buscar disciplina" type="search" placeholder="Buscar disciplina" value={busca} onChange={(e) => setBusca(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm" />
               <select aria-label="Filtrar núcleo" value={nucleo} onChange={(e) => setNucleo(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm">
