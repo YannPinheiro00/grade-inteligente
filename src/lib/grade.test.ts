@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calcularGrade, calcularProgresso, curriculo, DISCIPLINAS, periodoDisciplina } from "./grade";
+import { calcularGrade, calcularProgresso, curriculo, DISCIPLINAS, ordenarPorPeriodo, periodoDisciplina } from "./grade";
 
 const base = { periodo: 2, engenharia: "computacao" as const, disponibilidade: "integral" as const, aprovadas: [], reprovadas: [], maxCreditos: 30 };
 
@@ -82,5 +82,27 @@ describe("regras UFMA", () => {
   it("noite comporta no máximo 20 aulas semanais (4 horários × 5 dias)", () => {
     const r = calcularGrade({ ...base, periodo: 10, disponibilidade: "noite", maxCreditos: 999 });
     expect(r.aulasPorTurno.noite).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("ordenação do hall por período", () => {
+  it("lista do 1º ao último período, não em ordem alfabética", () => {
+    const cur = curriculo("computacao");
+    const ordem = ordenarPorPeriodo(cur, "integral").map((d) => d.nome);
+    const periodos = ordenarPorPeriodo(cur, "integral").map((d) => periodoDisciplina(d, "integral"));
+    expect(periodos).toEqual([...periodos].sort((a, b) => a - b));
+    expect(periodos[0]).toBe(1);
+    expect(ordem).not.toEqual([...ordem].sort((a, b) => a.localeCompare(b, "pt-BR")));
+  });
+  it("dentro do mesmo período ordena pelo nome", () => {
+    const ordem = ordenarPorPeriodo(curriculo("computacao"), "integral");
+    const primeiro = ordem[0]!;
+    const doMesmoPeriodo = ordem.filter((d) => periodoDisciplina(d, "integral") === primeiro.periodo).map((d) => d.nome);
+    expect(doMesmoPeriodo).toEqual([...doMesmoPeriodo].sort((a, b) => a.localeCompare(b, "pt-BR")));
+    expect(doMesmoPeriodo.length).toBeGreaterThan(1);
+  });
+  it("usa a matriz noturna ao ordenar para quem só estuda à noite", () => {
+    const ordem = ordenarPorPeriodo(curriculo("computacao"), "noite").map((d) => periodoDisciplina(d, "noite"));
+    expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
   });
 });

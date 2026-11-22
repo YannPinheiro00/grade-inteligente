@@ -68,6 +68,16 @@ export function periodoDisciplina(d: Disciplina, disponibilidade: Disponibilidad
   return disponibilidade === "noite" ? (d.periodoNoturno ?? d.periodo) : d.periodo;
 }
 
+/** Ordena o hall pelo período a que o componente pertence (matriz noturna quando for o caso) e, dentro do período, pelo nome. */
+export function ordenarPorPeriodo(lista: Disciplina[], disponibilidade: Disponibilidade): Disciplina[] {
+  return [...lista].sort((a, b) => {
+    const pa = periodoDisciplina(a, disponibilidade);
+    const pb = periodoDisciplina(b, disponibilidade);
+    if (pa !== pb) return pa - pb;
+    return a.nome.localeCompare(b.nome, "pt-BR");
+  });
+}
+
 export type Categoria = "calculo" | "fisica" | "quimica" | "obrigatoria" | "optativa";
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
   calculo: "Cálculo", fisica: "Física", quimica: "Química", obrigatoria: "Outras obrigatórias", optativa: "Optativas",

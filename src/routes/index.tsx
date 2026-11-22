@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISPONIBILIDADES, ENGENHARIAS,
-  curriculo, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, periodoDisciplina, type Disponibilidade, type Engenharia, type Resultado, type Turno,
+  curriculo, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, ordenarPorPeriodo, periodoDisciplina, type Disponibilidade, type Disciplina, type Engenharia, type Resultado, type Turno,
 } from "@/lib/grade";
 
 import { Button } from "@/components/ui/button";
@@ -62,10 +62,19 @@ function Index() {
   const [calculando, setCalculando] = useState(false);
 
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
-  const visiveis = useMemo(() => cursadas.filter((d) => {
+  const filtradas = useMemo(() => cursadas.filter((d) => {
     const normalizar = (v: string) => v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     return (nucleo === "todos" || d.grupo === nucleo) && normalizar(`${d.nome} ${d.codigo}`).includes(normalizar(busca));
   }), [cursadas, nucleo, busca]);
+  const porPeriodo = useMemo(() => {
+    const grupos = new Map<number, Disciplina[]>();
+    for (const d of ordenarPorPeriodo(filtradas, disp)) {
+      const p = periodoDisciplina(d, disp);
+      const lista = grupos.get(p);
+      if (lista) lista.push(d); else grupos.set(p, [d]);
+    }
+    return [...grupos.entries()].sort((a, b) => a[0] - b[0]);
+  }, [filtradas, disp]);
   const aprovadasAtuais = useMemo(
     () => cursadas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
     [cursadas, status],
@@ -120,26 +129,37 @@ function Index() {
                 {Object.entries(GRUPO_LABEL).filter(([id]) => cursadas.some((d) => d.grupo === id)).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </select>
             </div>
-            <p className="mb-3 text-xs text-muted-foreground">{visiveis.length} componentes · {aprovadasAtuais.length} aprovados</p>
-            <div className="grid max-h-[560px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
-              {visiveis.map((d) => {
-                const st = status[d.codigo] ?? "pendente";
-                return (
-                  <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
-                    <p className="break-words text-sm font-medium">{d.nome}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{periodoDisciplina(d, disp)}º sugerido · {d.cargaHoraria}h · {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{d.grupo ? GRUPO_LABEL[d.grupo] : ""} · {d.optativa ? "Eletiva" : "Obrigatória"}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{d.fonte} · ID local {d.codigo}</p>
-                    {d.exigeNorma && <p className="mt-1 text-xs text-muted-foreground">Requisitos definidos pelo colegiado</p>}
-                    <select aria-label={`Situação de ${d.nome} (${d.codigo})`} value={st} onChange={(e) => { const value = e.target.value as Status; setStatus((s) => ({ ...s, [d.codigo]: value })); setResultado(null); }} className="mt-3 w-full rounded-md border bg-background px-2 py-2 text-xs">
-                      <option value="pendente">Não cursada</option>
-                      <option value="aprovada">Aprovada</option>
-                      <option value="reprovada">Reprovada</option>
-                    </select>
+            <p className="mb-3 text-xs text-muted-foreground">{filtradas.length} componentes · {aprovadasAtuais.length} aprovados</p>
+            <div className="max-h-[560px] space-y-5 overflow-y-auto pr-1">
+              {porPeriodo.map(([p, ds]) => (
+                <div key={p}>
+                  <p className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-2 bg-card/95 py-1 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground backdrop-blur">
+                    <span className="size-1.5 rounded-full bg-accent" />
+                    {p}º período
+                    <span className="font-sans normal-case tracking-normal">· {ds.length} {ds.length === 1 ? "componente" : "componentes"}</span>
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {ds.map((d) => {
+                      const st = status[d.codigo] ?? "pendente";
+                      return (
+                        <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
+                          <p className="break-words text-sm font-medium">{d.nome}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{periodoDisciplina(d, disp)}º sugerido · {d.cargaHoraria}h · {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{d.grupo ? GRUPO_LABEL[d.grupo] : ""} · {d.optativa ? "Eletiva" : "Obrigatória"}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{d.fonte} · ID local {d.codigo}</p>
+                          {d.exigeNorma && <p className="mt-1 text-xs text-muted-foreground">Requisitos definidos pelo colegiado</p>}
+                          <select aria-label={`Situação de ${d.nome} (${d.codigo})`} value={st} onChange={(e) => { const value = e.target.value as Status; setStatus((s) => ({ ...s, [d.codigo]: value })); setResultado(null); }} className="mt-3 w-full rounded-md border bg-background px-2 py-2 text-xs">
+                            <option value="pendente">Não cursada</option>
+                            <option value="aprovada">Aprovada</option>
+                            <option value="reprovada">Reprovada</option>
+                          </select>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
-              {visiveis.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma disciplina encontrada.</p>}
+                </div>
+              ))}
+              {porPeriodo.length === 0 && <p className="py-4 text-sm text-muted-foreground">Nenhuma disciplina encontrada.</p>}
             </div>
             <p className="mt-4 text-xs text-muted-foreground">Créditos conforme as tabelas das matrizes. Há divergências com algumas ementas. IDs são locais, não códigos SIGAA. Períodos são sugestões; a oferta de turmas precisa ser confirmada.</p>
           </Step>
