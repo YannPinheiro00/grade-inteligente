@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISPONIBILIDADES, ENGENHARIAS,
-  curriculo, GRUPO_LABEL, periodoDisciplina, type Disponibilidade, type Engenharia, type Resultado, type Turno,
+  curriculo, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, periodoDisciplina, type Disponibilidade, type Engenharia, type Resultado, type Turno,
 } from "@/lib/grade";
 
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function Index() {
   const [periodo, setPeriodo] = useState(3);
   const [engenharia, setEngenharia] = useState<Engenharia>("computacao");
   const [disp, setDisp] = useState<Disponibilidade>("trabalha-manha");
-  const [maxCreditos, setMaxCreditos] = useState(24);
+  const [maxCreditos, setMaxCreditos] = useState(LIMITE_CR_UFMA);
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [busca, setBusca] = useState("");
   const [nucleo, setNucleo] = useState("todos");
@@ -168,6 +168,11 @@ function Index() {
               </label>
               <input type="range" min={8} max={36} step={2} value={maxCreditos}
                 onChange={(e) => setMaxCreditos(Number(e.target.value))} className="mt-2 w-full accent-primary" />
+              <p className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}>
+                {maxCreditos > LIMITE_CR_UFMA
+                  ? `Acima de ${LIMITE_CR_UFMA} CR: é preciso solicitar créditos extras à coordenação.`
+                  : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre sem pedido à coordenação.`}
+              </p>
             </div>
           </Step>
         </div>
@@ -242,7 +247,7 @@ function ResultadoView({ r }: { r: Resultado }) {
         <div className="grid gap-4 md:grid-cols-3">
           {turnos.map((t) => (
             <div key={t} className="rounded-xl border bg-card p-4 shadow-card">
-              <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${TURNO_CLASS[t]}`}>{TURNO_LABEL[t]}</span>
+              <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${TURNO_CLASS[t]}`}>{TURNO_LABEL[t]} <span className="text-xs font-normal opacity-75">{r.aulasPorTurno[t]}/{CAPACIDADE_TURNO[t]} aulas</span></span>
               <div className="mt-3 space-y-2">
                 {r.grade.filter((s) => s.turno === t).map((s, i) => (
                   <div key={s.disciplina.codigo} className="animate-rise rounded-lg border bg-background p-3" style={{ animationDelay: `${i * 80}ms` }}>

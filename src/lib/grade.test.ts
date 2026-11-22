@@ -10,7 +10,7 @@ describe("calcularGrade", () => {
   });
   it("não transforma conhecimentos aconselhados em pré-requisitos", () => {
     const r = calcularGrade({ ...base, periodo: 8, maxCreditos: 999 });
-    expect(r.grade.some((s) => s.disciplina.nome === "Compiladores")).toBe(true);
+    expect(r.bloqueadas.some((s) => s.disciplina.nome === "Compiladores" && s.motivo.includes("pré-requisito"))).toBe(false);
   });
   it("só noite respeita turno", () => {
     const r = calcularGrade({ ...base, disponibilidade: "noite" });
@@ -70,5 +70,17 @@ describe("progresso parcial", () => {
   it("as três optativas de computação não são substituídas por eletivas BICT", () => {
     const bict = DISCIPLINAS.filter((d) => d.engenharias === "bict").map((d) => d.codigo);
     expect(calcularProgresso("computacao", bict, 24).porCategoria.find((c) => c.categoria === "optativa")?.faltam).toBe(3);
+  });
+});
+
+describe("regras UFMA", () => {
+  it("limite padrão de 26 CR e aviso acima disso", async () => {
+    const { LIMITE_CR_UFMA } = await import("./grade");
+    expect(LIMITE_CR_UFMA).toBe(26);
+    expect(calcularGrade({ ...base, maxCreditos: 26 }).precisaCoordenacao).toBe(false);
+  });
+  it("noite comporta no máximo 20 aulas semanais (4 horários × 5 dias)", () => {
+    const r = calcularGrade({ ...base, periodo: 10, disponibilidade: "noite", maxCreditos: 999 });
+    expect(r.aulasPorTurno.noite).toBeLessThanOrEqual(20);
   });
 });

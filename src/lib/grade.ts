@@ -38,6 +38,21 @@ export const DISPONIBILIDADES: { id: Disponibilidade; nome: string; desc: string
   { id: "noite", nome: "Só à noite", desc: "Trabalho o dia todo", turnos: ["noite"] },
 ];
 
+/** UFMA: 26 CR por semestre sem pedido à coordenação. */
+export const LIMITE_CR_UFMA = 26;
+/** Horários de 50 min por dia (Guia do Estudante UFMA), seg–sex. */
+export const HORARIOS_POR_DIA: Record<Turno, number> = { manha: 6, tarde: 6, noite: 4 };
+export const DIAS_LETIVOS = 5;
+export const CAPACIDADE_TURNO: Record<Turno, number> = {
+  manha: HORARIOS_POR_DIA.manha * DIAS_LETIVOS,
+  tarde: HORARIOS_POR_DIA.tarde * DIAS_LETIVOS,
+  noite: HORARIOS_POR_DIA.noite * DIAS_LETIVOS,
+};
+/** Aulas semanais: carga horária / 15 semanas (fallback: créditos). */
+export function aulasSemanais(d: { cargaHoraria?: number; creditos: number }): number {
+  return d.cargaHoraria ? Math.ceil(d.cargaHoraria / 15) : d.creditos;
+}
+
 export const DISCIPLINAS: Disciplina[] = CATALOGO_PPC;
 
 export const GRUPO_LABEL = {
@@ -150,6 +165,8 @@ export interface Resultado {
   grade: Sugestao[];
   bloqueadas: { disciplina: Disciplina; motivo: string }[];
   creditos: number;
+  aulasPorTurno: Record<Turno, number>;
+  precisaCoordenacao: boolean;
 }
 
 /** Calcula a grade recomendada: reprovadas primeiro, depois atrasadas, depois do período, respeitando pré-requisitos, turnos e limite de créditos. */
@@ -194,10 +211,15 @@ export function calcularGrade(p: Perfil): Resultado {
   candidatas.sort((a, b) => b.prioridade - a.prioridade);
   const grade: Sugestao[] = [];
   let creditos = 0;
+  const aulasPorTurno: Record<Turno, number> = { manha: 0, tarde: 0, noite: 0 };
   for (const c of candidatas) {
     if (creditos + c.disciplina.creditos > p.maxCreditos) continue;
-    grade.push(c);
+    const aulas = aulasSemanais(c.disciplina);
+    const turno = c.disciplina.turnos.find((t) => turnosLivres.includes(t) && aulasPorTurno[t] + aulas <= CAPACIDADE_TURNO[t]);
+    if (!turno) continue;
+    aulasPorTurno[turno] += aulas;
+    grade.push({ ...c, turno });
     creditos += c.disciplina.creditos;
   }
-  return { grade, bloqueadas, creditos };
+  return { grade, bloqueadas, creditos, aulasPorTurno, precisaCoordenacao: creditos > LIMITE_CR_UFMA };
 }
