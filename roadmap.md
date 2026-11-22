@@ -9,3 +9,7 @@
 
 # Hall por período
 - [x] Ordenar as disciplinas do hall pelo período a que pertencem, não alfabeticamente.
+
+# Turno de matrícula do BICT
+- [ ] Separar turno do curso da disponibilidade e atualizar períodos e sugestões automaticamente.
+- [ ] Mostrar duração regular de 6/7 semestres e validar a correção de Desenho Computacional.

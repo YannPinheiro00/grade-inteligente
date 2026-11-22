@@ -32,3 +32,4 @@ use the editor.
 - Keep source-backed curriculum data in `src/lib/catalogo-ppc.ts`, separate from scheduling logic, with local IDs and document references so missing official identifiers are never implied.
 - Use curriculum matrix tables for credits when ementas conflict; treat recommended knowledge as advisory and leave college-specific requirements unverified rather than inventing prerequisites.
 - Course-history selection must use the entire selected curriculum, independently of search filters or current semester, so advanced and repeated courses retain their status.
+- Use the enrolled BICT course shift, not personal availability, to resolve curriculum periods and nominal duration; keep availability solely for scheduling time constraints.
