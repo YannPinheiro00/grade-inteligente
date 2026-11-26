@@ -25,6 +25,12 @@ export interface Disciplina {
   fonte?: string;
   notaTurno?: string;
   exigeNorma?: boolean;
+  /** Códigos do componente no SIGAA/UFMA (observados em históricos). */
+  codigosSigaa?: string[];
+  /** Nomes como o SIGAA escreve, quando diferem do PPC. */
+  nomesAlternativos?: string[];
+  /** Eletiva no BICT, mas obrigatória no currículo destas engenharias. */
+  obrigatoriaEm?: Engenharia[];
 }
 
 /** Duração regular prevista para o BICT por turno de matrícula. */
@@ -126,7 +132,9 @@ export function categoria(d: Disciplina): Categoria {
 }
 
 export function curriculo(eng: Engenharia): Disciplina[] {
-  return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng));
+  return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
+    (d) => (d.optativa && d.obrigatoriaEm?.includes(eng) ? { ...d, optativa: false } : d),
+  );
 }
 
 /** Carga eletiva exigida por núcleo. Eletivas só contam para o próprio núcleo. */
@@ -136,9 +144,13 @@ export interface ExigenciaEletiva {
 }
 
 export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
+  // Núcleo formativo: mínimo de 330 h (PPC BICT p. 32), descontadas as formativas obrigatórias da engenharia.
+  // Na Computação, as seis formativas obrigatórias já somam 330 h (núcleo comum de 1.530 h, PPC Computação p. 24).
+  const formativasObrigatorias = curriculo(eng)
+    .filter((d) => d.grupo === "formativo" && !d.optativa)
+    .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
   return [
-    // 330h mínimas do núcleo formativo menos as 240h formativas obrigatórias para engenharias.
-    { grupo: "formativo", horas: 90 },
+    { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
     eng === "computacao"
       ? { grupo: "optativa-computacao", horas: 180 }
       : { grupo: "generalista", horas: 720 },
@@ -366,6 +378,10 @@ export interface Perfil {
   maxPesadas?: number | null;
   /** Ajustes do próprio aluno sobre a dificuldade estimada. */
   ajustesDificuldade?: Record<string, AjusteDificuldade>;
+  /** Disciplinas cuja situação o histórico não permitiu concluir (contam como não concluídas). */
+  indeterminadas?: string[];
+  /** Disciplinas com alguma reprovação em qualquer tentativa do histórico (pesa na dificuldade). */
+  reprovacoesAnteriores?: string[];
 }
 
 export interface Sugestao {
@@ -412,6 +428,8 @@ export function calcularGrade(p: Perfil): Resultado {
   const turnosLivres = DISPONIBILIDADES.find((d) => d.id === p.disponibilidade)?.turnos ?? [];
   const concluidas = new Set([...p.aprovadas, ...(p.cursando ?? [])]);
   const reprovadas = new Set(p.reprovadas);
+  const indeterminadas = new Set(p.indeterminadas ?? []);
+  const jaReprovou = new Set([...p.reprovadas, ...(p.reprovacoesAnteriores ?? [])]);
   const cur = curriculo(p.engenharia);
   const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
   const horasFaltando = horasEletivasFaltando(p.engenharia, concluidas);
@@ -484,7 +502,11 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade -= 30;
       motivo += ` · base aconselhada pendente: ${basesPendentes.map((b) => porCodigo.get(b)?.nome ?? b).join(", ")}`;
     }
-    const dificuldade = avaliarDificuldade(d, { reprovadas, ajustes: p.ajustesDificuldade });
+    if (indeterminadas.has(d.codigo)) motivo += " · situação a confirmar no histórico";
+    const dificuldade = avaliarDificuldade(d, {
+      reprovadas: jaReprovou,
+      ajustes: p.ajustesDificuldade,
+    });
     candidatas.push({ disciplina: d, turno: turnos[0]!, turnos, prioridade, motivo, dificuldade });
   }
 

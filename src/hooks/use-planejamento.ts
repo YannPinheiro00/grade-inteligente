@@ -13,6 +13,7 @@ import {
   type TurnoCurso,
 } from "@/lib/grade";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import { SITUACAO_SIGAA_ROTULO, type SituacaoSigaa, type TentativaResumo } from "@/lib/historico";
 
 const CHAVE = "degree-path-compass:planejamento:v1";
 
@@ -27,6 +28,8 @@ interface Salvo {
   maxPesadas: number | null;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   status: Record<string, StatusDisciplina>;
+  /** Todas as tentativas lidas do histórico, por disciplina do catálogo. */
+  tentativas: Record<string, TentativaResumo[]>;
 }
 
 const PADRAO: Salvo = {
@@ -38,9 +41,39 @@ const PADRAO: Salvo = {
   maxPesadas: 3,
   ajustesDificuldade: {},
   status: {},
+  tentativas: {},
 };
 
-const STATUS_VALIDOS = new Set<StatusDisciplina>(["pendente", "aprovada", "cursando", "reprovada"]);
+const STATUS_VALIDOS = new Set<StatusDisciplina>([
+  "pendente",
+  "aprovada",
+  "cursando",
+  "reprovada",
+  "indeterminada",
+]);
+
+function validarTentativas(v: unknown): Record<string, TentativaResumo[]> {
+  const out: Record<string, TentativaResumo[]> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, lista] of Object.entries(v as Record<string, unknown>)) {
+    if (!Array.isArray(lista)) continue;
+    out[k] = lista
+      .filter(
+        (t): t is TentativaResumo =>
+          !!t &&
+          typeof t === "object" &&
+          typeof t.situacao === "string" &&
+          t.situacao in SITUACAO_SIGAA_ROTULO,
+      )
+      .map((t) => ({
+        periodoLetivo: typeof t.periodoLetivo === "string" ? t.periodoLetivo : null,
+        codigo: typeof t.codigo === "string" ? t.codigo : null,
+        situacao: t.situacao as SituacaoSigaa,
+        nota: typeof t.nota === "number" ? t.nota : null,
+      }));
+  }
+  return out;
+}
 
 /** Lê o planejamento salvo, descartando qualquer valor que não seja reconhecido. */
 function carregar(): Salvo | null {
@@ -78,6 +111,7 @@ function carregar(): Salvo | null {
         ),
       ),
       status,
+      tentativas: validarTentativas(v.tentativas),
     };
   } catch {
     return null;
@@ -89,11 +123,14 @@ export function usePlanejamento() {
   const [estado, setEstado] = useState<Salvo>(PADRAO);
   const [restaurado, setRestaurado] = useState(false);
   const carregou = useRef(false);
+  /** O aluno clicou em algum período (inclusive "prefiro não informar") nesta visita ou em uma anterior. */
+  const periodoEscolhido = useRef(false);
 
   useEffect(() => {
     const salvo = carregar();
     if (salvo) {
       setEstado(salvo);
+      periodoEscolhido.current = salvo.periodo !== PADRAO.periodo;
       setRestaurado(Object.keys(salvo.status).length > 0);
     }
     carregou.current = true;
@@ -124,6 +161,14 @@ export function usePlanejamento() {
   const aprovadas = useMemo(() => comStatus("aprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const cursando = useMemo(() => comStatus("cursando"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const reprovadas = useMemo(() => comStatus("reprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const indeterminadas = useMemo(() => comStatus("indeterminada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const reprovacoesAnteriores = useMemo(
+    () =>
+      Object.entries(estado.tentativas)
+        .filter(([, ts]) => ts.some((t) => t.situacao.startsWith("reprovado")))
+        .map(([c]) => c),
+    [estado.tentativas],
+  );
 
   const resultado = useMemo(
     () =>
@@ -138,6 +183,8 @@ export function usePlanejamento() {
         maxCreditos,
         maxPesadas,
         ajustesDificuldade,
+        indeterminadas,
+        reprovacoesAnteriores,
       }),
     [
       periodo,
@@ -150,6 +197,8 @@ export function usePlanejamento() {
       maxCreditos,
       maxPesadas,
       ajustesDificuldade,
+      indeterminadas,
+      reprovacoesAnteriores,
     ],
   );
   const progresso = useMemo(
@@ -169,9 +218,13 @@ export function usePlanejamento() {
     aprovadas,
     cursando,
     reprovadas,
+    indeterminadas,
     resultado,
     progresso,
-    setPeriodo: set("periodo"),
+    setPeriodo: (v: number | null) => {
+      periodoEscolhido.current = true;
+      setEstado((e) => ({ ...e, periodo: v }));
+    },
     setTurnoCurso: set("turnoCurso"),
     setEngenharia: set("engenharia"),
     setDisp: set("disp"),
@@ -189,6 +242,18 @@ export function usePlanejamento() {
       setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo } })),
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
       setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas } })),
+    /** Aplica o histórico conferido: situações escolhidas e todas as tentativas lidas do arquivo. */
+    aplicarHistorico: (
+      mudancas: Record<string, StatusDisciplina>,
+      tentativas: Record<string, TentativaResumo[]>,
+    ) =>
+      setEstado((e) => ({
+        ...e,
+        // Sem período escolhido (ainda no padrão), passa a estimar pelo histórico importado.
+        periodo: e.periodo === PADRAO.periodo && !periodoEscolhido.current ? null : e.periodo,
+        status: { ...e.status, ...mudancas },
+        tentativas: { ...e.tentativas, ...tentativas },
+      })),
     /** Marca como aprovadas as obrigatórias de períodos anteriores ainda não marcadas; não mexe em reprovadas nem cursando. */
     marcarPeriodosAnteriores: () =>
       setEstado((e) => {
@@ -205,7 +270,7 @@ export function usePlanejamento() {
         }
         return { ...e, status: novo };
       }),
-    limparHistorico: () => setEstado((e) => ({ ...e, status: {} })),
+    limparHistorico: () => setEstado((e) => ({ ...e, status: {}, tentativas: {} })),
   };
 }
 

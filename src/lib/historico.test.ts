@@ -1,65 +1,208 @@
 import { describe, it, expect } from "vitest";
-import { casarHistorico, lerHistorico, normalizar } from "./historico";
-import { curriculo } from "./grade";
+import {
+  casarHistorico,
+  classificarSituacao,
+  consolidarHistorico,
+  lerHistoricoSigaa,
+  lerHistoricoTexto,
+  normalizar,
+  type ItemPdf,
+  type ResultadoHistorico,
+} from "./historico";
+import { curriculo, DISCIPLINAS } from "./grade";
+import bictFormando from "./__fixtures__/historico-bict-formando.json";
+import bictAtivo from "./__fixtures__/historico-bict-ativo.json";
+import engenharia from "./__fixtures__/historico-engenharia.json";
 
-const texto = `HISTÓRICO ESCOLAR - UFMA
+const cur = curriculo("computacao");
+const consolidar = (fx: { itens: ItemPdf[] }) =>
+  consolidarHistorico(lerHistoricoSigaa(fx.itens), cur);
+const situacao = (r: ResultadoHistorico, codigo: string) =>
+  r.disciplinas.find((d) => d.codigo === codigo)?.situacao ?? "não cursada";
+const tentativas = (r: ResultadoHistorico, codigo: string) =>
+  r.disciplinas.find((d) => d.codigo === codigo)?.tentativas.map((t) => t.situacao) ?? [];
+
+describe("texto simples (leitura de reserva)", () => {
+  const texto = `HISTÓRICO ESCOLAR - UFMA
 Cálculo Diferencial ............ APROVADO 60h
 Química Geral e Inorgânica ..... APROVADO 60h
 Vetores e Geometria Analítica .. REPROVADO 60h`;
-
-describe("cruzamento do histórico anexado", () => {
-  it("encontra as disciplinas citadas no arquivo", () => {
-    const achadas = casarHistorico(texto, curriculo("computacao"));
-    expect(achadas).toContain("BC001");
-    expect(achadas).toContain("BC006");
-    expect(achadas).toContain("BC007");
+  const r = consolidarHistorico(lerHistoricoTexto(texto, cur), cur);
+  it("encontra as disciplinas e lê a situação de cada uma", () => {
+    expect(situacao(r, "BC001")).toBe("aprovada");
+    expect(situacao(r, "BC006")).toBe("aprovada");
+    expect(situacao(r, "BC007")).toBe("reprovada");
   });
   it("não inventa disciplinas que não estão no arquivo", () => {
-    expect(casarHistorico("nada constando aqui", curriculo("computacao"))).toEqual([]);
+    expect(casarHistorico("nada constando aqui", cur)).toEqual([]);
   });
   it("normaliza acentos, pontuação e espaços", () => {
     expect(normalizar("  Cálculo  Diferencial! ")).toBe("calculo diferencial");
   });
-});
-
-describe("leitura do histórico (corrigida)", () => {
-  const cur = curriculo("computacao");
-  const nome = (c: string) => cur.find((d) => d.codigo === c)?.nome;
   it("não marca a disciplina I quando o arquivo só tem a II", () => {
     const achadas = casarHistorico(
-      "Banco de Dados II APROVADO\nFísica Experimental II APROVADO\nLaboratório de Eletrônica Aplicada APROVADO\nPráticas de Leitura e Escrita em Inglês APROVADO",
-      cur,
-    ).map(nome);
-    expect(achadas).toEqual(
-      expect.arrayContaining([
-        "Banco de Dados II",
-        "Física Experimental II",
-        "Laboratório de Eletrônica Aplicada",
-        "Práticas de Leitura e Escrita em Inglês",
-      ]),
-    );
-    expect(achadas).not.toContain("Banco de Dados");
-    expect(achadas).not.toContain("Física Experimental I");
-    expect(achadas).not.toContain("Eletrônica Aplicada");
-    expect(achadas).not.toContain("Práticas de Leitura e Escrita");
-  });
-  it("lê a situação de cada disciplina", () => {
-    const itens = lerHistorico(texto, cur);
-    expect(itens.find((i) => i.codigo === "BC001")?.situacao).toBe("aprovada");
-    expect(itens.find((i) => i.codigo === "BC007")?.situacao).toBe("reprovada");
-    expect(lerHistorico("Álgebra Linear MATRICULADO", cur)[0]?.situacao).toBe("cursando");
-  });
-  it("reprovação seguida de aprovação conta como aprovada", () => {
-    const itens = lerHistorico(
-      "2023.1 Cálculo Diferencial REPROVADO\n2023.2 Cálculo Diferencial APROVADO",
+      "Banco de Dados II APROVADO\nFísica Experimental II APROVADO\nPráticas de Leitura e Escrita em Inglês APROVADO",
       cur,
     );
-    expect(itens).toEqual([{ codigo: "BC001", situacao: "aprovada", situacaoLida: true }]);
+    expect(achadas).toEqual(expect.arrayContaining(["CO009", "BC023", "BF021"]));
+    expect(achadas).not.toContain("CT004");
+    expect(achadas).not.toContain("BC019");
+    expect(achadas).not.toContain("BC004");
   });
-  it("junta palavras hifenizadas na quebra de linha", () => {
-    expect(casarHistorico("Cálculo Inte-\ngral APROVADO", cur)).toContain("BC010");
+  it("sem situação reconhecível, a disciplina fica indeterminada (nunca aprovada)", () => {
+    const sem = consolidarHistorico(lerHistoricoTexto("Álgebra Linear 60h", cur), cur);
+    expect(situacao(sem, "BC009")).toBe("indeterminada");
   });
-  it("avisa quando não conseguiu ler a situação", () => {
-    expect(lerHistorico("Álgebra Linear 60h", cur)[0]?.situacaoLida).toBe(false);
+  it("cancelamento e trancamento não contam como aprovação", () => {
+    const t = consolidarHistorico(
+      lerHistoricoTexto("Desenho Computacional CANCELADO\nÁlgebra Linear TRANCADO", cur),
+      cur,
+    );
+    expect(situacao(t, "BC003")).toBe("pendente");
+    expect(situacao(t, "BC009")).toBe("pendente");
+  });
+  it("aceita códigos e siglas da legenda do SIGAA", () => {
+    const t = consolidarHistorico(
+      lerHistoricoTexto(
+        "CCCT0096 CÁLCULO INTEGRAL 60 0.0 REPF\nCCCT0091 CÁLCULO DIFERENCIAL 60 8.0 APRN\nEECP0001 ELETRÔNICA APLICADA 60 -- MATR",
+        cur,
+      ),
+      cur,
+    );
+    expect(situacao(t, "BC010")).toBe("reprovada");
+    expect(situacao(t, "BC001")).toBe("aprovada");
+    expect(situacao(t, "CT001")).toBe("em_andamento");
+  });
+});
+
+describe("situações do SIGAA", () => {
+  it("distingue os tipos de reprovação", () => {
+    expect(classificarSituacao("REPROVADO POR MÉDIA E POR FALTAS")).toBe("reprovado_media_falta");
+    expect(classificarSituacao("REPROVADO POR FALTAS")).toBe("reprovado_falta");
+    expect(classificarSituacao("REPF")).toBe("reprovado_falta");
+    expect(classificarSituacao("REPROVADO")).toBe("reprovado");
+    expect(classificarSituacao("CUMPRIU")).toBe("cumpriu");
+    expect(classificarSituacao("CANCELADO")).toBe("cancelado");
+    expect(classificarSituacao("??")).toBe("desconhecida");
+  });
+});
+
+describe("históricos SIGAA reais (anonimizados)", () => {
+  const formando = consolidar(bictFormando as { itens: ItemPdf[] });
+  const ativo = consolidar(bictAtivo as { itens: ItemPdf[] });
+  const eng = consolidar(engenharia as { itens: ItemPdf[] });
+
+  it("lê todas as linhas da tabela e o cabeçalho do curso", () => {
+    const l1 = lerHistoricoSigaa((bictFormando as { itens: ItemPdf[] }).itens);
+    const l2 = lerHistoricoSigaa((bictAtivo as { itens: ItemPdf[] }).itens);
+    const l3 = lerHistoricoSigaa((engenharia as { itens: ItemPdf[] }).itens);
+    expect([l1.tentativas.length, l2.tentativas.length, l3.tentativas.length]).toEqual([
+      52, 76, 46,
+    ]);
+    expect([...l1.avisos, ...l2.avisos, ...l3.avisos]).toEqual([]);
+    expect(l1.cabecalho.curriculo).toBe("25 - 2017.2");
+    expect(l3.cabecalho.curso).toMatch(/ENGENHARIA DA COMPUTAÇÃO/);
+    expect(l3.equivalencias).toHaveLength(11);
+    expect(l3.pendentes).toHaveLength(20);
+    expect(l1.tentativas.every((t) => t.situacao !== "desconhecida")).toBe(true);
+  });
+
+  it("aprovação depois de reprovações conta como aprovada e preserva as tentativas", () => {
+    expect(situacao(formando, "BC001")).toBe("aprovada");
+    expect(tentativas(formando, "BC001")).toEqual(["reprovado", "aprovado"]);
+    expect(situacao(ativo, "BC010")).toBe("aprovada");
+    expect(situacao(ativo, "BF010")).toBe("aprovada");
+  });
+
+  it("reprovações sem aprovação continuam reprovadas", () => {
+    expect(situacao(ativo, "BC018")).toBe("reprovada");
+    expect(tentativas(ativo, "BC018")).toEqual(["reprovado", "reprovado"]);
+    expect(situacao(ativo, "CT001")).toBe("reprovada");
+  });
+
+  it("três registros: reprovação, reprovação por média e falta e matrícula atual → em andamento", () => {
+    expect(situacao(ativo, "BF009")).toBe("em_andamento");
+    expect(tentativas(ativo, "BF009")).toEqual([
+      "reprovado_media_falta",
+      "reprovado",
+      "matriculado",
+    ]);
+  });
+
+  it("situação quebrada em duas linhas não contamina a linha vizinha", () => {
+    // Funções de Várias Variáveis (aprovada) fica acima de uma reprovação de outro curso.
+    expect(situacao(ativo, "BC017")).toBe("aprovada");
+  });
+
+  it("cancelamento não é aprovação", () => {
+    expect(situacao(ativo, "CT010")).toBe("pendente");
+    expect(situacao(ativo, "CE004")).toBe("pendente");
+    expect(situacao(formando, "BF006")).toBe("pendente");
+  });
+
+  it("aprovação só em componente de outro código, sem equivalência, fica indeterminada", () => {
+    const algebra = ativo.disciplinas.find((d) => d.codigo === "BC009");
+    expect(algebra?.situacao).toBe("indeterminada");
+    expect(algebra?.pendenteNoSigaa).toBe(true);
+  });
+
+  it("usa as equivalências registradas no histórico", () => {
+    expect(situacao(ativo, "BC006")).toBe("aprovada"); // CCCT0004 por DEQU0160
+    expect(situacao(ativo, "BC016")).toBe("aprovada"); // CCCT0097 por DEMA0251
+    expect(situacao(ativo, "BC023")).toBe("aprovada"); // CCCT0025 por DEFI0161
+    expect(situacao(eng, "CT007")).toBe("aprovada"); // EECP0007 por CCCT0084
+    expect(situacao(eng, "BC020")).toBe("aprovada"); // CCCT0022 por DEIN0117
+  });
+
+  it("reconhece nomes do SIGAA diferentes do PPC", () => {
+    expect(situacao(formando, "BC012")).toBe("aprovada"); // Fundamentos de Computação
+    expect(situacao(formando, "BF013")).toBe("aprovada"); // Algoritmos e Estrutura de Dados I
+    expect(situacao(eng, "CO013")).toBe("aprovada"); // Tópicos I - Interface Humano-Computador
+  });
+
+  it("lista de pendentes do SIGAA nunca vira aprovação", () => {
+    for (const c of [
+      "CE001",
+      "CE002",
+      "CE004",
+      "CE005",
+      "CE006",
+      "CE007",
+      "CE008",
+      "CE012",
+      "CE018",
+      "CT001",
+      "CT006",
+      "BF006",
+      "BF007",
+      "CT013",
+    ]) {
+      expect(situacao(eng, c), c).toBe("pendente");
+    }
+    for (const c of ["CE009", "CE011", "CE015"]) expect(situacao(eng, c), c).toBe("em_andamento");
+  });
+
+  it("atividades complementares do BICT não contam como as da engenharia", () => {
+    expect(situacao(formando, "BC025")).toBe("aprovada");
+    expect(situacao(formando, "CE019")).toBe("não cursada");
+    expect(situacao(eng, "CE019")).toBe("pendente");
+  });
+
+  it("componente de outro curso com nome parecido não marca disciplina do catálogo", () => {
+    expect(situacao(ativo, "BG004")).toBe("não cursada"); // Gestão de Projetos x ...de Sistemas de Transporte
+    expect(ativo.foraDoCatalogo.map((t) => t.codigo)).toContain("ENGT0009");
+  });
+
+  it("nenhum conflito com a lista de pendentes do próprio SIGAA", () => {
+    for (const r of [formando, ativo, eng]) {
+      const conflitos = r.disciplinas.filter((d) => d.pendenteNoSigaa && d.situacao === "aprovada");
+      expect(conflitos).toEqual([]);
+    }
+  });
+
+  it("todas as disciplinas citadas existem no catálogo", () => {
+    const codigos = new Set(DISCIPLINAS.map((d) => d.codigo));
+    for (const r of [formando, ativo, eng])
+      expect(r.disciplinas.every((d) => codigos.has(d.codigo))).toBe(true);
   });
 });

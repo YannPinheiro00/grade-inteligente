@@ -52,10 +52,28 @@ describe("calcularGrade", () => {
 
 describe("catálogo dos PPCs anexados", () => {
   it("inclui os 23 componentes comuns e as 1200 horas do BICT", () => {
-    const comum = DISCIPLINAS.filter((d) => d.grupo === "comum");
+    const comum = DISCIPLINAS.filter(
+      (d) => d.grupo === "comum" && d.engenharias === "bict" && d.creditos > 0,
+    );
     expect(comum).toHaveLength(23);
     expect(comum.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1200);
     expect(comum.reduce((n, d) => n + d.creditos, 0)).toBe(76);
+  });
+  it("inclui TCC e atividades complementares do BICT (150 h, como o SIGAA exige)", () => {
+    const atividades = DISCIPLINAS.filter((d) => ["BC024", "BC025"].includes(d.codigo));
+    expect(atividades.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(150);
+  });
+  it("na Computação, o núcleo comum das engenharias soma 1.530 h + TCIC I (PPC Computação p. 24)", () => {
+    const cur = curriculo("computacao");
+    const nucleo = cur.filter(
+      (d) =>
+        (d.grupo === "comum" && d.engenharias === "bict" && d.creditos > 0) ||
+        (d.grupo === "formativo" && !d.optativa),
+    );
+    expect(nucleo.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1530);
+    expect(cur.find((d) => d.codigo === "CT013")?.cargaHoraria).toBe(30);
+    expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(false);
+    expect(curriculo("civil").find((d) => d.codigo === "BF006")?.optativa).toBe(true);
   });
   it("inclui as 24 formativas e 19 generalistas do BICT", () => {
     expect(DISCIPLINAS.filter((d) => d.grupo === "formativo")).toHaveLength(24);
@@ -213,9 +231,12 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
   it("respeita o teto de horas eletivas por núcleo", () => {
     const r = calcularGrade({
       ...base,
+      engenharia: "civil",
       periodo: 5,
       disponibilidade: "integral",
-      aprovadas: obrigatoriasAntes(5, "matutino"),
+      aprovadas: curriculo("civil")
+        .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < 5)
+        .map((d) => d.codigo),
       maxCreditos: 999,
     });
     const formativas = r.grade.filter(
@@ -224,7 +245,18 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
     const horas = formativas.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0);
     expect(horas).toBeGreaterThan(0);
     expect(horas - (formativas.at(-1)?.disciplina.cargaHoraria ?? 0)).toBeLessThan(90);
-    expect(r.grade.some((s) => s.disciplina.grupo === "generalista")).toBe(false);
+    const comp = calcularGrade({
+      ...base,
+      periodo: 5,
+      disponibilidade: "integral",
+      aprovadas: obrigatoriasAntes(5, "matutino"),
+      maxCreditos: 999,
+    });
+    // Na Computação as 330 h formativas já são obrigatórias: nenhuma eletiva formativa é sugerida.
+    expect(
+      comp.grade.some((s) => s.disciplina.optativa && s.disciplina.grupo === "formativo"),
+    ).toBe(false);
+    expect(comp.grade.some((s) => s.disciplina.grupo === "generalista")).toBe(false);
   });
   it("não sugere optativas do 2º ciclo para quem está no início do curso", () => {
     const r = calcularGrade({
@@ -359,5 +391,34 @@ describe("limite de disciplinas pesadas", () => {
   it("Libras não é confundida com Processamento de Sinais", () => {
     const libras = DISCIPLINAS.find((d) => d.nome === "Linguagem Brasileira de Sinais")!;
     expect(avaliarDificuldade(libras).pesada).toBe(false);
+  });
+});
+
+describe("histórico importado no motor", () => {
+  it("disciplina a confirmar continua elegível e vem sinalizada", () => {
+    const r = calcularGrade({
+      ...base,
+      periodo: 2,
+      disponibilidade: "integral",
+      aprovadas: ["BC001"],
+      indeterminadas: ["BC009"],
+      maxCreditos: 999,
+    });
+    const algebra = r.grade.find((s) => s.disciplina.codigo === "BC009");
+    expect(algebra?.motivo).toContain("situação a confirmar");
+  });
+  it("reprovação em tentativa anterior pesa na dificuldade mesmo depois de aprovada em outra", () => {
+    const comHistorico = calcularGrade({
+      ...base,
+      periodo: 7,
+      disponibilidade: "noite",
+      aprovadas: curriculo("computacao")
+        .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < 7)
+        .map((d) => d.codigo),
+      reprovacoesAnteriores: ["CE003"],
+      maxCreditos: 999,
+    });
+    const cg = comHistorico.grade.find((s) => s.disciplina.codigo === "CE003");
+    expect(cg?.dificuldade.motivos).toContain("você já reprovou");
   });
 });

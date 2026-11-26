@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SeletorDificuldade, SeletorStatus } from "@/components/planejamento/basicos";
+import { descreverTentativas, type TentativaResumo } from "@/lib/historico";
 import {
   exigenciasEletivas,
   horasEletivasFaltando,
@@ -20,7 +21,8 @@ import {
   type LigacaoBase,
 } from "@/lib/trilha-computacao";
 
-export type StatusDisciplina = "pendente" | "aprovada" | "cursando" | "reprovada";
+/** "indeterminada": o histórico não permite concluir a situação (ex.: aprovação sem equivalência registrada). */
+export type StatusDisciplina = "pendente" | "aprovada" | "cursando" | "reprovada" | "indeterminada";
 
 interface Props {
   disciplinas: Disciplina[];
@@ -29,6 +31,8 @@ interface Props {
   /** O período não foi informado: `periodoAtual` é a estimativa pelo histórico. */
   periodoEstimado?: boolean;
   status: Record<string, StatusDisciplina>;
+  /** Tentativas lidas do histórico, por disciplina. */
+  tentativas?: Record<string, TentativaResumo[]>;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
   sugestoes: Sugestao[];
@@ -50,6 +54,7 @@ const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
   { id: "aprovada", nome: "Aprovada" },
   { id: "cursando", nome: "Cursando" },
   { id: "reprovada", nome: "Reprovada" },
+  { id: "indeterminada", nome: "A confirmar" },
 ];
 
 function usePrefereMenosMovimento(): boolean {
@@ -78,6 +83,7 @@ export function TrilhaComputacao({
   periodoAtual,
   periodoEstimado = false,
   status,
+  tentativas = {},
   ajustesDificuldade,
   onAjustarDificuldade,
   sugestoes,
@@ -288,6 +294,10 @@ export function TrilhaComputacao({
           Reprovada
         </span>
         <span className="inline-flex items-center gap-1.5">
+          <span className="size-2.5 rounded-sm border border-dashed border-accent-foreground/60 bg-accent/30" />{" "}
+          A confirmar
+        </span>
+        <span className="inline-flex items-center gap-1.5">
           <span className="size-2.5 rounded-sm border bg-card" /> A cursar
         </span>
         <span className="inline-flex items-center gap-1.5">
@@ -345,6 +355,16 @@ export function TrilhaComputacao({
               </button>
             )}
           </div>
+          {(tentativas[discAtiva.codigo]?.length ?? 0) > 0 && (
+            <p className="mt-2 text-muted-foreground">
+              <span className="font-medium text-foreground">
+                {tentativas[discAtiva.codigo]!.length}{" "}
+                {tentativas[discAtiva.codigo]!.length === 1 ? "registro" : "registros"} no
+                histórico:
+              </span>{" "}
+              {descreverTentativas(tentativas[discAtiva.codigo]!)}
+            </p>
+          )}
           {selecionado === discAtiva.codigo && !animando && (
             <div
               className="mt-2.5 flex flex-wrap items-center gap-1.5"
@@ -453,7 +473,8 @@ export function TrilhaComputacao({
                   <div className="space-y-2">
                     {col.disciplinas.map((d) => {
                       const st = status[d.codigo] ?? "pendente";
-                      const sugerida = st === "pendente" && sugeridasSet.has(d.codigo);
+                      const sugerida =
+                        (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
                       const semBase =
                         st === "pendente" &&
                         !sugerida &&
@@ -470,9 +491,11 @@ export function TrilhaComputacao({
                             ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
                             : st === "reprovada"
                               ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
-                              : sugerida
-                                ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
-                                : "border-border bg-card text-foreground hover:border-primary/50";
+                              : st === "indeterminada"
+                                ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
+                                : sugerida
+                                  ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
+                                  : "border-border bg-card text-foreground hover:border-primary/50";
 
                       const rotulo =
                         st === "aprovada"
@@ -481,11 +504,13 @@ export function TrilhaComputacao({
                             ? "Cursando"
                             : st === "reprovada"
                               ? "Reprovada"
-                              : sugerida
-                                ? "Sugerida"
-                                : semBase
-                                  ? "Falta base"
-                                  : "A cursar";
+                              : st === "indeterminada"
+                                ? "A confirmar"
+                                : sugerida
+                                  ? "Sugerida"
+                                  : semBase
+                                    ? "Falta base"
+                                    : "A cursar";
 
                       return (
                         <button
