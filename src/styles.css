@@ -150,3 +150,14 @@
 @utility animate-trilha-flow { animation: trilha-flow 1.15s linear infinite; }
 @utility animate-trilha-draw { animation: trilha-draw 0.55s ease-out both; }
 @utility animate-trilha-pulse { animation: trilha-pulse 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
