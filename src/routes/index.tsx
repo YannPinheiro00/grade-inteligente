@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DISPONIBILIDADES, DURACAO_BICT, ENGENHARIAS, LIMITE_CR_UFMA } from "@/lib/grade";
+import {
+  DISPONIBILIDADES,
+  DURACAO_BICT,
+  DURACAO_TRILHA,
+  ENGENHARIAS,
+  LIMITE_CR_UFMA,
+} from "@/lib/grade";
 import { usePlanejamento } from "@/hooks/use-planejamento";
 import { TrilhaComputacao } from "@/components/TrilhaComputacao";
 import { Chip, Step } from "@/components/planejamento/basicos";
@@ -66,8 +72,8 @@ function Index() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-8 px-4 pb-28 pt-8 sm:px-6 lg:pb-10 lg:pt-10">
-        <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+      <main className="space-y-8 pb-28 pt-8 lg:pb-10 lg:pt-10">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0 space-y-6">
             {plano.restaurado && (
               <div
@@ -83,7 +89,7 @@ function Index() {
 
             <Step n={1} title="Seu período atual e turno no BICT">
               <div className="flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => (
+                {Array.from({ length: DURACAO_TRILHA[turnoCurso] }, (_, i) => i + 1).map((p) => (
                   <Chip key={p} active={periodo === p} onClick={() => plano.setPeriodo(p)}>
                     {p}º período
                   </Chip>
@@ -110,7 +116,8 @@ function Index() {
                         {t === "matutino" ? "Matutino" : "Noturno"}
                       </span>
                       <span className="text-xs opacity-75">
-                        Duração regular prevista: {DURACAO_BICT[t]} semestres
+                        BICT em {DURACAO_BICT[t]} semestres · trilha até a Engenharia em{" "}
+                        {DURACAO_TRILHA[t]}
                       </span>
                     </Chip>
                   ))}
@@ -158,20 +165,13 @@ function Index() {
                 onAplicar={plano.aplicarHistorico}
               />
               {engenharia === "computacao" ? (
-                <TrilhaComputacao
-                  disciplinas={cursadas}
-                  turnoCurso={turnoCurso}
-                  periodoAtual={resultado.periodoReferencia}
-                  periodoEstimado={resultado.periodoEstimado}
-                  status={status}
-                  tentativas={plano.tentativas}
-                  ajustesDificuldade={ajustesDificuldade}
-                  onAjustarDificuldade={plano.ajustarDificuldade}
-                  sugestoes={resultado.grade}
-                  onAlterarStatus={plano.alterarStatus}
-                  onMarcarAnteriores={plano.marcarPeriodosAnteriores}
-                  onLimparTudo={plano.limparHistorico}
-                />
+                <p className="mb-4 rounded-md bg-muted px-3 py-2 text-xs">
+                  Você também pode marcar a situação de cada disciplina direto no{" "}
+                  <a href="#fluxograma" className="font-medium underline underline-offset-2">
+                    fluxograma da trilha
+                  </a>
+                  , logo depois dos passos.
+                </p>
               ) : (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
                   <span>A trilha visual está disponível para Engenharia de Computação (UFMA).</span>
@@ -291,7 +291,34 @@ function Index() {
           </aside>
         </div>
 
-        <section id="resultado" className="scroll-mt-6" aria-live="polite">
+        {engenharia === "computacao" && (
+          <section
+            id="fluxograma"
+            className="mx-auto max-w-[1800px] scroll-mt-6 px-4 sm:px-6"
+            aria-label="Fluxograma da trilha"
+          >
+            <TrilhaComputacao
+              disciplinas={cursadas}
+              turnoCurso={turnoCurso}
+              periodoAtual={resultado.periodoReferencia}
+              periodoEstimado={resultado.periodoEstimado}
+              status={status}
+              tentativas={plano.tentativas}
+              ajustesDificuldade={ajustesDificuldade}
+              onAjustarDificuldade={plano.ajustarDificuldade}
+              sugestoes={resultado.grade}
+              onAlterarStatus={plano.alterarStatus}
+              onMarcarAnteriores={plano.marcarPeriodosAnteriores}
+              onLimparTudo={plano.limparHistorico}
+            />
+          </section>
+        )}
+
+        <section
+          id="resultado"
+          className="mx-auto max-w-6xl scroll-mt-6 px-4 sm:px-6"
+          aria-live="polite"
+        >
           <ResultadoGrade r={resultado} />
         </section>
       </main>

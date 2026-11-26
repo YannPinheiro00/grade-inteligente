@@ -99,9 +99,42 @@ describe("catálogo dos PPCs anexados", () => {
     expect(desenho).toBeDefined();
     if (!desenho) throw new Error("Disciplina ausente");
     expect(periodoDisciplina(desenho, "matutino")).toBe(1);
-    expect(periodoDisciplina(desenho, "noturno")).toBe(2);
+    expect(periodoDisciplina(desenho, "noturno")).toBe(3); // PPC BICT, Tabela 3
     expect(DURACAO_BICT.matutino).toBe(6);
     expect(DURACAO_BICT.noturno).toBe(7);
+  });
+  it("noturno: BICT em 7 semestres com até 360 h, nada antecipado, engenharia do 8º ao 11º", () => {
+    const cur = curriculo("computacao").filter((d) => !d.optativa);
+    const horas = new Map<number, number>();
+    for (const d of cur) {
+      expect(periodoDisciplina(d, "noturno"), d.nome).toBeGreaterThanOrEqual(
+        periodoDisciplina(d, "matutino"),
+      );
+      if (d.creditos > 0 && d.grupo !== "especifico") {
+        const p = periodoDisciplina(d, "noturno");
+        horas.set(p, (horas.get(p) ?? 0) + (d.cargaHoraria ?? 0));
+      }
+    }
+    expect(Math.max(...horas.keys())).toBe(7);
+    expect(Math.max(...horas.values())).toBeLessThanOrEqual(360);
+    const especifico = cur
+      .filter((d) => d.grupo === "especifico")
+      .map((d) => periodoDisciplina(d, "noturno"));
+    expect(Math.min(...especifico)).toBe(8);
+    expect(Math.max(...especifico)).toBe(11);
+  });
+  it("noturno: as bases da trilha vêm antes (ou no mesmo período, quando já era assim no matutino)", () => {
+    const cur = curriculo("computacao").filter((d) => !d.optativa);
+    const por = new Map(cur.map((d) => [d.codigo, d]));
+    for (const l of listarLigacoesTrilha(cur, "noturno").filter((l) => l.tipo !== "complementar")) {
+      const de = por.get(l.de)!,
+        para = por.get(l.para)!;
+      const mesmo = periodoDisciplina(de, "matutino") === periodoDisciplina(para, "matutino");
+      expect(
+        periodoDisciplina(de, "noturno") + (mesmo ? 0 : 1),
+        `${de.nome} → ${para.nome}`,
+      ).toBeLessThanOrEqual(periodoDisciplina(para, "noturno"));
+    }
   });
   it("não mistura o núcleo de Computação com outras engenharias", () => {
     expect(curriculo("civil").some((d) => d.grupo === "especifico")).toBe(false);
@@ -196,13 +229,13 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
       .filter((d) => !d.optativa && periodoDisciplina(d, turno) < p)
       .map((d) => d.codigo);
 
-  it("5º período noturno em dia recebe disciplinas do tecnológico, não eletivas do BICT", () => {
+  it("6º período noturno em dia recebe disciplinas do tecnológico, não eletivas do BICT", () => {
     const r = calcularGrade({
       ...base,
-      periodo: 5,
+      periodo: 6,
       turnoCurso: "noturno",
       disponibilidade: "noite",
-      aprovadas: obrigatoriasAntes(5, "noturno"),
+      aprovadas: obrigatoriasAntes(6, "noturno"),
       maxCreditos: 26,
     });
     expect(r.grade.some((s) => s.disciplina.grupo === "tecnologico")).toBe(true);
