@@ -35,9 +35,10 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 
 - Semestres e setas seguem a trilha formativa oficial (`docs/trilha/trilha-formativa-bict-computacao.jpg`).
 - Ligações: **PPC** (conhecimento prévio citado no PPC), **trilha formativa** (seta da imagem oficial) e **complementar** (sugestão do app, tracejada). PPC e trilha contam como base aconselhada no motor; nenhuma bloqueia a matrícula.
-- Aparece inteiro, sem barra de rolagem: lado a lado a partir de 1024 px (o fluxograma ocupa a largura da página) e com os períodos empilhados em telas menores.
+- Sempre na horizontal e inteiro, sem barra de rolagem: os períodos ficam lado a lado na largura da página; em telas estreitas o conjunto é reduzido proporcionalmente (o percentual aparece acima do fluxograma).
 - Turno noturno: o núcleo comum segue a Tabela 3 do PPC do BICT (p. 40–41), com Desenho Computacional no 2º período conforme o curso; o restante do BICT é distribuído em 7 semestres (até 360 h de aulas por semestre), nunca antes do período matutino e sempre depois das bases; a Engenharia vai do 8º ao 11º semestre.
-- Cada cartão traz a cor da categoria da legenda da trilha (obrigatória do BICT, obrigatória das engenharias, eletiva do BICT para a Computação, Engenharia da Computação, atividades).
+- Cada cartão traz a cor da categoria da legenda da trilha: amarelo = obrigatória do BICT; roxo = obrigatória das engenharias, necessária para formar no BICT; azul = obrigatória da Computação cursada durante o BICT; verde = Engenharia da Computação; vermelho = TCC, estágio e atividades.
+- Optativa I, II e III aparecem como vagas genéricas no 10º período (11º no noturno); cada optativa do 2º ciclo aprovada ou em curso preenche uma vaga.
 - O BICT tem um único TCC (60 h); "Trabalho de Contextualização e Integração Curricular" é tratado como esse mesmo componente. TCC I e II existem só na Engenharia.
 
 ## Regras do motor de recomendação

@@ -58,15 +58,15 @@ export function faixaColuna(disciplinas: Disciplina[]): FaixaTrilha {
 export type CategoriaTrilha =
   | "obrigatoria-bict"
   | "obrigatoria-engenharias"
-  | "eletiva-computacao"
+  | "computacao-no-bict"
   | "engenharia-computacao"
   | "atividade"
   | "optativa";
 
 export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "Obrigatória para o BICT",
-  "obrigatoria-engenharias": "Obrigatória para as engenharias",
-  "eletiva-computacao": "Eletiva do BICT para a Computação",
+  "obrigatoria-engenharias": "Obrigatória das engenharias (necessária para formar no BICT)",
+  "computacao-no-bict": "Obrigatória da Computação, cursada no BICT",
   "engenharia-computacao": "Disciplina da Engenharia da Computação",
   atividade: "TCC, estágio ou atividades complementares",
   optativa: "Optativa",
@@ -76,15 +76,15 @@ export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
 export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "#e9c46a",
   "obrigatoria-engenharias": "#a78bcf",
-  "eletiva-computacao": "#6fa8dc",
+  "computacao-no-bict": "#6fa8dc",
   "engenharia-computacao": "#6aa84f",
   atividade: "#e07a7a",
   optativa: "#b8b8b8",
 };
 
-/** Roxo na trilha: obrigatórias para as engenharias. */
+/** Roxo na trilha: necessárias para formar no BICT e obrigatórias para as engenharias de 2º ciclo. */
 const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
-/** Azul na trilha fora do subnúcleo tecnológico (Eletricidade Aplicada aparece em azul na imagem). */
+/** Azul na trilha fora do subnúcleo tecnológico: obrigatórias da Computação cursadas durante o BICT. */
 const ELETIVAS_COMPUTACAO = new Set(["BF011"]);
 
 export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
@@ -96,7 +96,7 @@ export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
     ELETIVAS_COMPUTACAO.has(d.codigo) ||
     d.trilhaEm?.includes("computacao")
   ) {
-    return "eletiva-computacao";
+    return "computacao-no-bict";
   }
   if (d.grupo === "especifico") return "engenharia-computacao";
   return "optativa";

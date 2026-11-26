@@ -30,10 +30,12 @@ export interface Disciplina {
   /** Nomes como o SIGAA escreve, quando diferem do PPC. */
   nomesAlternativos?: string[];
   /**
-   * Eletiva do BICT que integra a trilha formativa destas engenharias ("eletiva do BICT para a
-   * Computação"): aparece no fluxograma e conta na previsão do percurso, sem ser obrigatória do BICT.
+   * Eletiva no BICT, mas obrigatória para estas engenharias e cursada durante o BICT (azul na trilha
+   * formativa da Computação): entra no fluxograma, no motor e na previsão.
    */
   trilhaEm?: Engenharia[];
+  /** Vaga genérica (Optativa I, II, III) preenchida por qualquer optativa do 2º ciclo. */
+  vagaOptativa?: boolean;
 }
 
 /** Duração regular prevista para o BICT por turno de matrícula. */
@@ -157,8 +159,9 @@ export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
     .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
   return [
     { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
+    // Computação: as 180 h de optativas estão nas vagas Optativa I, II e III da trilha.
     eng === "computacao"
-      ? { grupo: "optativa-computacao", horas: 180 }
+      ? { grupo: "optativa-computacao", horas: 0 }
       : { grupo: "generalista", horas: 720 },
   ];
 }
@@ -572,4 +575,36 @@ export function calcularGrade(p: Perfil): Resultado {
     periodoEstimado,
     pesadas,
   };
+}
+
+/**
+ * Preenche as vagas Optativa I, II e III com as optativas do 2º ciclo aprovadas (e depois as em curso).
+ * Situações marcadas manualmente nas vagas são respeitadas.
+ */
+export function preencherVagasOptativas<S extends string>(
+  status: Record<string, S | undefined>,
+  eng: Engenharia,
+  rotulos: { aprovada: S; cursando: S; pendente: S },
+): Record<string, S | undefined> {
+  const cur = curriculo(eng);
+  const vagas = cur.filter((d) => d.vagaOptativa);
+  if (!vagas.length) return status;
+  const opcoes = cur.filter((d) => d.grupo === "optativa-computacao");
+  const aprovadas = opcoes.filter((d) => status[d.codigo] === rotulos.aprovada).length;
+  const cursando = opcoes.filter((d) => status[d.codigo] === rotulos.cursando).length;
+  const out = { ...status };
+  let a = aprovadas;
+  let c = cursando;
+  for (const v of vagas) {
+    const atual = status[v.codigo];
+    if (atual && atual !== rotulos.pendente) continue;
+    if (a > 0) {
+      out[v.codigo] = rotulos.aprovada;
+      a--;
+    } else if (c > 0) {
+      out[v.codigo] = rotulos.cursando;
+      c--;
+    }
+  }
+  return out;
 }
