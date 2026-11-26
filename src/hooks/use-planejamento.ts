@@ -4,6 +4,7 @@ import {
   calcularProgresso,
   curriculo,
   DISPONIBILIDADES,
+  DURACAO_TRILHA,
   ENGENHARIAS,
   LIMITE_CR_UFMA,
   periodoDisciplina,
@@ -87,7 +88,7 @@ function carregar(): Salvo | null {
       periodo:
         v.periodo === null
           ? null
-          : Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 10
+          : Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 11
             ? v.periodo!
             : PADRAO.periodo,
       turnoCurso: v.turnoCurso === "noturno" ? "noturno" : "matutino",
@@ -225,7 +226,14 @@ export function usePlanejamento() {
       periodoEscolhido.current = true;
       setEstado((e) => ({ ...e, periodo: v }));
     },
-    setTurnoCurso: set("turnoCurso"),
+    setTurnoCurso: (t: TurnoCurso) =>
+      setEstado((e) => ({
+        ...e,
+        turnoCurso: t,
+        // O matutino tem um semestre a menos na trilha: não deixa o período fora da matriz.
+        periodo:
+          e.periodo !== null && e.periodo > DURACAO_TRILHA[t] ? DURACAO_TRILHA[t] : e.periodo,
+      })),
     setEngenharia: set("engenharia"),
     setDisp: set("disp"),
     setMaxCreditos: set("maxCreditos"),

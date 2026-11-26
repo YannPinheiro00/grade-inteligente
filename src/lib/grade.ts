@@ -36,6 +36,9 @@ export interface Disciplina {
 /** Duração regular prevista para o BICT por turno de matrícula. */
 export const DURACAO_BICT: Record<TurnoCurso, number> = { matutino: 6, noturno: 7 };
 
+/** Semestres da trilha BICT + Engenharia da Computação (4 semestres de 2º ciclo após o BICT). */
+export const DURACAO_TRILHA: Record<TurnoCurso, number> = { matutino: 10, noturno: 11 };
+
 /** `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT. */
 export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC: boolean }[] = [
   { id: "computacao", nome: "Engenharia de Computação", curto: "Computação", temPPC: true },

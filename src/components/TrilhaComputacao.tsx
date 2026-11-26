@@ -57,6 +57,19 @@ const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
   { id: "indeterminada", nome: "A confirmar" },
 ];
 
+/** Abaixo de 1024 px os períodos ficam empilhados (sem rolagem lateral). */
+function useLayoutEmpilhado(): boolean {
+  const [empilhado, setEmpilhado] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
+    setEmpilhado(mq.matches);
+    const ouvir = () => setEmpilhado(mq.matches);
+    mq.addEventListener("change", ouvir);
+    return () => mq.removeEventListener("change", ouvir);
+  }, []);
+  return empilhado;
+}
+
 function usePrefereMenosMovimento(): boolean {
   const [reduz, setReduz] = useState(false);
   useEffect(() => {
@@ -101,7 +114,7 @@ export function TrilhaComputacao({
   const [dim, setDim] = useState({ w: 0, h: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const empilhado = useLayoutEmpilhado();
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const obrigatorias = useMemo(() => disciplinas.filter((d) => !d.optativa), [disciplinas]);
@@ -147,7 +160,8 @@ export function TrilhaComputacao({
       .map(([p, ds]) => ({
         periodo: p,
         faixa: faixaColuna(ds),
-        horas: ds.reduce((acc, d) => acc + (d.cargaHoraria ?? 0), 0),
+        // Só disciplinas com aula; TCC, estágio e atividades complementares não ocupam horário.
+        horas: ds.filter((d) => d.creditos > 0).reduce((acc, d) => acc + (d.cargaHoraria ?? 0), 0),
         disciplinas: ds,
       }));
   }, [obrigatorias, turnoCurso]);
@@ -173,12 +187,6 @@ export function TrilhaComputacao({
     let idx = 0;
     const focar = (cod: string | null) => {
       setAnimado(cod);
-      if (!cod || !scrollRef.current) return;
-      const el = cardRefs.current.get(cod);
-      if (!el) return;
-      const box = scrollRef.current;
-      const alvoX = el.offsetLeft - box.clientWidth / 2 + el.clientWidth / 2;
-      box.scrollTo({ left: Math.max(0, alvoX), behavior: "smooth" });
     };
     focar(alvosAnimacao[0] ?? null);
     const id = window.setInterval(() => {
@@ -200,14 +208,28 @@ export function TrilhaComputacao({
         if (!elDe || !elPara) continue;
         const r1 = elDe.getBoundingClientRect();
         const r2 = elPara.getBoundingClientRect();
-        const x1 = r1.right - rr.left;
-        const y1 = r1.top + r1.height / 2 - rr.top;
-        const x2 = r2.left - rr.left;
-        const y2 = r2.top + r2.height / 2 - rr.top;
-        const dx = Math.max(26, Math.abs(x2 - x1) * 0.45);
+        let d: string;
+        const mesmaLinha = Math.abs(r1.top - r2.top) < r1.height / 2;
+        if (empilhado && !mesmaLinha) {
+          // Períodos empilhados: liga a base de cima ao topo da disciplina de baixo.
+          const x1 = r1.left + r1.width / 2 - rr.left;
+          const y1 = (r2.top > r1.top ? r1.bottom : r1.top) - rr.top;
+          const x2 = r2.left + r2.width / 2 - rr.left;
+          const y2 = (r2.top > r1.top ? r2.top : r2.bottom) - rr.top;
+          const dy = Math.max(18, Math.abs(y2 - y1) * 0.4) * (y2 >= y1 ? 1 : -1);
+          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+        } else {
+          const daEsquerda = r1.left <= r2.left;
+          const x1 = (daEsquerda ? r1.right : r1.left) - rr.left;
+          const y1 = r1.top + r1.height / 2 - rr.top;
+          const x2 = (daEsquerda ? r2.left : r2.right) - rr.left;
+          const y2 = r2.top + r2.height / 2 - rr.top;
+          const dx = Math.max(14, Math.abs(x2 - x1) * 0.45) * (daEsquerda ? 1 : -1);
+          d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+        }
         novas.push({
           id: `${l.de}-${l.para}`,
-          d: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+          d,
           de: l.de,
           para: l.para,
           tipo: l.tipo,
@@ -224,7 +246,7 @@ export function TrilhaComputacao({
       ro.disconnect();
       window.removeEventListener("resize", medir);
     };
-  }, [ligacoes, colunas]);
+  }, [ligacoes, colunas, empilhado]);
 
   const basesDoAtivo = useMemo(
     () => new Set(ligacoes.filter((l) => l.para === ativo).map((l) => l.de)),
@@ -235,10 +257,20 @@ export function TrilhaComputacao({
     [ligacoes, ativo],
   );
   const discAtiva = ativo ? porCodigo.get(ativo) : null;
+  // Faixas (núcleos) contínuas, para o rótulo ocupar todas as colunas do núcleo.
+  const faixas = useMemo(() => {
+    const out: { faixa: (typeof colunas)[number]["faixa"]; inicio: number; colunas: number }[] = [];
+    colunas.forEach((c, i) => {
+      const ultima = out.at(-1);
+      if (ultima && ultima.faixa === c.faixa) ultima.colunas++;
+      else out.push({ faixa: c.faixa, inicio: i, colunas: 1 });
+    });
+    return out;
+  }, [colunas]);
   const faixaLabel = {
     comum: "Núcleo comum (BICT)",
-    tecnologico: "Subnúcleo tecnológico Computação",
-    misto: "BICT + tecnológico Computação",
+    tecnologico: "Tecnológico (Comp.)",
+    misto: "BICT + tecnológico",
     especifico: "Núcleo específico (2º ciclo)",
   };
 
@@ -401,164 +433,189 @@ export function TrilhaComputacao({
         </p>
       )}
 
-      <p className="mt-3 text-xs text-muted-foreground lg:hidden">
-        Deslize para o lado para ver todos os períodos →
-      </p>
-      <div className="relative">
-        <div
-          ref={scrollRef}
-          className="mt-2 w-full overflow-x-auto pb-3 lg:mt-4"
-          tabIndex={0}
-          aria-label="Trilha de disciplinas por período (role para o lado)"
-        >
-          <div ref={containerRef} className="relative flex w-max gap-4 pr-2">
-            {dim.w > 0 && (
-              <svg
-                width={dim.w}
-                height={dim.h}
-                className="pointer-events-none absolute inset-0 z-10 overflow-visible"
-                aria-hidden="true"
-              >
-                {linhas.map((l) => {
-                  const ehEntrada = ativo === l.para;
-                  const ehSaida = ativo === l.de;
-                  const emFoco = ehEntrada || ehSaida;
-                  if (!emFoco && !mostrarTodas) return null;
-                  const cor = ehEntrada
-                    ? "var(--trilha-sugerida)"
-                    : ehSaida
-                      ? "var(--trilha-cursada)"
-                      : "var(--border)";
-                  return (
-                    <g key={l.id}>
-                      <path
-                        d={l.d}
-                        fill="none"
-                        stroke={cor}
-                        strokeWidth={emFoco ? 2.4 : 1.15}
-                        strokeOpacity={emFoco ? 0.95 : ativo ? 0.14 : 0.45}
-                        strokeDasharray={
-                          l.tipo === "complementar" ? "5 4" : emFoco ? "8 6" : undefined
-                        }
-                        className={emFoco ? "animate-trilha-flow" : undefined}
-                      />
-                      {ehEntrada && !menosMovimento && (
-                        <circle r="3.5" fill="var(--trilha-sugerida)">
-                          <animateMotion dur="1.35s" repeatCount="indefinite" path={l.d} />
-                        </circle>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
-            )}
-
-            {colunas.map((col, idx) => {
-              const mostraFaixa = idx === 0 || colunas[idx - 1]?.faixa !== col.faixa;
+      <div
+        ref={containerRef}
+        lang="pt-BR"
+        className={empilhado ? "relative mt-3 space-y-4" : "relative mt-4 grid gap-1.5 xl:gap-2.5"}
+        style={
+          empilhado
+            ? undefined
+            : { gridTemplateColumns: `repeat(${colunas.length}, minmax(0, 1fr))` }
+        }
+        aria-label="Fluxograma de disciplinas por período"
+      >
+        {dim.w > 0 && (
+          <svg
+            width={dim.w}
+            height={dim.h}
+            className="pointer-events-none absolute inset-0 z-10 overflow-visible"
+            aria-hidden="true"
+          >
+            {linhas.map((l) => {
+              const ehEntrada = ativo === l.para;
+              const ehSaida = ativo === l.de;
+              const emFoco = ehEntrada || ehSaida;
+              if (!emFoco && !mostrarTodas) return null;
+              const cor = ehEntrada
+                ? "var(--trilha-sugerida)"
+                : ehSaida
+                  ? "var(--trilha-cursada)"
+                  : "var(--border)";
               return (
-                <div key={col.periodo} className="relative z-20 flex w-[184px] shrink-0 flex-col">
-                  <div className="mb-1.5 h-5">
-                    {mostraFaixa && (
-                      <span className="block truncate border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
-                        {faixaLabel[col.faixa]}
-                      </span>
-                    )}
-                  </div>
-                  <div
-                    className={`mb-2 flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-semibold ${col.periodo === periodoAtual ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
-                  >
-                    <span>{col.periodo}º período</span>
-                    <span className="font-mono text-xs opacity-80">{col.horas} h</span>
-                  </div>
-                  <div className="space-y-2">
-                    {col.disciplinas.map((d) => {
-                      const st = status[d.codigo] ?? "pendente";
-                      const sugerida =
-                        (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
-                      const semBase =
-                        st === "pendente" &&
-                        !sugerida &&
-                        faltaBaseAconselhada(d.codigo, concluidasOuCursando);
-                      const ehAtivo = ativo === d.codigo;
-                      const ehBase = basesDoAtivo.has(d.codigo);
-                      const ehLiberada = liberadasDoAtivo.has(d.codigo);
-                      const esmaecido = ativo !== null && !ehAtivo && !ehBase && !ehLiberada;
-
-                      const estiloBase =
-                        st === "aprovada"
-                          ? "border-trilha-cursada bg-trilha-cursada text-trilha-cursada-foreground"
-                          : st === "cursando"
-                            ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
-                            : st === "reprovada"
-                              ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
-                              : st === "indeterminada"
-                                ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
-                                : sugerida
-                                  ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
-                                  : "border-border bg-card text-foreground hover:border-primary/50";
-
-                      const rotulo =
-                        st === "aprovada"
-                          ? "Aprovada"
-                          : st === "cursando"
-                            ? "Cursando"
-                            : st === "reprovada"
-                              ? "Reprovada"
-                              : st === "indeterminada"
-                                ? "A confirmar"
-                                : sugerida
-                                  ? "Sugerida"
-                                  : semBase
-                                    ? "Falta base"
-                                    : "A cursar";
-
-                      return (
-                        <button
-                          key={d.codigo}
-                          ref={(el) => {
-                            if (el) cardRefs.current.set(d.codigo, el);
-                            else cardRefs.current.delete(d.codigo);
-                          }}
-                          type="button"
-                          aria-pressed={selecionado === d.codigo}
-                          aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${rotulo}`}
-                          onMouseEnter={() => setHover(d.codigo)}
-                          onMouseLeave={() => setHover(null)}
-                          onClick={() => {
-                            setAnimando(false);
-                            setSelecionado((s) => (s === d.codigo ? null : d.codigo));
-                          }}
-                          className={`w-full rounded-lg border p-2.5 text-left transition ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
-                        >
-                          <div className="flex items-center justify-between gap-1 font-mono text-[11px] opacity-80">
-                            <span>{d.codigo}</span>
-                            <span>{d.cargaHoraria}h</span>
-                          </div>
-                          <p className="mt-1 line-clamp-2 text-xs font-semibold leading-snug">
-                            {d.nome}
-                          </p>
-                          <div className="mt-2 flex items-center justify-between gap-1 text-[11px] opacity-90">
-                            <span>{rotulo}</span>
-                            {ehBase && (
-                              <span className="font-mono font-semibold text-trilha-sugerida">
-                                Base
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <g key={l.id}>
+                  <path
+                    d={l.d}
+                    fill="none"
+                    stroke={cor}
+                    strokeWidth={emFoco ? 2.4 : 1.15}
+                    strokeOpacity={emFoco ? 0.95 : ativo ? 0.14 : 0.45}
+                    strokeDasharray={l.tipo === "complementar" ? "5 4" : emFoco ? "8 6" : undefined}
+                    className={emFoco ? "animate-trilha-flow" : undefined}
+                  />
+                  {ehEntrada && !menosMovimento && (
+                    <circle r="3.5" fill="var(--trilha-sugerida)">
+                      <animateMotion dur="1.35s" repeatCount="indefinite" path={l.d} />
+                    </circle>
+                  )}
+                </g>
               );
             })}
-          </div>
-        </div>
+          </svg>
+        )}
 
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-background to-transparent lg:hidden"
-          aria-hidden="true"
-        />
+        {!empilhado &&
+          faixas.map((f) => (
+            <div
+              key={`${f.faixa}-${f.inicio}`}
+              className="z-20 min-w-0"
+              style={{ gridColumn: `${f.inicio + 1} / span ${f.colunas}`, gridRow: 1 }}
+            >
+              <span
+                className="block truncate border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary"
+                title={faixaLabel[f.faixa]}
+              >
+                {faixaLabel[f.faixa]}
+              </span>
+            </div>
+          ))}
+
+        {colunas.map((col, idx) => {
+          const mostraFaixa = idx === 0 || colunas[idx - 1]?.faixa !== col.faixa;
+          return (
+            <div
+              key={col.periodo}
+              className="relative z-20 flex min-w-0 flex-col"
+              style={empilhado ? undefined : { gridColumn: idx + 1, gridRow: 2 }}
+            >
+              <div className={empilhado && mostraFaixa ? "mb-1.5" : "hidden"}>
+                {mostraFaixa && (
+                  <span
+                    className="block truncate border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary"
+                    title={faixaLabel[col.faixa]}
+                  >
+                    {faixaLabel[col.faixa]}
+                  </span>
+                )}
+              </div>
+              <div
+                className={`mb-1.5 flex items-center justify-between gap-1 rounded-md px-2 py-1 text-[11px] font-semibold xl:text-xs ${col.periodo === periodoAtual ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
+              >
+                <span>
+                  {col.periodo}º{empilhado ? " período" : ""}
+                </span>
+                <span
+                  className="font-mono opacity-80"
+                  title="Carga das disciplinas com aula (sem TCC, estágio e atividades complementares)"
+                >
+                  {col.horas > 0 ? `${col.horas} h` : "atividades"}
+                </span>
+              </div>
+              <div
+                className={
+                  empilhado
+                    ? "grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"
+                    : "space-y-1.5 xl:space-y-2"
+                }
+              >
+                {col.disciplinas.map((d) => {
+                  const st = status[d.codigo] ?? "pendente";
+                  const sugerida =
+                    (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
+                  const semBase =
+                    st === "pendente" &&
+                    !sugerida &&
+                    faltaBaseAconselhada(d.codigo, concluidasOuCursando);
+                  const ehAtivo = ativo === d.codigo;
+                  const ehBase = basesDoAtivo.has(d.codigo);
+                  const ehLiberada = liberadasDoAtivo.has(d.codigo);
+                  const esmaecido = ativo !== null && !ehAtivo && !ehBase && !ehLiberada;
+
+                  const estiloBase =
+                    st === "aprovada"
+                      ? "border-trilha-cursada bg-trilha-cursada text-trilha-cursada-foreground"
+                      : st === "cursando"
+                        ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
+                        : st === "reprovada"
+                          ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
+                          : st === "indeterminada"
+                            ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
+                            : sugerida
+                              ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
+                              : "border-border bg-card text-foreground hover:border-primary/50";
+
+                  const rotulo =
+                    st === "aprovada"
+                      ? "Aprovada"
+                      : st === "cursando"
+                        ? "Cursando"
+                        : st === "reprovada"
+                          ? "Reprovada"
+                          : st === "indeterminada"
+                            ? "A confirmar"
+                            : sugerida
+                              ? "Sugerida"
+                              : semBase
+                                ? "Falta base"
+                                : "A cursar";
+
+                  return (
+                    <button
+                      key={d.codigo}
+                      ref={(el) => {
+                        if (el) cardRefs.current.set(d.codigo, el);
+                        else cardRefs.current.delete(d.codigo);
+                      }}
+                      type="button"
+                      aria-pressed={selecionado === d.codigo}
+                      aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${rotulo}`}
+                      onMouseEnter={() => setHover(d.codigo)}
+                      onMouseLeave={() => setHover(null)}
+                      onClick={() => {
+                        setAnimando(false);
+                        setSelecionado((s) => (s === d.codigo ? null : d.codigo));
+                      }}
+                      className={`w-full min-w-0 rounded-lg border p-1.5 text-left transition xl:p-2 ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
+                    >
+                      <div className="flex items-center justify-between gap-1 font-mono text-[11px] leading-none opacity-75">
+                        <span className="truncate">{d.codigo}</span>
+                        <span className="shrink-0">{d.cargaHoraria}h</span>
+                      </div>
+                      <p className="mt-1 hyphens-auto break-words text-[11px] font-semibold leading-tight xl:text-xs">
+                        {d.nome}
+                      </p>
+                      <div className="mt-1 flex items-center justify-between gap-1 text-[11px] leading-none opacity-90">
+                        <span>{rotulo}</span>
+                        {ehBase && (
+                          <span className="font-mono font-semibold text-trilha-sugerida">Base</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {sugestoes.length > 0 && (
