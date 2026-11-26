@@ -83,7 +83,14 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
     <div className="rounded-xl border bg-card p-6 shadow-card">
       <h3 className="font-display text-lg font-semibold">Resumo</h3>
       <dl className="mt-4 space-y-2 text-sm">
-        <Row k="Período" v={`${plano.periodo}º`} />
+        <Row
+          k="Período"
+          v={
+            plano.periodo === null
+              ? `${plano.resultado.periodoReferencia}º (estimado)`
+              : `${plano.periodo}º`
+          }
+        />
         <Row
           k="Turno BICT"
           v={`${plano.turnoCurso === "matutino" ? "Matutino" : "Noturno"} (${DURACAO_BICT[plano.turnoCurso]} sem.)`}
@@ -92,6 +99,14 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
         <Row k="Horário" v={DISPONIBILIDADES.find((d) => d.id === plano.disp)?.nome ?? ""} />
         <Row k="Reprovações" v={String(plano.reprovadas.length)} />
         <Row k="Créditos máx." v={String(plano.maxCreditos)} />
+        <Row
+          k="Pesadas"
+          v={
+            plano.maxPesadas === null
+              ? `${plano.resultado.pesadas} (sem limite)`
+              : `${plano.resultado.pesadas} de até ${plano.maxPesadas}`
+          }
+        />
       </dl>
       <BotaoGerar onClick={onGerar} className="mt-6 hidden lg:flex" />
     </div>

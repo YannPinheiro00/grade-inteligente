@@ -250,8 +250,111 @@ export function calcularProgresso(
   return { porCategoria, faltamDisciplinas, faltamCreditos, semestres };
 }
 
+export type AjusteDificuldade = "dificil" | "tranquila";
+
+export interface Dificuldade {
+  pesada: boolean;
+  /** Pontuação estimada (0–5); 2 ou mais = pesada. */
+  pontos: number;
+  motivos: string[];
+  /** Verdadeiro quando o aluno marcou a disciplina manualmente. */
+  ajustada: boolean;
+}
+
+/**
+ * Conteúdos com base matemática ou teórica densa. Lista revisável: não vem dos PPCs,
+ * é uma estimativa para equilibrar a carga do semestre.
+ */
+const CONTEUDO_DENSO =
+  /Cálculo|Equações Diferenciais|Funções de Várias Variáveis|Álgebra Linear|Vetores e Geometria|Fenômenos (Mecânicos|Eletromagnéticos)|Oscilações, Ondas|Probabilidade|Mecânica dos (Sólidos|Fluidos)|Sistemas Lineares|Processamento Digital de Sinais|Engenharia de Controle|Matemática Discreta|Linguagens Formais|Métodos Formais|Compiladores/;
+
+const memoProfundidade = new Map<string, number>();
+/** Quantos níveis de bases aconselhadas há antes desta disciplina (0 = nenhuma base). */
+export function profundidadeBase(codigo: string, visitando = new Set<string>()): number {
+  const cached = memoProfundidade.get(codigo);
+  if (cached !== undefined) return cached;
+  if (visitando.has(codigo)) return 0;
+  visitando.add(codigo);
+  const bases = (BASE_ACONSELHADA[codigo] ?? [])
+    .filter((b) => b.tipo === "ppc")
+    .map((b) => b.codigo);
+  const v = bases.length ? 1 + Math.max(...bases.map((b) => profundidadeBase(b, visitando))) : 0;
+  visitando.delete(codigo);
+  memoProfundidade.set(codigo, v);
+  return v;
+}
+
+/**
+ * Estima o peso de uma disciplina: conteúdo denso (+2), carga de 90 h ou mais (+1),
+ * posição avançada na cadeia de bases (+1) e reprovação anterior do aluno (+1).
+ * O ajuste do aluno ("difícil" ou "tranquila para mim") prevalece.
+ */
+export function avaliarDificuldade(
+  d: Disciplina,
+  ctx: {
+    reprovadas?: Set<string> | undefined;
+    ajustes?: Record<string, AjusteDificuldade> | undefined;
+  } = {},
+): Dificuldade {
+  const ajuste = ctx.ajustes?.[d.codigo];
+  if (ajuste === "dificil")
+    return { pesada: true, pontos: 5, motivos: ["marcada por você como difícil"], ajustada: true };
+  if (ajuste === "tranquila")
+    return {
+      pesada: false,
+      pontos: 0,
+      motivos: ["marcada por você como tranquila"],
+      ajustada: true,
+    };
+  const motivos: string[] = [];
+  let pontos = 0;
+  if (CONTEUDO_DENSO.test(d.nome)) {
+    pontos += 2;
+    motivos.push("conteúdo matemático/teórico denso");
+  }
+  if ((d.cargaHoraria ?? 0) >= 90) {
+    pontos += 1;
+    motivos.push(`${d.cargaHoraria} h`);
+  }
+  if (profundidadeBase(d.codigo) >= 3) {
+    pontos += 1;
+    motivos.push("avançada na cadeia de bases");
+  }
+  if (ctx.reprovadas?.has(d.codigo)) {
+    pontos += 1;
+    motivos.push("você já reprovou");
+  }
+  return { pesada: pontos >= 2, pontos, motivos, ajustada: false };
+}
+
+/**
+ * Estima o período do aluno pelo histórico: conta os períodos da matriz em que ele já concluiu
+ * (ou está cursando) pelo menos metade da carga obrigatória, e soma 1.
+ */
+export function estimarPeriodo(
+  eng: Engenharia,
+  turnoCurso: TurnoCurso,
+  concluidas: Set<string>,
+): number {
+  const obrig = curriculo(eng).filter((d) => !d.optativa);
+  const porPeriodo = new Map<number, { total: number; feitas: number }>();
+  for (const d of obrig) {
+    const p = periodoDisciplina(d, turnoCurso);
+    const acc = porPeriodo.get(p) ?? { total: 0, feitas: 0 };
+    acc.total += d.cargaHoraria ?? 0;
+    if (concluidas.has(d.codigo)) acc.feitas += d.cargaHoraria ?? 0;
+    porPeriodo.set(p, acc);
+  }
+  const ultimo = Math.max(...porPeriodo.keys());
+  const cumpridos = [...porPeriodo.values()].filter(
+    (v) => v.total > 0 && v.feitas / v.total >= 0.5,
+  ).length;
+  return Math.min(ultimo, cumpridos + 1);
+}
+
 export interface Perfil {
-  periodo: number;
+  /** Período informado pelo aluno; `null` = não informado (estimado pelo histórico). */
+  periodo: number | null;
   turnoCurso?: TurnoCurso;
   engenharia: Engenharia;
   disponibilidade: Disponibilidade;
@@ -259,6 +362,10 @@ export interface Perfil {
   cursando?: string[];
   reprovadas: string[];
   maxCreditos: number;
+  /** Máximo de disciplinas pesadas no semestre; `null` ou ausente = sem limite. */
+  maxPesadas?: number | null;
+  /** Ajustes do próprio aluno sobre a dificuldade estimada. */
+  ajustesDificuldade?: Record<string, AjusteDificuldade>;
 }
 
 export interface Sugestao {
@@ -266,6 +373,7 @@ export interface Sugestao {
   turno: Turno;
   prioridade: number;
   motivo: string;
+  dificuldade: Dificuldade;
 }
 
 export interface Resultado {
@@ -274,6 +382,10 @@ export interface Resultado {
   creditos: number;
   aulasPorTurno: Record<Turno, number>;
   precisaCoordenacao: boolean;
+  /** Período usado como referência (o informado ou o estimado pelo histórico). */
+  periodoReferencia: number;
+  periodoEstimado: boolean;
+  pesadas: number;
 }
 
 export const TURNO_NOME: Record<Turno, string> = { manha: "manhã", tarde: "tarde", noite: "noite" };
@@ -303,13 +415,15 @@ export function calcularGrade(p: Perfil): Resultado {
   const cur = curriculo(p.engenharia);
   const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
   const horasFaltando = horasEletivasFaltando(p.engenharia, concluidas);
+  const periodoEstimado = p.periodo == null;
+  const periodoRef = p.periodo ?? estimarPeriodo(p.engenharia, turnoCurso, concluidas);
   const candidatas: (Sugestao & { turnos: Turno[] })[] = [];
   const bloqueadas: Resultado["bloqueadas"] = [];
 
   for (const d of cur) {
     if (concluidas.has(d.codigo)) continue;
     const periodo = periodoDisciplina(d, turnoCurso);
-    if (periodo > p.periodo + 1) continue;
+    if (periodo > periodoRef + 1) continue;
     if (d.optativa && !((horasFaltando.get(d.grupo ?? "") ?? 0) > 0)) continue;
     if (d.exigeNorma) {
       bloqueadas.push({
@@ -353,12 +467,14 @@ export function calcularGrade(p: Perfil): Resultado {
     } else if (reprovadas.has(d.codigo)) {
       prioridade += 100;
       motivo = "Reprovada — refazer o quanto antes";
-    } else if (periodo < p.periodo) {
+    } else if (periodo < periodoRef) {
       prioridade += 60;
-      motivo = `Atrasada (${periodo}º período)`;
-    } else if (periodo === p.periodo) {
+      motivo = periodoEstimado
+        ? `Pendente do ${periodo}º período`
+        : `Atrasada (${periodo}º período)`;
+    } else if (periodo === periodoRef) {
       prioridade += 40;
-      motivo = "Do seu período atual";
+      motivo = periodoEstimado ? `Próxima etapa (${periodo}º período)` : "Do seu período atual";
     } else {
       prioridade += 10;
       motivo = "Adiantamento do próximo período";
@@ -368,7 +484,8 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade -= 30;
       motivo += ` · base aconselhada pendente: ${basesPendentes.map((b) => porCodigo.get(b)?.nome ?? b).join(", ")}`;
     }
-    candidatas.push({ disciplina: d, turno: turnos[0]!, turnos, prioridade, motivo });
+    const dificuldade = avaliarDificuldade(d, { reprovadas, ajustes: p.ajustesDificuldade });
+    candidatas.push({ disciplina: d, turno: turnos[0]!, turnos, prioridade, motivo, dificuldade });
   }
 
   candidatas.sort(
@@ -382,9 +499,18 @@ export function calcularGrade(p: Perfil): Resultado {
   const aulasPorTurno: Record<Turno, number> = { manha: 0, tarde: 0, noite: 0 };
   const horasEletivas = new Map(horasFaltando);
   const turnoNatural: Turno = turnoCurso === "noturno" ? "noite" : "manha";
+  const maxPesadas = p.maxPesadas ?? Infinity;
+  let pesadas = 0;
   for (const c of candidatas) {
     const d = c.disciplina;
     if (creditos + d.creditos > p.maxCreditos) continue;
+    if (c.dificuldade.pesada && pesadas >= maxPesadas) {
+      bloqueadas.push({
+        disciplina: d,
+        motivo: `Adiada: limite de ${maxPesadas} disciplina${maxPesadas === 1 ? "" : "s"} pesada${maxPesadas === 1 ? "" : "s"} no semestre`,
+      });
+      continue;
+    }
     if (d.optativa && !((horasEletivas.get(d.grupo ?? "") ?? 0) > 0)) continue;
     const aulas = aulasSemanais(d);
     const turno = c.turnos.find((t) => aulasPorTurno[t] + aulas <= CAPACIDADE_TURNO[t]);
@@ -398,8 +524,15 @@ export function calcularGrade(p: Perfil): Resultado {
     let motivo = c.motivo;
     if (d.engenharias === "bict" && turno !== turnoNatural)
       motivo += ` · turma do outro turno (${TURNO_NOME[turno]}): confirmar vaga`;
-    grade.push({ disciplina: d, turno, prioridade: c.prioridade, motivo });
+    grade.push({
+      disciplina: d,
+      turno,
+      prioridade: c.prioridade,
+      motivo,
+      dificuldade: c.dificuldade,
+    });
     creditos += d.creditos;
+    if (c.dificuldade.pesada) pesadas++;
   }
   return {
     grade,
@@ -407,5 +540,8 @@ export function calcularGrade(p: Perfil): Resultado {
     creditos,
     aulasPorTurno,
     precisaCoordenacao: creditos > LIMITE_CR_UFMA,
+    periodoReferencia: periodoRef,
+    periodoEstimado,
+    pesadas,
   };
 }
