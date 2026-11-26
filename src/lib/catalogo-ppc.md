@@ -19,3 +19,10 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 - Incluídos: TCC do BICT (CCCT0100, 60 h) e Atividades Acadêmicas Complementares do BICT (CCCT0089, 90 h), exigidos pelo PPC do BICT (p. 32) e pelo SIGAA (150 h de atividades); TCIC I (CCCT0029, 30 h), parte do núcleo comum das engenharias (PPC Computação p. 24). Os PPCs não fixam o período desses componentes.
 - Físico-Química Fundamental e Fundamentos de Química Orgânica e Biotecnologia são obrigatórias na Computação: o núcleo comum das engenharias soma 1.530 h (PPC Computação p. 24) e o currículo SIGAA 10 – 2016.2 as cobra. No BICT seguem eletivas.
 - O currículo de Engenharia no SIGAA usa códigos do BICT 2013 (CCCT0001, CCCT0008, CCCT0015…); a tabela `EQUIVALENCIAS` liga esses códigos e os nomes antigos do Apêndice B (PPC BICT p. 110–112) às disciplinas atuais.
+
+## Trilha formativa (nov/2026)
+
+- Semestres conforme a trilha formativa oficial BICT/Eng. Computação (`docs/trilha/`): Eletricidade Aplicada, Mecânica dos Fluidos e Algoritmos e Estruturas de Dados I passam ao 4º; TCC e Atividades Complementares do BICT ao 5º. Na matriz noturna, nenhum período foi antecipado (vale o maior entre o anterior e o da trilha).
+- Laboratório de Programação e Algoritmos e Estruturas de Dados I fazem parte da trilha da Computação e contam como obrigatórias nesse percurso.
+- Removidos TCIC I e II: no BICT há um único TCC (PPC BICT p. 37 o descreve como trabalho de contextualização e integração curricular). O código SIGAA CCCT0029 (TCIC I) é tratado como equivalente ao TCC do BICT.
+- Físico-Química Fundamental e Fundamentos de Química Orgânica e Biotecnologia não aparecem na imagem da trilha, mas continuam obrigatórias na Computação porque o currículo SIGAA 10 – 2016.2 as cobra (e somam as 1.530 h do PPC). Confirmar com a coordenação.

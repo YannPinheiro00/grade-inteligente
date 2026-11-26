@@ -1,4 +1,9 @@
-export type TipoLigacao = "ppc" | "complementar";
+/**
+ * Origem de cada ligação: "ppc" = conhecimento prévio citado no PPC; "trilha" = seta da trilha formativa
+ * oficial do curso (docs/trilha/trilha-formativa-bict-computacao.jpg); "complementar" = sugestão do app,
+ * sem fonte documental. Nenhuma é pré-requisito obrigatório de matrícula.
+ */
+export type TipoLigacao = "ppc" | "trilha" | "complementar";
 
 /**
  * Conhecimentos prévios aconselhados (não são pré-requisitos mandatórios de matrícula).
@@ -10,51 +15,75 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   BC010: [{ codigo: "BC001", tipo: "ppc" }],
   BC011: [
     { codigo: "BC001", tipo: "ppc" },
-    { codigo: "BC007", tipo: "complementar" },
+    { codigo: "BC007", tipo: "trilha" },
   ],
   BC014: [{ codigo: "BC004", tipo: "complementar" }],
   BC015: [{ codigo: "BC006", tipo: "ppc" }],
   // 3º período
-  BC016: [{ codigo: "BC010", tipo: "complementar" }],
+  BC016: [{ codigo: "BC010", tipo: "trilha" }],
   BC017: [
     { codigo: "BC010", tipo: "ppc" },
+    { codigo: "BC009", tipo: "trilha" },
     { codigo: "BC007", tipo: "complementar" },
   ],
   BC018: [
     { codigo: "BC011", tipo: "ppc" },
-    { codigo: "BC010", tipo: "complementar" },
+    { codigo: "BC010", tipo: "trilha" },
   ],
   BC019: [{ codigo: "BC011", tipo: "ppc" }],
-  BF008: [{ codigo: "BC006", tipo: "complementar" }],
-  BF009: [{ codigo: "BC011", tipo: "ppc" }],
+  BF008: [{ codigo: "BC006", tipo: "trilha" }],
   BF010: [{ codigo: "BC011", tipo: "ppc" }],
-  BF011: [{ codigo: "BC010", tipo: "complementar" }],
+  BF012: [{ codigo: "BC012", tipo: "trilha" }],
   // 4º período
   BC020: [
     { codigo: "BC012", tipo: "ppc" },
-    { codigo: "BC009", tipo: "complementar" },
+    { codigo: "BC009", tipo: "trilha" },
+    { codigo: "BC010", tipo: "trilha" },
   ],
   BC021: [
     { codigo: "BC010", tipo: "ppc" },
+    { codigo: "BC017", tipo: "trilha" },
     { codigo: "BC009", tipo: "complementar" },
   ],
   BC022: [
     { codigo: "BC017", tipo: "ppc" },
+    { codigo: "BC018", tipo: "trilha" },
     { codigo: "BC011", tipo: "complementar" },
   ],
   BC023: [
     { codigo: "BC019", tipo: "ppc" },
-    { codigo: "BC018", tipo: "complementar" },
+    { codigo: "BC018", tipo: "trilha" },
   ],
-  // 5º período (Subnúcleo Tecnológico Computação)
+  BF009: [
+    { codigo: "BC011", tipo: "ppc" },
+    { codigo: "BC017", tipo: "trilha" },
+    { codigo: "BC018", tipo: "trilha" },
+  ],
+  BF011: [
+    { codigo: "BC017", tipo: "trilha" },
+    { codigo: "BC018", tipo: "trilha" },
+    { codigo: "BC022", tipo: "trilha" },
+    { codigo: "BC010", tipo: "complementar" },
+  ],
+  BF013: [{ codigo: "BF012", tipo: "trilha" }],
+  // 5º período
   CT001: [
     { codigo: "BF011", tipo: "ppc" },
     { codigo: "BC022", tipo: "complementar" },
   ],
   CT002: [{ codigo: "BC012", tipo: "ppc" }],
-  CT003: [{ codigo: "BC012", tipo: "ppc" }],
-  CT004: [{ codigo: "BC012", tipo: "ppc" }],
-  CT005: [{ codigo: "BC012", tipo: "ppc" }],
+  CT003: [
+    { codigo: "BC012", tipo: "ppc" },
+    { codigo: "BF013", tipo: "trilha" },
+  ],
+  CT004: [
+    { codigo: "BC012", tipo: "ppc" },
+    { codigo: "BF013", tipo: "trilha" },
+  ],
+  CT005: [
+    { codigo: "BC012", tipo: "ppc" },
+    { codigo: "BF013", tipo: "trilha" },
+  ],
   // 6º período
   CT006: [{ codigo: "CT001", tipo: "ppc" }],
   CT007: [{ codigo: "CT002", tipo: "ppc" }],
@@ -69,9 +98,10 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   CT011: [
     { codigo: "CT003", tipo: "ppc" },
-    { codigo: "CT004", tipo: "complementar" },
+    { codigo: "CT004", tipo: "trilha" },
+    { codigo: "CT005", tipo: "trilha" },
   ],
-  // 7º período (Núcleo Específico — 2º ciclo)
+  // 7º período
   CE001: [
     { codigo: "CT001", tipo: "ppc" },
     { codigo: "CT006", tipo: "complementar" },
@@ -82,15 +112,19 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   CE003: [
     { codigo: "BC009", tipo: "ppc" },
+    { codigo: "BF013", tipo: "trilha" },
     { codigo: "CT005", tipo: "complementar" },
   ],
   CE004: [{ codigo: "BC012", tipo: "ppc" }],
   CE005: [
     { codigo: "CT010", tipo: "ppc" },
-    { codigo: "CT009", tipo: "complementar" },
+    { codigo: "CT009", tipo: "trilha" },
   ],
   // 8º período
-  CE006: [{ codigo: "CE002", tipo: "ppc" }],
+  CE006: [
+    { codigo: "CE002", tipo: "ppc" },
+    { codigo: "CE001", tipo: "trilha" },
+  ],
   CE007: [{ codigo: "CE002", tipo: "ppc" }],
   CE008: [{ codigo: "CE004", tipo: "ppc" }],
   CE009: [{ codigo: "CE004", tipo: "ppc" }],
@@ -113,6 +147,7 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   CE014: [
     { codigo: "CT010", tipo: "ppc" },
+    { codigo: "CE008", tipo: "trilha" },
     { codigo: "CT009", tipo: "complementar" },
   ],
   CE015: [
@@ -121,10 +156,9 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   // 10º período
   CE017: [{ codigo: "CE016", tipo: "ppc" }],
-  // Optativas de Computação
   CO001: [
-    { codigo: "BC016", tipo: "complementar" },
     { codigo: "CT010", tipo: "ppc" },
+    { codigo: "BC016", tipo: "complementar" },
   ],
   CO002: [{ codigo: "CT001", tipo: "ppc" }],
   CO003: [{ codigo: "CE006", tipo: "ppc" }],
@@ -137,8 +171,8 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   CO008: [{ codigo: "CT003", tipo: "ppc" }],
   CO009: [{ codigo: "CT004", tipo: "ppc" }],
   CO010: [
-    { codigo: "BC016", tipo: "complementar" },
     { codigo: "CT004", tipo: "ppc" },
+    { codigo: "BC016", tipo: "complementar" },
   ],
   CO011: [
     { codigo: "CT002", tipo: "ppc" },

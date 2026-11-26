@@ -175,7 +175,7 @@ describe("históricos SIGAA reais (anonimizados)", () => {
       "CT006",
       "BF006",
       "BF007",
-      "CT013",
+      "BC024", // TCIC I (CCCT0029) = TCC único do BICT
     ]) {
       expect(situacao(eng, c), c).toBe("pendente");
     }

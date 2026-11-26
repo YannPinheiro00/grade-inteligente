@@ -31,6 +31,12 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 | `src/components/planejamento/`        | Blocos da página (histórico, lista, painel lateral, resultado)                                              |
 | `src/components/TrilhaComputacao.tsx` | Trilha visual de Engenharia da Computação                                                                   |
 
+## Fluxograma
+
+- Semestres e setas seguem a trilha formativa oficial (`docs/trilha/trilha-formativa-bict-computacao.jpg`).
+- Ligações: **PPC** (conhecimento prévio citado no PPC), **trilha formativa** (seta da imagem oficial) e **complementar** (sugestão do app, tracejada). PPC e trilha contam como base aconselhada no motor; nenhuma bloqueia a matrícula.
+- O BICT tem um único TCC (60 h); "Trabalho de Contextualização e Integração Curricular" é tratado como esse mesmo componente. TCC I e II existem só na Engenharia.
+
 ## Regras do motor de recomendação
 
 1. Obrigatórias reprovadas primeiro, depois atrasadas, do período atual e do próximo.

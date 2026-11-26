@@ -301,7 +301,7 @@ export function TrilhaComputacao({
           <span className="size-2.5 rounded-sm border bg-card" /> A cursar
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-trilha-sugerida" /> Base aconselhada (PPC)
+          <span className="h-0.5 w-4 bg-trilha-sugerida" /> Base (PPC ou trilha formativa)
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 border-t-2 border-dashed border-primary" /> Sugestão

@@ -173,10 +173,10 @@ export function horasEletivasFaltando(
   return faltam;
 }
 
-/** Bases aconselhadas pelo PPC (não complementares) e pré-requisitos formais, se algum dia forem cadastrados. */
+/** Bases aconselhadas pelo PPC ou pela trilha formativa (não as complementares) e pré-requisitos formais, se houver. */
 function basesDe(d: Disciplina): string[] {
   const ppc = (BASE_ACONSELHADA[d.codigo] ?? [])
-    .filter((b) => b.tipo === "ppc")
+    .filter((b) => b.tipo !== "complementar")
     .map((b) => b.codigo);
   return [...new Set([...d.preReq, ...ppc])];
 }
@@ -288,7 +288,7 @@ export function profundidadeBase(codigo: string, visitando = new Set<string>()):
   if (visitando.has(codigo)) return 0;
   visitando.add(codigo);
   const bases = (BASE_ACONSELHADA[codigo] ?? [])
-    .filter((b) => b.tipo === "ppc")
+    .filter((b) => b.tipo !== "complementar")
     .map((b) => b.codigo);
   const v = bases.length ? 1 + Math.max(...bases.map((b) => profundidadeBase(b, visitando))) : 0;
   visitando.delete(codigo);
