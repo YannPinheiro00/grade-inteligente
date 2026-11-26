@@ -14,6 +14,9 @@ import {
 } from "@/lib/grade";
 import {
   BASE_ACONSELHADA,
+  CATEGORIA_TRILHA_COR,
+  CATEGORIA_TRILHA_ROTULO,
+  categoriaTrilha,
   contarLiberadas,
   faixaColuna,
   faltaBaseAconselhada,
@@ -339,6 +342,26 @@ export function TrilhaComputacao({
           <span className="h-0.5 w-4 border-t-2 border-dashed border-primary" /> Sugestão
           complementar
         </span>
+        <span className="flex w-full flex-wrap items-center gap-x-3 gap-y-1.5">
+          <span className="font-medium text-foreground">Trilha formativa:</span>
+          {(
+            [
+              "obrigatoria-bict",
+              "obrigatoria-engenharias",
+              "eletiva-computacao",
+              "engenharia-computacao",
+              "atividade",
+            ] as const
+          ).map((c) => (
+            <span key={c} className="inline-flex items-center gap-1.5">
+              <span
+                className="h-1.5 w-4 rounded-full"
+                style={{ background: CATEGORIA_TRILHA_COR[c] }}
+              />
+              {CATEGORIA_TRILHA_ROTULO[c]}
+            </span>
+          ))}
+        </span>
         <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground">
           <input
             type="checkbox"
@@ -358,7 +381,8 @@ export function TrilhaComputacao({
           <div className="flex flex-wrap items-center gap-2">
             <Sparkles className="size-3.5 shrink-0 text-trilha-sugerida" />
             <span className="font-semibold text-foreground">
-              {discAtiva.nome} ({periodoDisciplina(discAtiva, turnoCurso)}º período):
+              {discAtiva.nome} ({periodoDisciplina(discAtiva, turnoCurso)}º período ·{" "}
+              {CATEGORIA_TRILHA_ROTULO[categoriaTrilha(discAtiva)].toLowerCase()}):
             </span>
             {basesDoAtivo.size > 0 ? (
               <span>
@@ -587,15 +611,20 @@ export function TrilhaComputacao({
                       }}
                       type="button"
                       aria-pressed={selecionado === d.codigo}
-                      aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${rotulo}`}
+                      aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}, ${rotulo}`}
                       onMouseEnter={() => setHover(d.codigo)}
                       onMouseLeave={() => setHover(null)}
                       onClick={() => {
                         setAnimando(false);
                         setSelecionado((s) => (s === d.codigo ? null : d.codigo));
                       }}
-                      className={`w-full min-w-0 rounded-lg border p-1.5 text-left transition xl:p-2 ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
+                      className={`relative w-full min-w-0 overflow-hidden rounded-lg border p-1.5 pt-2.5 text-left transition xl:p-2 xl:pt-3 ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
                     >
+                      <span
+                        className="absolute inset-x-0 top-0 h-1"
+                        style={{ background: CATEGORIA_TRILHA_COR[categoriaTrilha(d)] }}
+                        aria-hidden="true"
+                      />
                       <div className="flex items-center justify-between gap-1 font-mono text-[11px] leading-none opacity-75">
                         <span className="truncate">{d.codigo}</span>
                         <span className="shrink-0">{d.cargaHoraria}h</span>

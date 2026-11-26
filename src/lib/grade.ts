@@ -29,8 +29,11 @@ export interface Disciplina {
   codigosSigaa?: string[];
   /** Nomes como o SIGAA escreve, quando diferem do PPC. */
   nomesAlternativos?: string[];
-  /** Eletiva no BICT, mas obrigatória no currículo destas engenharias. */
-  obrigatoriaEm?: Engenharia[];
+  /**
+   * Eletiva do BICT que integra a trilha formativa destas engenharias ("eletiva do BICT para a
+   * Computação"): aparece no fluxograma e conta na previsão do percurso, sem ser obrigatória do BICT.
+   */
+  trilhaEm?: Engenharia[];
 }
 
 /** Duração regular prevista para o BICT por turno de matrícula. */
@@ -121,7 +124,7 @@ export const CATEGORIA_LABEL: Record<Categoria, string> = {
   calculo: "Cálculo",
   fisica: "Física",
   quimica: "Química",
-  obrigatoria: "Outras obrigatórias",
+  obrigatoria: "Demais da trilha",
   optativa: "Optativas",
 };
 
@@ -136,7 +139,7 @@ export function categoria(d: Disciplina): Categoria {
 
 export function curriculo(eng: Engenharia): Disciplina[] {
   return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
-    (d) => (d.optativa && d.obrigatoriaEm?.includes(eng) ? { ...d, optativa: false } : d),
+    (d) => (d.optativa && d.trilhaEm?.includes(eng) ? { ...d, optativa: false } : d),
   );
 }
 

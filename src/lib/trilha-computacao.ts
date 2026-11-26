@@ -53,3 +53,51 @@ export function faixaColuna(disciplinas: Disciplina[]): FaixaTrilha {
   if (temTec) return "tecnologico";
   return "comum";
 }
+
+/** Categorias da legenda da trilha formativa oficial (docs/trilha/trilha-formativa-bict-computacao.jpg). */
+export type CategoriaTrilha =
+  | "obrigatoria-bict"
+  | "obrigatoria-engenharias"
+  | "eletiva-computacao"
+  | "engenharia-computacao"
+  | "atividade"
+  | "optativa";
+
+export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
+  "obrigatoria-bict": "Obrigatória para o BICT",
+  "obrigatoria-engenharias": "Obrigatória para as engenharias",
+  "eletiva-computacao": "Eletiva do BICT para a Computação",
+  "engenharia-computacao": "Disciplina da Engenharia da Computação",
+  atividade: "TCC, estágio ou atividades complementares",
+  optativa: "Optativa",
+};
+
+/** Cores próximas às da imagem da trilha. */
+export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
+  "obrigatoria-bict": "#e9c46a",
+  "obrigatoria-engenharias": "#a78bcf",
+  "eletiva-computacao": "#6fa8dc",
+  "engenharia-computacao": "#6aa84f",
+  atividade: "#e07a7a",
+  optativa: "#b8b8b8",
+};
+
+/** Roxo na trilha: obrigatórias para as engenharias. */
+const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
+/** Azul na trilha fora do subnúcleo tecnológico (Eletricidade Aplicada aparece em azul na imagem). */
+const ELETIVAS_COMPUTACAO = new Set(["BF011"]);
+
+export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
+  if (d.creditos === 0 && !d.optativa) return "atividade";
+  if (d.grupo === "comum" && d.engenharias === "bict") return "obrigatoria-bict";
+  if (OBRIGATORIAS_ENGENHARIAS.has(d.codigo)) return "obrigatoria-engenharias";
+  if (
+    d.grupo === "tecnologico" ||
+    ELETIVAS_COMPUTACAO.has(d.codigo) ||
+    d.trilhaEm?.includes("computacao")
+  ) {
+    return "eletiva-computacao";
+  }
+  if (d.grupo === "especifico") return "engenharia-computacao";
+  return "optativa";
+}
