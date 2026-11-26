@@ -12,6 +12,8 @@ import {
   type AjusteDificuldade,
   type Disponibilidade,
   type Engenharia,
+  type OfertaTurno,
+  type Turno,
   type TurnoCurso,
 } from "@/lib/grade";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
@@ -32,6 +34,23 @@ interface Salvo {
   status: Record<string, StatusDisciplina>;
   /** Todas as tentativas lidas do histórico, por disciplina do catálogo. */
   tentativas: Record<string, TentativaResumo[]>;
+  /** Oferta de turma conferida pelo aluno, por disciplina e turno. */
+  oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
+}
+
+const TURNOS_VALIDOS = new Set<string>(["manha", "tarde", "noite"]);
+
+function validarOferta(v: unknown): Salvo["oferta"] {
+  const out: Salvo["oferta"] = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [cod, porTurno] of Object.entries(v as Record<string, unknown>)) {
+    if (!porTurno || typeof porTurno !== "object") continue;
+    const ok = Object.entries(porTurno as Record<string, unknown>).filter(
+      ([t, o]) => TURNOS_VALIDOS.has(t) && (o === "disponivel" || o === "indisponivel"),
+    );
+    if (ok.length) out[cod] = Object.fromEntries(ok) as Partial<Record<Turno, OfertaTurno>>;
+  }
+  return out;
 }
 
 const PADRAO: Salvo = {
@@ -44,6 +63,7 @@ const PADRAO: Salvo = {
   ajustesDificuldade: {},
   status: {},
   tentativas: {},
+  oferta: {},
 };
 
 const STATUS_VALIDOS = new Set<StatusDisciplina>([
@@ -114,6 +134,7 @@ function carregar(): Salvo | null {
       ),
       status,
       tentativas: validarTentativas(v.tentativas),
+      oferta: validarOferta(v.oferta),
     };
   } catch {
     return null;
@@ -189,6 +210,7 @@ export function usePlanejamento() {
         ajustesDificuldade,
         indeterminadas,
         reprovacoesAnteriores,
+        oferta: estado.oferta,
       }),
     [
       periodo,
@@ -203,6 +225,7 @@ export function usePlanejamento() {
       ajustesDificuldade,
       indeterminadas,
       reprovacoesAnteriores,
+      estado.oferta,
     ],
   );
   const progresso = useMemo(
@@ -282,6 +305,18 @@ export function usePlanejamento() {
         }
         return { ...e, status: novo };
       }),
+    /** Marca a oferta de turma de uma disciplina num turno; `null` volta para "não conferida". */
+    marcarOferta: (codigo: string, turno: Turno, valor: OfertaTurno | null) =>
+      setEstado((e) => {
+        const daDisciplina = { ...e.oferta[codigo] };
+        if (valor) daDisciplina[turno] = valor;
+        else delete daDisciplina[turno];
+        const oferta = { ...e.oferta };
+        if (Object.keys(daDisciplina).length) oferta[codigo] = daDisciplina;
+        else delete oferta[codigo];
+        return { ...e, oferta };
+      }),
+    limparOferta: () => setEstado((e) => ({ ...e, oferta: {} })),
     limparHistorico: () => setEstado((e) => ({ ...e, status: {}, tentativas: {} })),
   };
 }

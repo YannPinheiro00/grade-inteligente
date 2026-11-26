@@ -6,6 +6,9 @@ import {
   type AjusteDificuldade,
   type Dificuldade,
   type Disciplina,
+  type OfertaTurno,
+  type Sugestao,
+  type Turno,
 } from "@/lib/grade";
 
 export function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -129,5 +132,98 @@ export function SeloPesada({ dificuldade }: { dificuldade: Dificuldade }) {
     >
       Pesada
     </span>
+  );
+}
+
+const TURNO_DA: Record<Turno, string> = { manha: "da manhã", tarde: "da tarde", noite: "da noite" };
+
+/**
+ * Lista suspensa para o aluno informar se a disciplina recomendada tem turma no turno sugerido.
+ * "Sem turma" tira esse turno da disciplina e a recomendação é refeita na hora.
+ */
+export function SeletorOferta({
+  sugestao,
+  onChange,
+  className = "",
+}: {
+  sugestao: Sugestao;
+  onChange: (codigo: string, turno: Turno, valor: OfertaTurno | null) => void;
+  className?: string;
+}) {
+  const { disciplina: d, turno, oferta } = sugestao;
+  return (
+    <label className={`block ${className}`}>
+      <span className="sr-only">
+        Oferta de {d.nome} no turno {TURNO_DA[turno]}
+      </span>
+      <select
+        value={oferta ?? ""}
+        onChange={(e) => onChange(d.codigo, turno, (e.target.value || null) as OfertaTurno | null)}
+        className={`w-full rounded-md border px-2 py-1.5 text-xs text-foreground ${
+          oferta === "disponivel" ? "border-success/50 bg-success/10" : "bg-background"
+        }`}
+      >
+        <option value="">Turma {TURNO_DA[turno]}: não conferida</option>
+        <option value="disponivel">Tem turma {TURNO_DA[turno]} ✓</option>
+        <option value="indisponivel">Sem turma {TURNO_DA[turno]}: recomendar outra</option>
+      </select>
+    </label>
+  );
+}
+
+/** Disciplinas que o aluno marcou como sem turma, com opção de voltar a considerá-las. */
+export function OfertasIndisponiveis({
+  oferta,
+  disciplinas,
+  onChange,
+  onLimpar,
+}: {
+  oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
+  disciplinas: Disciplina[];
+  onChange: (codigo: string, turno: Turno, valor: OfertaTurno | null) => void;
+  onLimpar: () => void;
+}) {
+  const nomes = new Map(disciplinas.map((d) => [d.codigo, d.nome]));
+  const marcadas = Object.entries(oferta).flatMap(([codigo, porTurno]) =>
+    (Object.entries(porTurno) as [Turno, OfertaTurno][])
+      .filter(([, o]) => o === "indisponivel")
+      .map(([turno]) => ({ codigo, turno })),
+  );
+  if (!marcadas.length) return null;
+  return (
+    <div className="mt-3 rounded-md border border-dashed p-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-medium">
+          Marcadas sem turma ({marcadas.length}): a recomendação foi refeita sem elas
+        </p>
+        <button
+          type="button"
+          onClick={onLimpar}
+          className="text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        >
+          Limpar marcações de oferta
+        </button>
+      </div>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        {marcadas.map(({ codigo, turno }) => (
+          <li
+            key={`${codigo}-${turno}`}
+            className="flex items-center gap-1.5 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1"
+          >
+            <span>
+              {nomes.get(codigo) ?? codigo} · {TURNO_DA[turno].replace(/^da /, "")}
+            </span>
+            <button
+              type="button"
+              onClick={() => onChange(codigo, turno, null)}
+              aria-label={`Voltar a considerar ${nomes.get(codigo) ?? codigo} no turno ${TURNO_DA[turno]}`}
+              className="rounded-full px-1.5 py-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+            >
+              Desfazer
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -41,6 +41,47 @@ describe("calcularGrade", () => {
     expect(r.grade.length).toBeGreaterThan(0);
     expect(r.grade.every((s) => s.turno === "noite")).toBe(true);
   });
+  it("oferta sem turma no turno: refaz a recomendação sem a disciplina", () => {
+    const antes = calcularGrade(base);
+    const primeira = antes.grade[0]!;
+    const semTurma = {
+      [primeira.disciplina.codigo]: { [primeira.turno]: "indisponivel" as const },
+    };
+    const depois = calcularGrade({ ...base, oferta: semTurma });
+    const mesma = depois.grade.find((s) => s.disciplina.codigo === primeira.disciplina.codigo);
+    // Ou vai para outro turno livre, ou fica de fora com o motivo da oferta.
+    if (mesma) expect(mesma.turno).not.toBe(primeira.turno);
+    else
+      expect(
+        depois.bloqueadas.find((b) => b.disciplina.codigo === primeira.disciplina.codigo)?.motivo,
+      ).toMatch(/Sem turma/);
+    expect(depois.grade.length).toBeGreaterThan(0);
+  });
+  it("oferta sem turma em todos os turnos livres: entra a próxima da fila", () => {
+    const antes = calcularGrade({ ...base, disponibilidade: "noite" });
+    const primeira = antes.grade[0]!.disciplina.codigo;
+    const depois = calcularGrade({
+      ...base,
+      disponibilidade: "noite",
+      oferta: { [primeira]: { noite: "indisponivel" } },
+    });
+    expect(depois.grade.some((s) => s.disciplina.codigo === primeira)).toBe(false);
+    expect(depois.bloqueadas.find((b) => b.disciplina.codigo === primeira)?.motivo).toMatch(
+      /Sem turma no seu horário livre \(noite\)/,
+    );
+    expect(depois.grade.length).toBeGreaterThanOrEqual(antes.grade.length - 1);
+  });
+  it("turma confirmada vem marcada na sugestão", () => {
+    const antes = calcularGrade(base);
+    const s0 = antes.grade[0]!;
+    const depois = calcularGrade({
+      ...base,
+      oferta: { [s0.disciplina.codigo]: { [s0.turno]: "disponivel" as const } },
+    });
+    expect(depois.grade.find((s) => s.disciplina.codigo === s0.disciplina.codigo)?.oferta).toBe(
+      "disponivel",
+    );
+  });
   it("respeita limite de créditos", () => {
     const r = calcularGrade({ ...base, maxCreditos: 10 });
     expect(r.creditos).toBeLessThanOrEqual(10);

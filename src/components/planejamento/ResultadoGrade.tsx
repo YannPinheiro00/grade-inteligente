@@ -1,5 +1,12 @@
+import type { ReactNode } from "react";
 import { SeloPesada } from "./basicos";
-import { CAPACIDADE_TURNO, LIMITE_CR_UFMA, type Resultado, type Turno } from "@/lib/grade";
+import {
+  CAPACIDADE_TURNO,
+  LIMITE_CR_UFMA,
+  type Resultado,
+  type Sugestao,
+  type Turno,
+} from "@/lib/grade";
 
 const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 const TURNO_CLASS: Record<Turno, string> = {
@@ -10,7 +17,16 @@ const TURNO_CLASS: Record<Turno, string> = {
 const TURNOS: Turno[] = ["manha", "tarde", "noite"];
 
 /** Grade recomendada. É derivada do estado atual, então nunca fica desatualizada em relação à trilha. */
-export function ResultadoGrade({ r }: { r: Resultado }) {
+export function ResultadoGrade({
+  r,
+  acoes,
+  rodape,
+}: {
+  r: Resultado;
+  /** Controles extras em cada disciplina da grade (ex.: oferta de turma no turno). */
+  acoes?: (s: Sugestao) => ReactNode;
+  rodape?: ReactNode;
+}) {
   return (
     <div className="space-y-6">
       <div>
@@ -70,6 +86,7 @@ export function ResultadoGrade({ r }: { r: Resultado }) {
                           {s.dificuldade.motivos.join(" · ")}
                         </p>
                       )}
+                      {acoes && <div className="mt-2">{acoes(s)}</div>}
                     </div>
                   ))}
                 {!r.grade.some((s) => s.turno === t) && (
@@ -80,6 +97,8 @@ export function ResultadoGrade({ r }: { r: Resultado }) {
           ))}
         </div>
       )}
+
+      {rodape}
 
       {r.bloqueadas.length > 0 && (
         <details className="rounded-xl border bg-card p-6">

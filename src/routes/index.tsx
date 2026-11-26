@@ -5,10 +5,11 @@ import {
   DURACAO_TRILHA,
   ENGENHARIAS,
   LIMITE_CR_UFMA,
+  type Sugestao,
 } from "@/lib/grade";
 import { usePlanejamento } from "@/hooks/use-planejamento";
 import { TrilhaComputacao } from "@/components/TrilhaComputacao";
-import { Chip, Step } from "@/components/planejamento/basicos";
+import { Chip, OfertasIndisponiveis, SeletorOferta, Step } from "@/components/planejamento/basicos";
 import { ImportarHistorico } from "@/components/planejamento/ImportarHistorico";
 import { ListaDisciplinas } from "@/components/planejamento/ListaDisciplinas";
 import { BotaoGerar, PrevisaoFormatura, Resumo } from "@/components/planejamento/PainelLateral";
@@ -53,6 +54,20 @@ function Index() {
     progresso,
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
+  const seletorOferta = (s: Sugestao) => (
+    <SeletorOferta sugestao={s} onChange={plano.marcarOferta} />
+  );
+  const temSemTurma = Object.values(plano.oferta).some((t) =>
+    Object.values(t).includes("indisponivel"),
+  );
+  const avisoOferta = temSemTurma ? (
+    <OfertasIndisponiveis
+      oferta={plano.oferta}
+      disciplinas={cursadas}
+      onChange={plano.marcarOferta}
+      onLimpar={plano.limparOferta}
+    />
+  ) : null;
 
   return (
     <div className="min-h-screen font-sans">
@@ -313,6 +328,8 @@ function Index() {
               onAlterarStatus={plano.alterarStatus}
               onMarcarAnteriores={plano.marcarPeriodosAnteriores}
               onLimparTudo={plano.limparHistorico}
+              acoesSugestao={seletorOferta}
+              rodapeSugestao={avisoOferta}
               depoisDaSugestao={
                 <div className="mt-4 border-t pt-4">
                   <ListaDisciplinas
@@ -335,7 +352,7 @@ function Index() {
           className="mx-auto max-w-6xl scroll-mt-6 px-4 sm:px-6"
           aria-live="polite"
         >
-          <ResultadoGrade r={resultado} />
+          <ResultadoGrade r={resultado} acoes={seletorOferta} rodape={avisoOferta} />
         </section>
       </main>
 

@@ -43,6 +43,10 @@ interface Props {
   onLimparTudo: () => void;
   /** Conteúdo exibido logo após a sugestão de disciplinas (ex.: lista completa do currículo). */
   depoisDaSugestao?: ReactNode;
+  /** Controles extras em cada disciplina sugerida (ex.: oferta de turma no turno). */
+  acoesSugestao?: (s: Sugestao) => ReactNode;
+  /** Conteúdo no fim do quadro de sugestão. */
+  rodapeSugestao?: ReactNode;
 }
 
 interface LinhaSvg {
@@ -91,6 +95,8 @@ export function TrilhaComputacao({
   onMarcarAnteriores,
   onLimparTudo,
   depoisDaSugestao,
+  acoesSugestao,
+  rodapeSugestao,
 }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [selecionado, setSelecionado] = useState<string | null>(null);
@@ -634,14 +640,14 @@ export function TrilhaComputacao({
         </div>
       </div>
 
-      {sugestoes.length > 0 && (
+      {(sugestoes.length > 0 || rodapeSugestao) && (
         <div className="mt-4 rounded-lg border bg-card p-3.5">
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-trilha-sugerida">
             Sugestão para o {periodoAtual}º período{periodoEstimado ? " (estimado)" : ""} ·{" "}
             {sugestoes.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0)} h
           </p>
           <ol className="mt-2.5 grid gap-2 sm:grid-cols-2">
-            {sugestoes.slice(0, 6).map((s, i) => {
+            {sugestoes.map((s, i) => {
               const libera = contarLiberadas(s.disciplina.codigo, ligacoes);
               return (
                 <li
@@ -651,7 +657,7 @@ export function TrilhaComputacao({
                   <span className="grid size-5 shrink-0 place-items-center rounded-full bg-trilha-sugerida font-mono text-[11px] font-bold text-primary-foreground">
                     {i + 1}
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold text-foreground">{s.disciplina.nome}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {s.disciplina.codigo} · {s.disciplina.cargaHoraria}h · {s.motivo}
@@ -659,11 +665,13 @@ export function TrilhaComputacao({
                         ? ` · Base de ${libera} adiante`
                         : ""}
                     </p>
+                    {acoesSugestao && <div className="mt-1.5">{acoesSugestao(s)}</div>}
                   </div>
                 </li>
               );
             })}
           </ol>
+          {rodapeSugestao}
         </div>
       )}
 

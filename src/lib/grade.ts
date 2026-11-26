@@ -391,7 +391,16 @@ export interface Perfil {
   indeterminadas?: string[];
   /** Disciplinas com alguma reprovação em qualquer tentativa do histórico (pesa na dificuldade). */
   reprovacoesAnteriores?: string[];
+  /**
+   * Oferta de turma que o próprio aluno conferiu, por disciplina e turno. Turnos marcados como
+   * indisponíveis deixam de ser usados; se não sobrar turno livre, a disciplina fica de fora e a
+   * recomendação passa para as próximas da fila.
+   */
+  oferta?: Record<string, Partial<Record<Turno, OfertaTurno>>>;
 }
+
+/** Oferta de turma conferida pelo aluno (ex.: na lista de ofertas do SIGAA). */
+export type OfertaTurno = "disponivel" | "indisponivel";
 
 export interface Sugestao {
   disciplina: Disciplina;
@@ -399,6 +408,8 @@ export interface Sugestao {
   prioridade: number;
   motivo: string;
   dificuldade: Dificuldade;
+  /** Oferta conferida pelo aluno para o turno sugerido; ausente = ainda não conferida. */
+  oferta?: OfertaTurno;
 }
 
 export interface Resultado {
@@ -471,14 +482,26 @@ export function calcularGrade(p: Perfil): Resultado {
       bloqueadas.push({ disciplina: d, motivo: `Falta pré-requisito: ${faltando.join(", ")}` });
       continue;
     }
-    const turnos = ORDEM_TURNOS[turnoCurso].filter(
+    const possiveis = ORDEM_TURNOS[turnoCurso].filter(
       (t) => d.turnos.includes(t) && turnosLivres.includes(t),
     );
-    if (!turnos.length) {
+    if (!possiveis.length) {
       const previstos = d.turnos.map((t) => TURNO_NOME[t]).join(" ou ");
       bloqueadas.push({
         disciplina: d,
         motivo: `Turmas previstas só de ${previstos}; fora da sua disponibilidade`,
+      });
+      continue;
+    }
+    const ofertaD = p.oferta?.[d.codigo] ?? {};
+    // Tira os turnos sem turma (conferidos pelo aluno) e põe primeiro os com turma confirmada.
+    const turnos = possiveis
+      .filter((t) => ofertaD[t] !== "indisponivel")
+      .sort((a, b) => Number(ofertaD[b] === "disponivel") - Number(ofertaD[a] === "disponivel"));
+    if (!turnos.length) {
+      bloqueadas.push({
+        disciplina: d,
+        motivo: `Sem turma no seu horário livre (${possiveis.map((t) => TURNO_NOME[t]).join(", ")}), conforme você marcou`,
       });
       continue;
     }
@@ -553,7 +576,8 @@ export function calcularGrade(p: Perfil): Resultado {
         (horasEletivas.get(d.grupo ?? "") ?? 0) - (d.cargaHoraria ?? 0),
       );
     let motivo = c.motivo;
-    if (d.engenharias === "bict" && turno !== turnoNatural)
+    const ofertaTurno = p.oferta?.[d.codigo]?.[turno];
+    if (d.engenharias === "bict" && turno !== turnoNatural && ofertaTurno !== "disponivel")
       motivo += ` · turma do outro turno (${TURNO_NOME[turno]}): confirmar vaga`;
     grade.push({
       disciplina: d,
@@ -561,6 +585,7 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade: c.prioridade,
       motivo,
       dificuldade: c.dificuldade,
+      ...(ofertaTurno ? { oferta: ofertaTurno } : {}),
     });
     creditos += d.creditos;
     if (c.dificuldade.pesada) pesadas++;
