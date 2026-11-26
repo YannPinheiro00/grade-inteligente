@@ -34,11 +34,11 @@ export function contarLiberadas(codigo: string, ligacoes: LigacaoBase[]): number
   return ligacoes.filter((l) => l.de === codigo).length;
 }
 
-/** Verifica se alguma base aconselhada (tipo PPC) ainda não foi concluída nem está em curso. */
+/** Verifica se alguma base aconselhada (PPC ou trilha formativa) ainda não foi concluída nem está em curso. */
 export function faltaBaseAconselhada(codigo: string, concluidasOuCursando: Set<string>): boolean {
   const bases = BASE_ACONSELHADA[codigo];
   if (!bases || bases.length === 0) return false;
-  return bases.some((b) => b.tipo === "ppc" && !concluidasOuCursando.has(b.codigo));
+  return bases.some((b) => b.tipo !== "complementar" && !concluidasOuCursando.has(b.codigo));
 }
 
 export type FaixaTrilha = "comum" | "tecnologico" | "especifico" | "misto";

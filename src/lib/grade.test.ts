@@ -63,26 +63,33 @@ describe("catálogo dos PPCs anexados", () => {
     const atividades = DISCIPLINAS.filter((d) => ["BC024", "BC025"].includes(d.codigo));
     expect(atividades.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(150);
   });
-  it("na Computação, o núcleo comum das engenharias soma 1.530 h + TCIC I (PPC Computação p. 24)", () => {
+  it("na Computação, o núcleo comum das engenharias soma 1.530 h (PPC Computação p. 24) e a trilha inclui AED e Lab. de Programação", () => {
     const cur = curriculo("computacao");
-    const nucleo = cur.filter(
+    const nucleoPpc = cur.filter(
       (d) =>
         (d.grupo === "comum" && d.engenharias === "bict" && d.creditos > 0) ||
-        (d.grupo === "formativo" && !d.optativa),
+        ["BF006", "BF007", "BF008", "BF009", "BF010", "BF011"].includes(d.codigo),
     );
-    expect(nucleo.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1530);
-    expect(cur.find((d) => d.codigo === "CT013")?.cargaHoraria).toBe(30);
+    expect(nucleoPpc.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1530);
     expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(false);
+    expect(cur.find((d) => d.codigo === "BF012")?.optativa).toBe(false);
+    expect(cur.find((d) => d.codigo === "BF013")?.optativa).toBe(false);
     expect(curriculo("civil").find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+  });
+  it("o BICT tem um único TCC (sem TCIC separado)", () => {
+    expect(DISCIPLINAS.filter((d) => /Trabalho de Contextualização/.test(d.nome))).toEqual([]);
+    expect(
+      DISCIPLINAS.filter((d) => d.engenharias === "bict" && /Trabalho de Conclusão/.test(d.nome)),
+    ).toHaveLength(1);
   });
   it("inclui as 24 formativas e 19 generalistas do BICT", () => {
     expect(DISCIPLINAS.filter((d) => d.grupo === "formativo")).toHaveLength(24);
     expect(DISCIPLINAS.filter((d) => d.grupo === "generalista")).toHaveLength(19);
   });
-  it("inclui o apêndice tecnológico completo, com 750 horas", () => {
+  it("inclui o subnúcleo tecnológico Computação, com 720 horas (PPC Computação p. 24)", () => {
     const ds = DISCIPLINAS.filter((d) => d.grupo === "tecnologico");
-    expect(ds).toHaveLength(12);
-    expect(ds.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(750);
+    expect(ds).toHaveLength(11);
+    expect(ds.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(720);
   });
   it("inclui as 14 opções de optativas do segundo ciclo", () => {
     expect(DISCIPLINAS.filter((d) => d.grupo === "optativa-computacao")).toHaveLength(14);
@@ -384,9 +391,9 @@ describe("limite de disciplinas pesadas", () => {
     expect(avaliarDificuldade(ctsoc, { ajustes: { [ctsoc.codigo]: "dificil" } }).pesada).toBe(true);
   });
   it("reprovação anterior pesa na estimativa", () => {
-    const bd = DISCIPLINAS.find((d) => d.nome === "Banco de Dados")!;
-    expect(avaliarDificuldade(bd).pesada).toBe(false);
-    expect(avaliarDificuldade(bd, { reprovadas: new Set([bd.codigo]) }).pesada).toBe(true);
+    const es = DISCIPLINAS.find((d) => d.nome === "Engenharia de Software")!;
+    expect(avaliarDificuldade(es).pesada).toBe(false);
+    expect(avaliarDificuldade(es, { reprovadas: new Set([es.codigo]) }).pesada).toBe(true);
   });
   it("Libras não é confundida com Processamento de Sinais", () => {
     const libras = DISCIPLINAS.find((d) => d.nome === "Linguagem Brasileira de Sinais")!;
@@ -412,9 +419,15 @@ describe("histórico importado no motor", () => {
       ...base,
       periodo: 7,
       disponibilidade: "noite",
-      aprovadas: curriculo("computacao")
-        .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < 7)
-        .map((d) => d.codigo),
+      aprovadas: [
+        ...curriculo("computacao")
+          .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < 7)
+          .map((d) => d.codigo),
+        "CE001",
+        "CE002",
+        "CE004",
+        "CE005",
+      ],
       reprovacoesAnteriores: ["CE003"],
       maxCreditos: 999,
     });
