@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { calcularGrade, calcularProgresso, curriculo, DISCIPLINAS, ordenarPorPeriodo, periodoDisciplina } from "./grade";
+import { calcularGrade, calcularProgresso, curriculo, DISCIPLINAS, DURACAO_BICT, ordenarPorPeriodo, periodoDisciplina } from "./grade";
+import { listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
 
 const base = { periodo: 2, engenharia: "computacao" as const, disponibilidade: "integral" as const, aprovadas: [], reprovadas: [], maxCreditos: 30 };
 
@@ -51,8 +52,10 @@ describe("catálogo dos PPCs anexados", () => {
     const desenho = DISCIPLINAS.find((d) => d.nome === "Desenho Computacional");
     expect(desenho).toBeDefined();
     if (!desenho) throw new Error("Disciplina ausente");
-    expect(periodoDisciplina(desenho, "integral")).toBe(1);
-    expect(periodoDisciplina(desenho, "noite")).toBe(3);
+    expect(periodoDisciplina(desenho, "matutino")).toBe(1);
+    expect(periodoDisciplina(desenho, "noturno")).toBe(2);
+    expect(DURACAO_BICT.matutino).toBe(6);
+    expect(DURACAO_BICT.noturno).toBe(7);
   });
   it("não mistura o núcleo de Computação com outras engenharias", () => {
     expect(curriculo("civil").some((d) => d.grupo === "especifico")).toBe(false);
@@ -88,21 +91,35 @@ describe("regras UFMA", () => {
 describe("ordenação do hall por período", () => {
   it("lista do 1º ao último período, não em ordem alfabética", () => {
     const cur = curriculo("computacao");
-    const ordem = ordenarPorPeriodo(cur, "integral").map((d) => d.nome);
-    const periodos = ordenarPorPeriodo(cur, "integral").map((d) => periodoDisciplina(d, "integral"));
+    const ordem = ordenarPorPeriodo(cur, "matutino").map((d) => d.nome);
+    const periodos = ordenarPorPeriodo(cur, "matutino").map((d) => periodoDisciplina(d, "matutino"));
     expect(periodos).toEqual([...periodos].sort((a, b) => a - b));
     expect(periodos[0]).toBe(1);
     expect(ordem).not.toEqual([...ordem].sort((a, b) => a.localeCompare(b, "pt-BR")));
   });
   it("dentro do mesmo período ordena pelo nome", () => {
-    const ordem = ordenarPorPeriodo(curriculo("computacao"), "integral");
+    const ordem = ordenarPorPeriodo(curriculo("computacao"), "matutino");
     const primeiro = ordem[0]!;
-    const doMesmoPeriodo = ordem.filter((d) => periodoDisciplina(d, "integral") === primeiro.periodo).map((d) => d.nome);
+    const doMesmoPeriodo = ordem.filter((d) => periodoDisciplina(d, "matutino") === primeiro.periodo).map((d) => d.nome);
     expect(doMesmoPeriodo).toEqual([...doMesmoPeriodo].sort((a, b) => a.localeCompare(b, "pt-BR")));
     expect(doMesmoPeriodo.length).toBeGreaterThan(1);
   });
-  it("usa a matriz noturna ao ordenar para quem só estuda à noite", () => {
-    const ordem = ordenarPorPeriodo(curriculo("computacao"), "noite").map((d) => periodoDisciplina(d, "noite"));
+  it("usa a matriz noturna ao ordenar pelo turno de matrícula noturno", () => {
+    const ordem = ordenarPorPeriodo(curriculo("computacao"), "noturno").map((d) => periodoDisciplina(d, "noturno"));
     expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
+  });
+});
+
+describe("trilha visual de Engenharia da Computação", () => {
+  it("gera ligações de base aconselhada apenas a partir do 2º período", () => {
+    const cur = curriculo("computacao");
+    const ligs = listarLigacoesTrilha(cur, "matutino");
+    expect(ligs.length).toBeGreaterThan(20);
+    const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
+    expect(ligs.every((l) => periodoDisciplina(porCodigo.get(l.para)!, "matutino") >= 2)).toBe(true);
+  });
+  it("sinaliza falta de base quando conhecimento prévio aconselhado não foi cursado", () => {
+    expect(faltaBaseAconselhada("BC010", new Set())).toBe(true);
+    expect(faltaBaseAconselhada("BC010", new Set(["BC001"]))).toBe(false);
   });
 });

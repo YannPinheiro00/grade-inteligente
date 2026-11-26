@@ -1,6 +1,7 @@
 import { CATALOGO_PPC } from "./catalogo-ppc";
 
 export type Turno = "manha" | "tarde" | "noite";
+export type TurnoCurso = "matutino" | "noturno";
 export type Disponibilidade = "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
 export type Engenharia = "civil" | "computacao" | "eletrica" | "mecanica" | "producao";
 
@@ -19,8 +20,12 @@ export interface Disciplina {
   creditosPraticos?: number;
   periodoNoturno?: number;
   fonte?: string;
+  notaTurno?: string;
   exigeNorma?: boolean;
 }
+
+/** Duração regular prevista para o BICT por turno de matrícula. */
+export const DURACAO_BICT: Record<TurnoCurso, number> = { matutino: 6, noturno: 7 };
 
 export const ENGENHARIAS: { id: Engenharia; nome: string }[] = [
   { id: "computacao", nome: "Engenharia de Computação" },
@@ -64,15 +69,15 @@ export const GRUPO_LABEL = {
   "optativa-computacao": "Computação · Optativas",
 };
 
-export function periodoDisciplina(d: Disciplina, disponibilidade: Disponibilidade): number {
-  return disponibilidade === "noite" ? (d.periodoNoturno ?? d.periodo) : d.periodo;
+export function periodoDisciplina(d: Disciplina, turnoCurso: TurnoCurso): number {
+  return turnoCurso === "noturno" ? (d.periodoNoturno ?? d.periodo) : d.periodo;
 }
 
 /** Ordena o hall pelo período a que o componente pertence (matriz noturna quando for o caso) e, dentro do período, pelo nome. */
-export function ordenarPorPeriodo(lista: Disciplina[], disponibilidade: Disponibilidade): Disciplina[] {
+export function ordenarPorPeriodo(lista: Disciplina[], turnoCurso: TurnoCurso): Disciplina[] {
   return [...lista].sort((a, b) => {
-    const pa = periodoDisciplina(a, disponibilidade);
-    const pb = periodoDisciplina(b, disponibilidade);
+    const pa = periodoDisciplina(a, turnoCurso);
+    const pb = periodoDisciplina(b, turnoCurso);
     if (pa !== pb) return pa - pb;
     return a.nome.localeCompare(b.nome, "pt-BR");
   });
@@ -157,9 +162,11 @@ export function calcularProgresso(eng: Engenharia, aprovadasLista: string[], max
 
 export interface Perfil {
   periodo: number;
+  turnoCurso?: TurnoCurso;
   engenharia: Engenharia;
   disponibilidade: Disponibilidade;
   aprovadas: string[];
+  cursando?: string[];
   reprovadas: string[];
   maxCreditos: number;
 }
@@ -181,8 +188,9 @@ export interface Resultado {
 
 /** Calcula a grade recomendada: reprovadas primeiro, depois atrasadas, depois do período, respeitando pré-requisitos, turnos e limite de créditos. */
 export function calcularGrade(p: Perfil): Resultado {
+  const turnoCurso: TurnoCurso = p.turnoCurso ?? "matutino";
   const turnosLivres = DISPONIBILIDADES.find((d) => d.id === p.disponibilidade)?.turnos ?? [];
-  const aprovadas = new Set(p.aprovadas);
+  const aprovadas = new Set([...p.aprovadas, ...(p.cursando ?? [])]);
   const reprovadas = new Set(p.reprovadas);
   const candidatas: Sugestao[] = [];
   const bloqueadas: Resultado["bloqueadas"] = [];
@@ -190,7 +198,7 @@ export function calcularGrade(p: Perfil): Resultado {
   for (const d of DISCIPLINAS) {
     if (aprovadas.has(d.codigo)) continue;
     if (d.engenharias !== "bict" && !d.engenharias.includes(p.engenharia)) continue;
-    const periodo = periodoDisciplina(d, p.disponibilidade);
+    const periodo = periodoDisciplina(d, turnoCurso);
     if (periodo > p.periodo + 1 && !d.optativa) continue;
     if (d.exigeNorma) {
       bloqueadas.push({ disciplina: d, motivo: "Requisitos dependem de normas específicas do colegiado" });

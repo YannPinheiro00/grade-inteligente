@@ -66,6 +66,10 @@
   --color-turno-manha: var(--turno-manha);
   --color-turno-tarde: var(--turno-tarde);
   --color-turno-noite: var(--turno-noite);
+  --color-trilha-cursada: var(--trilha-cursada);
+  --color-trilha-cursada-foreground: var(--trilha-cursada-foreground);
+  --color-trilha-cursando: var(--trilha-cursando);
+  --color-trilha-sugerida: var(--trilha-sugerida);
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Fraunces", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -104,6 +108,10 @@
   --turno-manha: oklch(0.88 0.1 85);
   --turno-tarde: oklch(0.83 0.09 40);
   --turno-noite: oklch(0.42 0.08 260);
+  --trilha-cursada: oklch(0.44 0.11 190);
+  --trilha-cursada-foreground: oklch(0.98 0.01 95);
+  --trilha-cursando: oklch(0.62 0.11 220);
+  --trilha-sugerida: oklch(0.62 0.19 22);
   --gradient-hero: linear-gradient(135deg, oklch(0.3 0.07 165), oklch(0.42 0.09 160));
   --shadow-card: 0 1px 2px oklch(0.3 0.05 160 / 6%), 0 12px 32px -16px oklch(0.3 0.05 160 / 25%);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -136,3 +144,9 @@
 @utility shadow-card { box-shadow: var(--shadow-card); }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @utility animate-rise { animation: rise 0.45s ease-out both; }
+@keyframes trilha-flow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
+@keyframes trilha-draw { from { stroke-dashoffset: 320; opacity: 0.25; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes trilha-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--trilha-sugerida) 45%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--trilha-sugerida) 0%, transparent); } }
+@utility animate-trilha-flow { animation: trilha-flow 1.15s linear infinite; }
+@utility animate-trilha-draw { animation: trilha-draw 0.55s ease-out both; }
+@utility animate-trilha-pulse { animation: trilha-pulse 1.6s ease-in-out infinite; }

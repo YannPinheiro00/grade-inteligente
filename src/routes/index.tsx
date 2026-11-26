@@ -2,8 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import {
   calcularGrade, calcularProgresso, CATEGORIA_LABEL, DISPONIBILIDADES, ENGENHARIAS,
-  curriculo, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, ordenarPorPeriodo, periodoDisciplina, type Disponibilidade, type Disciplina, type Engenharia, type Resultado, type Turno,
+  curriculo, DURACAO_BICT, GRUPO_LABEL, LIMITE_CR_UFMA, CAPACIDADE_TURNO, ordenarPorPeriodo, periodoDisciplina,
+  type Disponibilidade, type Disciplina, type Engenharia, type Resultado, type Turno, type TurnoCurso,
 } from "@/lib/grade";
+import { TrilhaComputacao, type StatusDisciplina } from "@/components/TrilhaComputacao";
 
 import { Button } from "@/components/ui/button";
 
@@ -21,7 +23,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type Status = "pendente" | "aprovada" | "reprovada";
+type Status = StatusDisciplina;
 const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 const TURNO_CLASS: Record<Turno, string> = {
   manha: "bg-turno-manha text-accent-foreground",
@@ -31,7 +33,7 @@ const TURNO_CLASS: Record<Turno, string> = {
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border bg-card p-6 shadow-card">
+    <section className="min-w-0 rounded-xl border bg-card p-6 shadow-card">
       <div className="mb-4 flex items-center gap-3">
         <span className="grid size-7 place-items-center rounded-full bg-primary font-mono text-xs text-primary-foreground">{n}</span>
         <h2 className="font-display text-xl font-semibold">{title}</h2>
@@ -52,6 +54,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 
 function Index() {
   const [periodo, setPeriodo] = useState(3);
+  const [turnoCurso, setTurnoCurso] = useState<TurnoCurso>("matutino");
   const [engenharia, setEngenharia] = useState<Engenharia>("computacao");
   const [disp, setDisp] = useState<Disponibilidade>("trabalha-manha");
   const [maxCreditos, setMaxCreditos] = useState(LIMITE_CR_UFMA);
@@ -73,16 +76,31 @@ function Index() {
   }), [cursadas, nucleo, busca]);
   const porPeriodo = useMemo(() => {
     const grupos = new Map<number, Disciplina[]>();
-    for (const d of ordenarPorPeriodo(filtradas, disp)) {
-      const p = periodoDisciplina(d, disp);
+    for (const d of ordenarPorPeriodo(filtradas, turnoCurso)) {
+      const p = periodoDisciplina(d, turnoCurso);
       const lista = grupos.get(p);
       if (lista) lista.push(d); else grupos.set(p, [d]);
     }
     return [...grupos.entries()].sort((a, b) => a[0] - b[0]);
-  }, [filtradas, disp]);
+  }, [filtradas, turnoCurso]);
   const aprovadasAtuais = useMemo(
     () => cursadas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
     [cursadas, status],
+  );
+  const cursandoAtuais = useMemo(
+    () => cursadas.filter((d) => status[d.codigo] === "cursando").map((d) => d.codigo),
+    [cursadas, status],
+  );
+  const reprovadasAtuais = useMemo(
+    () => cursadas.filter((d) => status[d.codigo] === "reprovada").map((d) => d.codigo),
+    [cursadas, status],
+  );
+  const sugestaoTrilha = useMemo(
+    () => calcularGrade({
+      periodo, turnoCurso, engenharia, disponibilidade: disp,
+      aprovadas: aprovadasAtuais, cursando: cursandoAtuais, reprovadas: reprovadasAtuais, maxCreditos,
+    }),
+    [periodo, turnoCurso, engenharia, disp, aprovadasAtuais, cursandoAtuais, reprovadasAtuais, maxCreditos],
   );
   const progresso = useMemo(
     () => calcularProgresso(engenharia, aprovadasAtuais, maxCreditos),
@@ -124,13 +142,35 @@ function Index() {
     setResultado(null);
   };
 
+  const alterarStatus = (codigo: string, novo: Status) => {
+    setStatus((s) => ({ ...s, [codigo]: novo }));
+    setResultado(null);
+  };
+
+  const marcarPeriodosAnteriores = () => {
+    setStatus((s) => {
+      const novo = { ...s };
+      for (const d of cursadas) {
+        if (!d.optativa && periodoDisciplina(d, turnoCurso) < periodo) novo[d.codigo] = "aprovada";
+      }
+      return novo;
+    });
+    setResultado(null);
+  };
+
+  const limparHistorico = () => {
+    setStatus({});
+    setResultado(null);
+  };
+
   const gerar = () => {
     setCalculando(true);
     setResultado(null);
-    const aprovadas = Object.keys(status).filter((k) => status[k] === "aprovada" && cursadas.some((d) => d.codigo === k));
-    const reprovadas = Object.keys(status).filter((k) => status[k] === "reprovada" && cursadas.some((d) => d.codigo === k));
     setTimeout(() => {
-      setResultado(calcularGrade({ periodo, engenharia, disponibilidade: disp, aprovadas, reprovadas, maxCreditos }));
+      setResultado(calcularGrade({
+        periodo, turnoCurso, engenharia, disponibilidade: disp,
+        aprovadas: aprovadasAtuais, cursando: cursandoAtuais, reprovadas: reprovadasAtuais, maxCreditos,
+      }));
       setCalculando(false);
       document.getElementById("resultado")?.scrollIntoView({ behavior: "smooth" });
     }, 900);
@@ -151,12 +191,26 @@ function Index() {
       </header>
 
       <main className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-6">
-          <Step n={1} title="Seu período atual">
+        <div className="min-w-0 space-y-6">
+          <Step n={1} title="Seu período atual e turno no BICT">
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => (
                 <Chip key={p} active={periodo === p} onClick={() => setPeriodo(p)}>{p}º período</Chip>
               ))}
+            </div>
+            <div className="mt-5 border-t pt-4">
+              <p className="mb-2 text-sm font-medium">Turno em que está matriculado no BICT</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Chip active={turnoCurso === "matutino"} onClick={() => { setTurnoCurso("matutino"); setResultado(null); }}>
+                  <span className="block font-medium">Matutino</span>
+                  <span className="text-xs opacity-75">Duração regular prevista: {DURACAO_BICT.matutino} semestres</span>
+                </Chip>
+                <Chip active={turnoCurso === "noturno"} onClick={() => { setTurnoCurso("noturno"); setResultado(null); }}>
+                  <span className="block font-medium">Noturno</span>
+                  <span className="text-xs opacity-75">Duração regular prevista: {DURACAO_BICT.noturno} semestres</span>
+                </Chip>
+              </div>
+              <p className="mt-2 text-xs text-muted-foreground">A matriz de períodos muda automaticamente pelo turno de matrícula (independente da sua disponibilidade de horários).</p>
             </div>
           </Step>
 
@@ -188,6 +242,25 @@ function Index() {
                 </div>
               )}
             </div>
+            {engenharia === "computacao" ? (
+              <TrilhaComputacao
+                disciplinas={cursadas}
+                turnoCurso={turnoCurso}
+                periodoAtual={periodo}
+                status={status}
+                sugestoes={sugestaoTrilha.grade}
+                onAlterarStatus={alterarStatus}
+                onMarcarAnteriores={marcarPeriodosAnteriores}
+                onLimparTudo={limparHistorico}
+              />
+            ) : (
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
+                <span>A trilha visual completa está disponível para Engenharia de Computação (UFMA).</span>
+                <Button type="button" size="sm" variant="outline" onClick={() => { setEngenharia("computacao"); setNucleo("todos"); setResultado(null); }}>
+                  Ver trilha de Computação
+                </Button>
+              </div>
+            )}
             <div className="mb-4 grid gap-3 sm:grid-cols-2">
               <input aria-label="Buscar disciplina" type="search" placeholder="Buscar disciplina" value={busca} onChange={(e) => setBusca(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm" />
               <select aria-label="Filtrar núcleo" value={nucleo} onChange={(e) => setNucleo(e.target.value)} className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm">
@@ -208,15 +281,17 @@ function Index() {
                     {ds.map((d) => {
                       const st = status[d.codigo] ?? "pendente";
                       return (
-                        <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
+                        <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${st === "aprovada" ? "border-success/40 bg-success/10" : st === "cursando" ? "border-trilha-cursando/50 bg-trilha-cursando/10" : st === "reprovada" ? "border-destructive/40 bg-destructive/10" : "bg-background"}`}>
                           <p className="break-words text-sm font-medium">{d.nome}</p>
-                          <p className="mt-1 text-xs text-muted-foreground">{periodoDisciplina(d, disp)}º sugerido · {d.cargaHoraria}h · {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)</p>
+                          <p className="mt-1 text-xs text-muted-foreground">{periodoDisciplina(d, turnoCurso)}º sugerido · {d.cargaHoraria}h · {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)</p>
                           <p className="mt-1 text-xs text-muted-foreground">{d.grupo ? GRUPO_LABEL[d.grupo] : ""} · {d.optativa ? "Eletiva" : "Obrigatória"}</p>
                           <p className="mt-1 text-xs text-muted-foreground">{d.fonte} · ID local {d.codigo}</p>
+                          {turnoCurso === "noturno" && d.notaTurno && <p className="mt-1 text-xs text-primary">{d.notaTurno}</p>}
                           {d.exigeNorma && <p className="mt-1 text-xs text-muted-foreground">Requisitos definidos pelo colegiado</p>}
-                          <select aria-label={`Situação de ${d.nome} (${d.codigo})`} value={st} onChange={(e) => { const value = e.target.value as Status; setStatus((s) => ({ ...s, [d.codigo]: value })); setResultado(null); }} className="mt-3 w-full rounded-md border bg-background px-2 py-2 text-xs">
+                          <select aria-label={`Situação de ${d.nome} (${d.codigo})`} value={st} onChange={(e) => alterarStatus(d.codigo, e.target.value as Status)} className="mt-3 w-full rounded-md border bg-background px-2 py-2 text-xs">
                             <option value="pendente">Não cursada</option>
                             <option value="aprovada">Aprovada</option>
+                            <option value="cursando">Cursando</option>
                             <option value="reprovada">Reprovada</option>
                           </select>
                         </div>
@@ -272,6 +347,9 @@ function Index() {
             <p className="mt-1 text-sm text-primary-foreground/80">
               ≈ {(progresso.semestres / 2).toLocaleString("pt-BR")} ano(s) · {progresso.faltamDisciplinas} disciplinas · {progresso.faltamCreditos} créditos restantes
             </p>
+            <p className="mt-2 rounded-md bg-primary-foreground/10 px-2.5 py-1.5 text-xs text-primary-foreground/90">
+              BICT {turnoCurso}: duração regular prevista de {DURACAO_BICT[turnoCurso]} semestres (não inclui o 2º ciclo nem garante prazo individual).
+            </p>
             <ul className="mt-5 space-y-3">
               {progresso.porCategoria.map((c) => (
                 <li key={c.categoria}>
@@ -291,9 +369,10 @@ function Index() {
             <h3 className="font-display text-lg font-semibold">Resumo</h3>
             <dl className="mt-4 space-y-2 text-sm">
               <Row k="Período" v={`${periodo}º`} />
+              <Row k="Turno BICT" v={turnoCurso === "matutino" ? "Matutino (6 sem.)" : "Noturno (7 sem.)"} />
               <Row k="Engenharia" v={(ENGENHARIAS.find((e) => e.id === engenharia)?.nome ?? "").replace("Engenharia ", "")} />
               <Row k="Horário" v={DISPONIBILIDADES.find((d) => d.id === disp)?.nome ?? ""} />
-              <Row k="Reprovações" v={String(cursadas.filter((d) => status[d.codigo] === "reprovada").length)} />
+              <Row k="Reprovações" v={String(reprovadasAtuais.length)} />
               <Row k="Créditos máx." v={String(maxCreditos)} />
             </dl>
             <Button onClick={gerar} disabled={calculando}

@@ -44,7 +44,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     "codigo": "BC003",
     "nome": "Desenho Computacional",
     "periodo": 1,
-    "periodoNoturno": 3,
+    "periodoNoturno": 2,
     "creditos": 4,
     "creditosTeoricos": 4,
     "creditosPraticos": 0,
@@ -57,7 +57,8 @@ export const CATALOGO_PPC: Disciplina[] = [
     "engenharias": "bict",
     "optativa": false,
     "grupo": "comum",
-    "fonte": "BICT 2017 · p. 40"
+    "fonte": "BICT 2017 · p. 40",
+    "notaTurno": "2º período noturno ajustado conforme informado (PPC BICT 2017 indica 3º)"
   },
   {
     "codigo": "BC004",
