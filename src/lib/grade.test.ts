@@ -1,10 +1,12 @@
 import { describe, it, expect } from "vitest";
 import {
+  avaliarDificuldade,
   calcularGrade,
   calcularProgresso,
   curriculo,
   DISCIPLINAS,
   DURACAO_BICT,
+  estimarPeriodo,
   ordenarPorPeriodo,
   periodoDisciplina,
 } from "./grade";
@@ -277,5 +279,85 @@ describe("previsão de formatura (corrigida)", () => {
     const p = calcularProgresso("computacao", tudoMenosZeroCredito, 26);
     expect(p.faltamCreditos).toBe(0);
     expect(p.semestres).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("período não informado", () => {
+  const obrigatoriasAntes = (p: number) =>
+    curriculo("computacao")
+      .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < p)
+      .map((d) => d.codigo);
+
+  it("sem histórico, parte do 1º período", () => {
+    const r = calcularGrade({ ...base, periodo: null, disponibilidade: "integral" });
+    expect(r.periodoEstimado).toBe(true);
+    expect(r.periodoReferencia).toBe(1);
+    expect(r.grade.every((s) => periodoDisciplina(s.disciplina, "matutino") <= 2)).toBe(true);
+  });
+  it("estima o período pelo que já foi cursado", () => {
+    expect(estimarPeriodo("computacao", "matutino", new Set(obrigatoriasAntes(5)))).toBe(5);
+    const r = calcularGrade({
+      ...base,
+      periodo: null,
+      disponibilidade: "noite",
+      aprovadas: obrigatoriasAntes(5),
+      maxCreditos: 26,
+    });
+    expect(r.periodoReferencia).toBe(5);
+    expect(r.grade.some((s) => s.disciplina.grupo === "tecnologico")).toBe(true);
+    expect(r.grade.every((s) => !s.motivo.startsWith("Atrasada"))).toBe(true);
+  });
+  it("continua respeitando créditos e aulas por turno", () => {
+    const r = calcularGrade({
+      ...base,
+      periodo: null,
+      disponibilidade: "noite",
+      aprovadas: obrigatoriasAntes(3),
+      maxCreditos: 12,
+    });
+    expect(r.creditos).toBeLessThanOrEqual(12);
+    expect(r.aulasPorTurno.noite).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("limite de disciplinas pesadas", () => {
+  it("não passa do limite e explica o que foi adiado", () => {
+    const r = calcularGrade({
+      ...base,
+      periodo: 1,
+      disponibilidade: "integral",
+      maxCreditos: 30,
+      maxPesadas: 1,
+    });
+    expect(r.pesadas).toBe(1);
+    expect(r.grade.filter((s) => s.dificuldade.pesada)).toHaveLength(1);
+    expect(r.bloqueadas.some((b) => b.motivo.includes("limite de 1 disciplina pesada"))).toBe(true);
+  });
+  it("sem limite, não adia nada por dificuldade", () => {
+    const r = calcularGrade({
+      ...base,
+      periodo: 1,
+      disponibilidade: "integral",
+      maxCreditos: 30,
+      maxPesadas: null,
+    });
+    expect(r.bloqueadas.some((b) => b.motivo.startsWith("Adiada"))).toBe(false);
+  });
+  it("o ajuste do aluno prevalece sobre a estimativa", () => {
+    const calculo = DISCIPLINAS.find((d) => d.nome === "Cálculo Diferencial")!;
+    const ctsoc = DISCIPLINAS.find((d) => d.nome === "Ciência, Tecnologia e Sociedade")!;
+    expect(avaliarDificuldade(calculo).pesada).toBe(true);
+    expect(avaliarDificuldade(calculo, { ajustes: { BC001: "tranquila" } }).pesada).toBe(false);
+    expect(avaliarDificuldade(ctsoc).pesada).toBe(false);
+    expect(avaliarDificuldade(ctsoc, { ajustes: { [ctsoc.codigo]: "dificil" } }).pesada).toBe(true);
+  });
+  it("reprovação anterior pesa na estimativa", () => {
+    const bd = DISCIPLINAS.find((d) => d.nome === "Banco de Dados")!;
+    expect(avaliarDificuldade(bd).pesada).toBe(false);
+    expect(avaliarDificuldade(bd, { reprovadas: new Set([bd.codigo]) }).pesada).toBe(true);
+  });
+  it("Libras não é confundida com Processamento de Sinais", () => {
+    const libras = DISCIPLINAS.find((d) => d.nome === "Linguagem Brasileira de Sinais")!;
+    expect(avaliarDificuldade(libras).pesada).toBe(false);
   });
 });

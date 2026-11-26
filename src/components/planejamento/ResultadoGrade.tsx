@@ -1,3 +1,4 @@
+import { SeloPesada } from "./basicos";
 import { CAPACIDADE_TURNO, LIMITE_CR_UFMA, type Resultado, type Turno } from "@/lib/grade";
 
 const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
@@ -23,6 +24,10 @@ export function ResultadoGrade({ r }: { r: Resultado }) {
         <h2 className="font-display text-3xl font-bold">
           {r.grade.length} disciplinas · {r.creditos} créditos
         </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {r.pesadas} {r.pesadas === 1 ? "pesada" : "pesadas"} · referência: {r.periodoReferencia}º
+          período{r.periodoEstimado ? " (estimado pelo histórico)" : ""}
+        </p>
         {r.precisaCoordenacao && (
           <p className="mt-2 text-sm text-destructive">
             Acima de {LIMITE_CR_UFMA} créditos: é preciso pedir créditos extras à coordenação.
@@ -59,6 +64,12 @@ export function ResultadoGrade({ r }: { r: Resultado }) {
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">{s.motivo}</p>
+                      {s.dificuldade.pesada && (
+                        <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                          <SeloPesada dificuldade={s.dificuldade} />
+                          {s.dificuldade.motivos.join(" · ")}
+                        </p>
+                      )}
                     </div>
                   ))}
                 {!r.grade.some((s) => s.turno === t) && (

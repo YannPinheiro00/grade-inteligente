@@ -7,6 +7,7 @@ import {
   ENGENHARIAS,
   LIMITE_CR_UFMA,
   periodoDisciplina,
+  type AjusteDificuldade,
   type Disponibilidade,
   type Engenharia,
   type TurnoCurso,
@@ -16,11 +17,15 @@ import type { StatusDisciplina } from "@/components/TrilhaComputacao";
 const CHAVE = "degree-path-compass:planejamento:v1";
 
 interface Salvo {
-  periodo: number;
+  /** `null` = o aluno preferiu não informar; o período é estimado pelo histórico. */
+  periodo: number | null;
   turnoCurso: TurnoCurso;
   engenharia: Engenharia;
   disp: Disponibilidade;
   maxCreditos: number;
+  /** Máximo de disciplinas pesadas por semestre; `null` = sem limite. */
+  maxPesadas: number | null;
+  ajustesDificuldade: Record<string, AjusteDificuldade>;
   status: Record<string, StatusDisciplina>;
 }
 
@@ -30,6 +35,8 @@ const PADRAO: Salvo = {
   engenharia: "computacao",
   disp: "integral",
   maxCreditos: LIMITE_CR_UFMA,
+  maxPesadas: 3,
+  ajustesDificuldade: {},
   status: {},
 };
 
@@ -45,9 +52,11 @@ function carregar(): Salvo | null {
     for (const [k, s] of Object.entries(v.status ?? {})) if (STATUS_VALIDOS.has(s)) status[k] = s;
     return {
       periodo:
-        Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 10
-          ? v.periodo!
-          : PADRAO.periodo,
+        v.periodo === null
+          ? null
+          : Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 10
+            ? v.periodo!
+            : PADRAO.periodo,
       turnoCurso: v.turnoCurso === "noturno" ? "noturno" : "matutino",
       engenharia: ENGENHARIAS.some((e) => e.id === v.engenharia)
         ? v.engenharia!
@@ -57,6 +66,17 @@ function carregar(): Salvo | null {
         typeof v.maxCreditos === "number" && v.maxCreditos >= 8 && v.maxCreditos <= 36
           ? v.maxCreditos
           : PADRAO.maxCreditos,
+      maxPesadas:
+        v.maxPesadas === null
+          ? null
+          : Number.isInteger(v.maxPesadas) && v.maxPesadas! >= 1 && v.maxPesadas! <= 6
+            ? v.maxPesadas!
+            : PADRAO.maxPesadas,
+      ajustesDificuldade: Object.fromEntries(
+        Object.entries(v.ajustesDificuldade ?? {}).filter(
+          ([, a]) => a === "dificil" || a === "tranquila",
+        ),
+      ),
       status,
     };
   } catch {
@@ -88,7 +108,16 @@ export function usePlanejamento() {
     }
   }, [estado]);
 
-  const { periodo, turnoCurso, engenharia, disp, maxCreditos, status } = estado;
+  const {
+    periodo,
+    turnoCurso,
+    engenharia,
+    disp,
+    maxCreditos,
+    maxPesadas,
+    ajustesDificuldade,
+    status,
+  } = estado;
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
   const comStatus = (s: StatusDisciplina) =>
     cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
@@ -107,8 +136,21 @@ export function usePlanejamento() {
         cursando,
         reprovadas,
         maxCreditos,
+        maxPesadas,
+        ajustesDificuldade,
       }),
-    [periodo, turnoCurso, engenharia, disp, aprovadas, cursando, reprovadas, maxCreditos],
+    [
+      periodo,
+      turnoCurso,
+      engenharia,
+      disp,
+      aprovadas,
+      cursando,
+      reprovadas,
+      maxCreditos,
+      maxPesadas,
+      ajustesDificuldade,
+    ],
   );
   const progresso = useMemo(
     () => calcularProgresso(engenharia, aprovadas, maxCreditos),
@@ -134,6 +176,15 @@ export function usePlanejamento() {
     setEngenharia: set("engenharia"),
     setDisp: set("disp"),
     setMaxCreditos: set("maxCreditos"),
+    setMaxPesadas: set("maxPesadas"),
+    /** `null` volta para a estimativa automática. */
+    ajustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) =>
+      setEstado((e) => {
+        const ajustes = { ...e.ajustesDificuldade };
+        if (ajuste) ajustes[codigo] = ajuste;
+        else delete ajustes[codigo];
+        return { ...e, ajustesDificuldade: ajustes };
+      }),
     alterarStatus: (codigo: string, novo: StatusDisciplina) =>
       setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo } })),
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
@@ -144,7 +195,12 @@ export function usePlanejamento() {
         const novo = { ...e.status };
         for (const d of cursadas) {
           const atual = novo[d.codigo] ?? "pendente";
-          if (!d.optativa && atual === "pendente" && periodoDisciplina(d, e.turnoCurso) < e.periodo)
+          if (
+            e.periodo !== null &&
+            !d.optativa &&
+            atual === "pendente" &&
+            periodoDisciplina(d, e.turnoCurso) < e.periodo
+          )
             novo[d.codigo] = "aprovada";
         }
         return { ...e, status: novo };

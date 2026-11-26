@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SeletorStatus } from "@/components/planejamento/basicos";
+import { SeletorDificuldade, SeletorStatus } from "@/components/planejamento/basicos";
 import {
   exigenciasEletivas,
   horasEletivasFaltando,
   periodoDisciplina,
+  type AjusteDificuldade,
   type Disciplina,
   type Sugestao,
   type TurnoCurso,
@@ -25,7 +26,11 @@ interface Props {
   disciplinas: Disciplina[];
   turnoCurso: TurnoCurso;
   periodoAtual: number;
+  /** O período não foi informado: `periodoAtual` é a estimativa pelo histórico. */
+  periodoEstimado?: boolean;
   status: Record<string, StatusDisciplina>;
+  ajustesDificuldade: Record<string, AjusteDificuldade>;
+  onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
   sugestoes: Sugestao[];
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
   onMarcarAnteriores: () => void;
@@ -71,7 +76,10 @@ export function TrilhaComputacao({
   disciplinas,
   turnoCurso,
   periodoAtual,
+  periodoEstimado = false,
   status,
+  ajustesDificuldade,
+  onAjustarDificuldade,
   sugestoes,
   onAlterarStatus,
   onMarcarAnteriores,
@@ -358,6 +366,12 @@ export function TrilhaComputacao({
                   </button>
                 );
               })}
+              <SeletorDificuldade
+                className="mt-1 w-auto sm:ml-auto"
+                disciplina={discAtiva}
+                ajustes={ajustesDificuldade}
+                onChange={onAjustarDificuldade}
+              />
             </div>
           )}
         </div>
@@ -525,7 +539,7 @@ export function TrilhaComputacao({
       {sugestoes.length > 0 && (
         <div className="mt-4 rounded-lg border bg-card p-3.5">
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-trilha-sugerida">
-            Sugestão para o {periodoAtual}º período ·{" "}
+            Sugestão para o {periodoAtual}º período{periodoEstimado ? " (estimado)" : ""} ·{" "}
             {sugestoes.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0)} h
           </p>
           <ol className="mt-2.5 grid gap-2 sm:grid-cols-2">

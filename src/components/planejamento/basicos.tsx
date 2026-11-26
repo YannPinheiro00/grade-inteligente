@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import {
+  avaliarDificuldade,
+  type AjusteDificuldade,
+  type Dificuldade,
+  type Disciplina,
+} from "@/lib/grade";
 
 export function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
@@ -71,5 +77,50 @@ export function SeletorStatus({
         </option>
       ))}
     </select>
+  );
+}
+
+/** Ajuste da dificuldade estimada: automática, difícil ou tranquila para o aluno. */
+export function SeletorDificuldade({
+  disciplina,
+  ajustes,
+  onChange,
+  className = "",
+}: {
+  disciplina: Disciplina;
+  ajustes: Record<string, AjusteDificuldade>;
+  onChange: (codigo: string, ajuste: AjusteDificuldade | null) => void;
+  className?: string;
+}) {
+  const auto = avaliarDificuldade(disciplina);
+  const valor = ajustes[disciplina.codigo] ?? "auto";
+  return (
+    <select
+      aria-label={`Dificuldade de ${disciplina.nome}`}
+      value={valor}
+      onChange={(e) =>
+        onChange(
+          disciplina.codigo,
+          e.target.value === "auto" ? null : (e.target.value as AjusteDificuldade),
+        )
+      }
+      className={`w-full rounded-md border bg-background px-2 py-2 text-xs text-foreground ${className}`}
+    >
+      <option value="auto">Dificuldade: automática ({auto.pesada ? "pesada" : "leve"})</option>
+      <option value="dificil">Difícil para mim</option>
+      <option value="tranquila">Tranquila para mim</option>
+    </select>
+  );
+}
+
+export function SeloPesada({ dificuldade }: { dificuldade: Dificuldade }) {
+  if (!dificuldade.pesada) return null;
+  return (
+    <span
+      className="inline-flex items-center rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-foreground"
+      title={dificuldade.motivos.join("; ")}
+    >
+      Pesada
+    </span>
   );
 }

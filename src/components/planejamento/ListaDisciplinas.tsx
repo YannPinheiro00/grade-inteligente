@@ -1,20 +1,24 @@
 import { useMemo, useState } from "react";
 import {
+  avaliarDificuldade,
   GRUPO_LABEL,
   ordenarPorPeriodo,
   periodoDisciplina,
+  type AjusteDificuldade,
   type Disciplina,
   type TurnoCurso,
 } from "@/lib/grade";
 import { normalizar } from "@/lib/historico";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
-import { SeletorStatus } from "./basicos";
+import { SeletorDificuldade, SeletorStatus, SeloPesada } from "./basicos";
 
 interface Props {
   disciplinas: Disciplina[];
   turnoCurso: TurnoCurso;
   status: Record<string, StatusDisciplina>;
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
+  ajustesDificuldade: Record<string, AjusteDificuldade>;
+  onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
 }
 
 const COR_STATUS: Record<StatusDisciplina, string> = {
@@ -25,7 +29,14 @@ const COR_STATUS: Record<StatusDisciplina, string> = {
 };
 
 /** Lista completa do currículo (inclui as eletivas do BICT), com busca e filtro por núcleo. */
-export function ListaDisciplinas({ disciplinas, turnoCurso, status, onAlterarStatus }: Props) {
+export function ListaDisciplinas({
+  disciplinas,
+  turnoCurso,
+  status,
+  onAlterarStatus,
+  ajustesDificuldade,
+  onAjustarDificuldade,
+}: Props) {
   const [busca, setBusca] = useState("");
   const [nucleo, setNucleo] = useState("todos");
   const filtradas = useMemo(
@@ -116,12 +127,25 @@ export function ListaDisciplinas({ disciplinas, turnoCurso, status, onAlterarSta
                         Requisitos definidos pelo colegiado
                       </p>
                     )}
+                    <div className="mt-2">
+                      <SeloPesada
+                        dificuldade={avaliarDificuldade(d, { ajustes: ajustesDificuldade })}
+                      />
+                    </div>
                     <SeletorStatus
                       className="mt-3"
                       valor={st}
                       onChange={(s) => onAlterarStatus(d.codigo, s)}
                       rotulo={`Situação de ${d.nome} (${d.codigo})`}
                     />
+                    {st !== "aprovada" && (
+                      <SeletorDificuldade
+                        className="mt-2"
+                        disciplina={d}
+                        ajustes={ajustesDificuldade}
+                        onChange={onAjustarDificuldade}
+                      />
+                    )}
                   </div>
                 );
               })}
