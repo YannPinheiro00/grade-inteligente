@@ -6,7 +6,9 @@ export function Step({ n, title, children }: { n: number; title: string; childre
   return (
     <section className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6">
       <div className="mb-4 flex items-center gap-3">
-        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs text-primary-foreground">{n}</span>
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary font-mono text-xs text-primary-foreground">
+          {n}
+        </span>
         <h2 className="font-display text-xl font-semibold">{title}</h2>
       </div>
       {children}
@@ -14,7 +16,15 @@ export function Step({ n, title, children }: { n: number; title: string; childre
   );
 }
 
-export function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+export function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
   return (
     <Button
       variant="outline"
@@ -37,7 +47,12 @@ export const STATUS_LABEL: Record<StatusDisciplina, string> = {
 
 export const STATUS_ORDEM: StatusDisciplina[] = ["pendente", "aprovada", "cursando", "reprovada"];
 
-export function SeletorStatus({ valor, onChange, rotulo, className = "" }: {
+export function SeletorStatus({
+  valor,
+  onChange,
+  rotulo,
+  className = "",
+}: {
   valor: StatusDisciplina;
   onChange: (s: StatusDisciplina) => void;
   rotulo: string;
@@ -50,7 +65,11 @@ export function SeletorStatus({ valor, onChange, rotulo, className = "" }: {
       onChange={(e) => onChange(e.target.value as StatusDisciplina)}
       className={`w-full rounded-md border bg-background px-2 py-2 text-xs text-foreground ${className}`}
     >
-      {STATUS_ORDEM.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+      {STATUS_ORDEM.map((s) => (
+        <option key={s} value={s}>
+          {STATUS_LABEL[s]}
+        </option>
+      ))}
     </select>
   );
 }

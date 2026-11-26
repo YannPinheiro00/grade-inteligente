@@ -140,16 +140,61 @@
   }
 }
 
-@utility bg-hero { background-image: var(--gradient-hero); }
-@utility shadow-card { box-shadow: var(--shadow-card); }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-@utility animate-rise { animation: rise 0.45s ease-out both; }
-@keyframes trilha-flow { from { stroke-dashoffset: 28; } to { stroke-dashoffset: 0; } }
-@keyframes trilha-draw { from { stroke-dashoffset: 320; opacity: 0.25; } to { stroke-dashoffset: 0; opacity: 1; } }
-@keyframes trilha-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--trilha-sugerida) 45%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--trilha-sugerida) 0%, transparent); } }
-@utility animate-trilha-flow { animation: trilha-flow 1.15s linear infinite; }
-@utility animate-trilha-draw { animation: trilha-draw 0.55s ease-out both; }
-@utility animate-trilha-pulse { animation: trilha-pulse 1.6s ease-in-out infinite; }
+@utility bg-hero {
+  background-image: var(--gradient-hero);
+}
+@utility shadow-card {
+  box-shadow: var(--shadow-card);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@utility animate-rise {
+  animation: rise 0.45s ease-out both;
+}
+@keyframes trilha-flow {
+  from {
+    stroke-dashoffset: 28;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes trilha-draw {
+  from {
+    stroke-dashoffset: 320;
+    opacity: 0.25;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes trilha-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--trilha-sugerida) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--trilha-sugerida) 0%, transparent);
+  }
+}
+@utility animate-trilha-flow {
+  animation: trilha-flow 1.15s linear infinite;
+}
+@utility animate-trilha-draw {
+  animation: trilha-draw 0.55s ease-out both;
+}
+@utility animate-trilha-pulse {
+  animation: trilha-pulse 1.6s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

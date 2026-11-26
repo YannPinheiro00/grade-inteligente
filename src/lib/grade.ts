@@ -3,7 +3,8 @@ import { CATALOGO_PPC } from "./catalogo-ppc";
 
 export type Turno = "manha" | "tarde" | "noite";
 export type TurnoCurso = "matutino" | "noturno";
-export type Disponibilidade = "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
+export type Disponibilidade =
+  "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
 export type Engenharia = "civil" | "computacao" | "eletrica" | "mecanica" | "producao";
 
 export interface Disciplina {
@@ -15,7 +16,8 @@ export interface Disciplina {
   turnos: Turno[];
   engenharias: Engenharia[] | "bict";
   optativa?: boolean;
-  grupo?: "comum" | "formativo" | "generalista" | "tecnologico" | "especifico" | "optativa-computacao";
+  grupo?:
+    "comum" | "formativo" | "generalista" | "tecnologico" | "especifico" | "optativa-computacao";
   cargaHoraria?: number;
   creditosTeoricos?: number;
   creditosPraticos?: number;
@@ -37,11 +39,31 @@ export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC:
   { id: "producao", nome: "Engenharia de Produção", curto: "Produção", temPPC: false },
 ];
 
-export const DISPONIBILIDADES: { id: Disponibilidade; nome: string; desc: string; turnos: Turno[] }[] = [
-  { id: "integral", nome: "Dia todo", desc: "Manhã, tarde e noite", turnos: ["manha", "tarde", "noite"] },
+export const DISPONIBILIDADES: {
+  id: Disponibilidade;
+  nome: string;
+  desc: string;
+  turnos: Turno[];
+}[] = [
+  {
+    id: "integral",
+    nome: "Dia todo",
+    desc: "Manhã, tarde e noite",
+    turnos: ["manha", "tarde", "noite"],
+  },
   { id: "manha-tarde", nome: "Diurno", desc: "Manhã e tarde", turnos: ["manha", "tarde"] },
-  { id: "trabalha-manha", nome: "Trabalho de manhã", desc: "Tarde e noite livres", turnos: ["tarde", "noite"] },
-  { id: "trabalha-tarde", nome: "Trabalho à tarde", desc: "Manhã e noite livres", turnos: ["manha", "noite"] },
+  {
+    id: "trabalha-manha",
+    nome: "Trabalho de manhã",
+    desc: "Tarde e noite livres",
+    turnos: ["tarde", "noite"],
+  },
+  {
+    id: "trabalha-tarde",
+    nome: "Trabalho à tarde",
+    desc: "Manhã e noite livres",
+    turnos: ["manha", "noite"],
+  },
   { id: "noite", nome: "Só à noite", desc: "Trabalho o dia todo", turnos: ["noite"] },
 ];
 
@@ -87,13 +109,18 @@ export function ordenarPorPeriodo(lista: Disciplina[], turnoCurso: TurnoCurso): 
 
 export type Categoria = "calculo" | "fisica" | "quimica" | "obrigatoria" | "optativa";
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
-  calculo: "Cálculo", fisica: "Física", quimica: "Química", obrigatoria: "Outras obrigatórias", optativa: "Optativas",
+  calculo: "Cálculo",
+  fisica: "Física",
+  quimica: "Química",
+  obrigatoria: "Outras obrigatórias",
+  optativa: "Optativas",
 };
 
 export function categoria(d: Disciplina): Categoria {
   if (d.optativa) return "optativa";
   if (/Cálculo|Equações Diferenciais|Funções de Várias Variáveis/.test(d.nome)) return "calculo";
-  if (/Física|Fenômenos Mecânicos|Oscilações, Ondas|Fenômenos Eletromagnéticos/.test(d.nome)) return "fisica";
+  if (/Física|Fenômenos Mecânicos|Oscilações, Ondas|Fenômenos Eletromagnéticos/.test(d.nome))
+    return "fisica";
   if (/Química/i.test(d.nome)) return "quimica";
   return "obrigatoria";
 }
@@ -112,12 +139,17 @@ export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
   return [
     // 330h mínimas do núcleo formativo menos as 240h formativas obrigatórias para engenharias.
     { grupo: "formativo", horas: 90 },
-    eng === "computacao" ? { grupo: "optativa-computacao", horas: 180 } : { grupo: "generalista", horas: 720 },
+    eng === "computacao"
+      ? { grupo: "optativa-computacao", horas: 180 }
+      : { grupo: "generalista", horas: 720 },
   ];
 }
 
 /** Horas eletivas que ainda faltam em cada núcleo, descontando as concluídas (e as em curso, se informadas). */
-export function horasEletivasFaltando(eng: Engenharia, concluidas: Set<string>): Map<string, number> {
+export function horasEletivasFaltando(
+  eng: Engenharia,
+  concluidas: Set<string>,
+): Map<string, number> {
   const cur = curriculo(eng);
   const faltam = new Map<string, number>();
   for (const ex of exigenciasEletivas(eng)) {
@@ -131,7 +163,9 @@ export function horasEletivasFaltando(eng: Engenharia, concluidas: Set<string>):
 
 /** Bases aconselhadas pelo PPC (não complementares) e pré-requisitos formais, se algum dia forem cadastrados. */
 function basesDe(d: Disciplina): string[] {
-  const ppc = (BASE_ACONSELHADA[d.codigo] ?? []).filter((b) => b.tipo === "ppc").map((b) => b.codigo);
+  const ppc = (BASE_ACONSELHADA[d.codigo] ?? [])
+    .filter((b) => b.tipo === "ppc")
+    .map((b) => b.codigo);
   return [...new Set([...d.preReq, ...ppc])];
 }
 
@@ -152,7 +186,11 @@ export interface Progresso {
  * créditos restantes / carga por semestre e a cadeia de bases aconselhadas pendentes. Componentes de
  * 0 crédito (TCC, estágio, atividades complementares) também mantêm o curso em aberto.
  */
-export function calcularProgresso(eng: Engenharia, aprovadasLista: string[], maxCreditos: number): Progresso {
+export function calcularProgresso(
+  eng: Engenharia,
+  aprovadasLista: string[],
+  maxCreditos: number,
+): Progresso {
   const aprovadas = new Set(aprovadasLista);
   const cur = curriculo(eng);
   const obrig = cur.filter((d) => !d.optativa);
@@ -162,20 +200,29 @@ export function calcularProgresso(eng: Engenharia, aprovadasLista: string[], max
     const feitas = ds.filter((d) => aprovadas.has(d.codigo)).length;
     return { categoria: c, feitas, total: ds.length, faltam: ds.length - feitas };
   });
-  let faltamOpt = 0, faltaCredOpt = 0, optFeitas = 0;
+  let faltamOpt = 0,
+    faltaCredOpt = 0,
+    optFeitas = 0;
   const horasFaltando = horasEletivasFaltando(eng, aprovadas);
   for (const exigencia of exigenciasEletivas(eng)) {
     const opts = cur.filter((d) => d.optativa && d.grupo === exigencia.grupo);
     optFeitas += opts.filter((d) => aprovadas.has(d.codigo)).length;
     let horasRestantes = horasFaltando.get(exigencia.grupo) ?? 0;
-    for (const d of opts.filter((d) => !aprovadas.has(d.codigo)).sort((a, b) => (b.cargaHoraria ?? 0) - (a.cargaHoraria ?? 0))) {
+    for (const d of opts
+      .filter((d) => !aprovadas.has(d.codigo))
+      .sort((a, b) => (b.cargaHoraria ?? 0) - (a.cargaHoraria ?? 0))) {
       if (horasRestantes <= 0) break;
       horasRestantes -= d.cargaHoraria ?? 0;
       faltaCredOpt += d.creditos;
       faltamOpt++;
     }
   }
-  porCategoria.push({ categoria: "optativa", feitas: optFeitas, total: optFeitas + faltamOpt, faltam: faltamOpt });
+  porCategoria.push({
+    categoria: "optativa",
+    feitas: optFeitas,
+    total: optFeitas + faltamOpt,
+    faltam: faltamOpt,
+  });
 
   const pendObrig = obrig.filter((d) => !aprovadas.has(d.codigo));
   const faltamCreditos = pendObrig.reduce((a, d) => a + d.creditos, 0) + faltaCredOpt;
@@ -196,7 +243,9 @@ export function calcularProgresso(eng: Engenharia, aprovadasLista: string[], max
   };
   const cadeia = Math.max(0, ...pendObrig.map((d) => prof(d.codigo)));
   const pendente = pendObrig.length > 0 || faltamOpt > 0;
-  const semestres = pendente ? Math.max(1, cadeia, Math.ceil(faltamCreditos / Math.max(1, maxCreditos))) : 0;
+  const semestres = pendente
+    ? Math.max(1, cadeia, Math.ceil(faltamCreditos / Math.max(1, maxCreditos)))
+    : 0;
   const faltamDisciplinas = porCategoria.reduce((a, c) => a + c.faltam, 0);
   return { porCategoria, faltamDisciplinas, faltamCreditos, semestres };
 }
@@ -263,11 +312,17 @@ export function calcularGrade(p: Perfil): Resultado {
     if (periodo > p.periodo + 1) continue;
     if (d.optativa && !((horasFaltando.get(d.grupo ?? "") ?? 0) > 0)) continue;
     if (d.exigeNorma) {
-      bloqueadas.push({ disciplina: d, motivo: "Requisitos dependem de normas específicas do colegiado" });
+      bloqueadas.push({
+        disciplina: d,
+        motivo: "Requisitos dependem de normas específicas do colegiado",
+      });
       continue;
     }
     if (semTurma(d)) {
-      bloqueadas.push({ disciplina: d, motivo: "Registrada pela coordenação; não é disciplina com turma" });
+      bloqueadas.push({
+        disciplina: d,
+        motivo: "Registrada pela coordenação; não é disciplina com turma",
+      });
       continue;
     }
     const faltando = d.preReq.filter((r) => !concluidas.has(r));
@@ -275,10 +330,15 @@ export function calcularGrade(p: Perfil): Resultado {
       bloqueadas.push({ disciplina: d, motivo: `Falta pré-requisito: ${faltando.join(", ")}` });
       continue;
     }
-    const turnos = ORDEM_TURNOS[turnoCurso].filter((t) => d.turnos.includes(t) && turnosLivres.includes(t));
+    const turnos = ORDEM_TURNOS[turnoCurso].filter(
+      (t) => d.turnos.includes(t) && turnosLivres.includes(t),
+    );
     if (!turnos.length) {
       const previstos = d.turnos.map((t) => TURNO_NOME[t]).join(" ou ");
-      bloqueadas.push({ disciplina: d, motivo: `Turmas previstas só de ${previstos}; fora da sua disponibilidade` });
+      bloqueadas.push({
+        disciplina: d,
+        motivo: `Turmas previstas só de ${previstos}; fora da sua disponibilidade`,
+      });
       continue;
     }
     const destrava = cur.filter((x) => basesDe(x).includes(d.codigo)).length;
@@ -290,10 +350,19 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade += 15;
       motivo = `Eletiva ${ROTULO_GRUPO[d.grupo ?? ""] ?? ""} · faltam ${faltam}h no núcleo`;
       if (reprovadas.has(d.codigo)) motivo += " · reprovada antes (pode trocar por outra)";
-    } else if (reprovadas.has(d.codigo)) { prioridade += 100; motivo = "Reprovada — refazer o quanto antes"; }
-    else if (periodo < p.periodo) { prioridade += 60; motivo = `Atrasada (${periodo}º período)`; }
-    else if (periodo === p.periodo) { prioridade += 40; motivo = "Do seu período atual"; }
-    else { prioridade += 10; motivo = "Adiantamento do próximo período"; }
+    } else if (reprovadas.has(d.codigo)) {
+      prioridade += 100;
+      motivo = "Reprovada — refazer o quanto antes";
+    } else if (periodo < p.periodo) {
+      prioridade += 60;
+      motivo = `Atrasada (${periodo}º período)`;
+    } else if (periodo === p.periodo) {
+      prioridade += 40;
+      motivo = "Do seu período atual";
+    } else {
+      prioridade += 10;
+      motivo = "Adiantamento do próximo período";
+    }
     if (destrava > 0) motivo += ` · base de ${destrava} adiante`;
     if (basesPendentes.length) {
       prioridade -= 30;
@@ -302,10 +371,12 @@ export function calcularGrade(p: Perfil): Resultado {
     candidatas.push({ disciplina: d, turno: turnos[0]!, turnos, prioridade, motivo });
   }
 
-  candidatas.sort((a, b) =>
-    b.prioridade - a.prioridade
-    || periodoDisciplina(a.disciplina, turnoCurso) - periodoDisciplina(b.disciplina, turnoCurso)
-    || a.disciplina.nome.localeCompare(b.disciplina.nome, "pt-BR"));
+  candidatas.sort(
+    (a, b) =>
+      b.prioridade - a.prioridade ||
+      periodoDisciplina(a.disciplina, turnoCurso) - periodoDisciplina(b.disciplina, turnoCurso) ||
+      a.disciplina.nome.localeCompare(b.disciplina.nome, "pt-BR"),
+  );
   const grade: Sugestao[] = [];
   let creditos = 0;
   const aulasPorTurno: Record<Turno, number> = { manha: 0, tarde: 0, noite: 0 };
@@ -319,11 +390,22 @@ export function calcularGrade(p: Perfil): Resultado {
     const turno = c.turnos.find((t) => aulasPorTurno[t] + aulas <= CAPACIDADE_TURNO[t]);
     if (!turno) continue;
     aulasPorTurno[turno] += aulas;
-    if (d.optativa) horasEletivas.set(d.grupo ?? "", (horasEletivas.get(d.grupo ?? "") ?? 0) - (d.cargaHoraria ?? 0));
+    if (d.optativa)
+      horasEletivas.set(
+        d.grupo ?? "",
+        (horasEletivas.get(d.grupo ?? "") ?? 0) - (d.cargaHoraria ?? 0),
+      );
     let motivo = c.motivo;
-    if (d.engenharias === "bict" && turno !== turnoNatural) motivo += ` · turma do outro turno (${TURNO_NOME[turno]}): confirmar vaga`;
+    if (d.engenharias === "bict" && turno !== turnoNatural)
+      motivo += ` · turma do outro turno (${TURNO_NOME[turno]}): confirmar vaga`;
     grade.push({ disciplina: d, turno, prioridade: c.prioridade, motivo });
     creditos += d.creditos;
   }
-  return { grade, bloqueadas, creditos, aulasPorTurno, precisaCoordenacao: creditos > LIMITE_CR_UFMA };
+  return {
+    grade,
+    bloqueadas,
+    creditos,
+    aulasPorTurno,
+    precisaCoordenacao: creditos > LIMITE_CR_UFMA,
+  };
 }
