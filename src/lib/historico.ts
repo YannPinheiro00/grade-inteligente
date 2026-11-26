@@ -42,12 +42,72 @@ export async function extrairTexto(file: File): Promise<TextoExtraido> {
   throw new Error("Não dá para ler este tipo de arquivo. Envie um PDF ou um arquivo de texto.");
 }
 
+export type SituacaoHistorico = "aprovada" | "reprovada" | "cursando";
+
+export interface ItemHistorico {
+  codigo: string;
+  situacao: SituacaoHistorico;
+  /** Falso quando o arquivo cita a disciplina mas não deu para ler a situação. */
+  situacaoLida: boolean;
+}
+
+/** Junta palavras hifenizadas na quebra de linha ("Inte-\ngral" → "Integral"). */
+function desfazerHifenizacao(texto: string): string {
+  return texto.replace(/(\p{L})-\s*\n\s*(\p{L})/gu, "$1$2");
+}
+
+const PADROES_SITUACAO: { situacao: SituacaoHistorico | "ignorar"; re: RegExp }[] = [
+  { situacao: "reprovada", re: /\b(reprov\w*|rep|rpf|rpn|rf|rmf)\b/ },
+  { situacao: "cursando", re: /\b(matriculad\w*|cursando|em curso|mat)\b/ },
+  { situacao: "ignorar", re: /\b(trancad\w*|tranc|cancelad\w*|desistencia)\b/ },
+  { situacao: "aprovada", re: /\b(aprov\w*|apr|cumpriu|cump|dispensad\w*|disp|aproveitamento|incorporad\w*|equivalencia)\b/ },
+];
+
 /**
- * Cruza o texto do histórico com o catálogo: devolve os códigos cuja disciplina aparece no arquivo.
- * Só confirma presença do nome — não decide aprovação, reprovação nem equivalência.
+ * Cruza o texto do histórico com o catálogo pelo nome inteiro da disciplina (o nome mais longo primeiro,
+ * para "Banco de Dados II" não marcar também "Banco de Dados") e tenta ler a situação no trecho
+ * logo depois do nome. Não decide equivalências entre PPCs.
  */
+export function lerHistorico(texto: string, disciplinas: Disciplina[]): ItemHistorico[] {
+  let t = ` ${normalizar(desfazerHifenizacao(texto))} `;
+  if (!t.trim()) return [];
+  const porNome = [...disciplinas].sort((a, b) => normalizar(b.nome).length - normalizar(a.nome).length);
+  const achados: { codigo: string; inicio: number; fim: number }[] = [];
+  for (const d of porNome) {
+    const alvo = ` ${normalizar(d.nome)} `;
+    let pos = t.indexOf(alvo);
+    while (pos >= 0) {
+      achados.push({ codigo: d.codigo, inicio: pos, fim: pos + alvo.length - 1 });
+      // Apaga o trecho casado para que nomes contidos nele não casem de novo.
+      t = t.slice(0, pos + 1) + "#".repeat(alvo.length - 2) + t.slice(pos + alvo.length - 1);
+      pos = t.indexOf(alvo, pos + 1);
+    }
+  }
+  achados.sort((a, b) => a.inicio - b.inicio);
+  const original = ` ${normalizar(desfazerHifenizacao(texto))} `;
+  const situacoes = new Map<string, Set<SituacaoHistorico>>();
+  const vistos = new Set<string>();
+  achados.forEach((a, i) => {
+    vistos.add(a.codigo);
+    const fimTrecho = Math.min(achados[i + 1]?.inicio ?? original.length, a.fim + 160);
+    const trecho = ` ${original.slice(a.fim, fimTrecho)} `;
+    const achado = PADROES_SITUACAO.find((p) => p.re.test(trecho));
+    if (!achado || achado.situacao === "ignorar") return;
+    const set = situacoes.get(a.codigo) ?? new Set<SituacaoHistorico>();
+    set.add(achado.situacao);
+    situacoes.set(a.codigo, set);
+  });
+  return disciplinas
+    .filter((d) => vistos.has(d.codigo))
+    .map((d) => {
+      const s = situacoes.get(d.codigo);
+      // Mais de um registro (ex.: reprovou e depois passou): aprovação vence, depois matrícula atual.
+      const situacao: SituacaoHistorico = s?.has("aprovada") ? "aprovada" : s?.has("cursando") ? "cursando" : s?.has("reprovada") ? "reprovada" : "aprovada";
+      return { codigo: d.codigo, situacao, situacaoLida: !!s };
+    });
+}
+
+/** Códigos das disciplinas citadas no arquivo (compatível com a versão anterior). */
 export function casarHistorico(texto: string, disciplinas: Disciplina[]): string[] {
-  const t = normalizar(texto);
-  if (!t) return [];
-  return disciplinas.filter((d) => t.includes(normalizar(d.nome))).map((d) => d.codigo);
+  return lerHistorico(texto, disciplinas).map((i) => i.codigo);
 }

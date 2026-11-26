@@ -1,0 +1,65 @@
+import { CAPACIDADE_TURNO, LIMITE_CR_UFMA, type Resultado, type Turno } from "@/lib/grade";
+
+const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+const TURNO_CLASS: Record<Turno, string> = {
+  manha: "bg-turno-manha text-accent-foreground",
+  tarde: "bg-turno-tarde text-accent-foreground",
+  noite: "bg-turno-noite text-primary-foreground",
+};
+const TURNOS: Turno[] = ["manha", "tarde", "noite"];
+
+/** Grade recomendada. É derivada do estado atual, então nunca fica desatualizada em relação à trilha. */
+export function ResultadoGrade({ r }: { r: Resultado }) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Grade recomendada</p>
+        <p className="mb-2 text-sm text-muted-foreground">Atualiza sozinha quando você muda qualquer informação acima. Turnos previstos nos PPCs, não horários de turmas confirmados.</p>
+        <h2 className="font-display text-3xl font-bold">{r.grade.length} disciplinas · {r.creditos} créditos</h2>
+        {r.precisaCoordenacao && (
+          <p className="mt-2 text-sm text-destructive">Acima de {LIMITE_CR_UFMA} créditos: é preciso pedir créditos extras à coordenação.</p>
+        )}
+      </div>
+
+      {r.grade.length === 0 ? (
+        <p className="rounded-xl border bg-card p-6 text-muted-foreground">Nenhuma disciplina disponível para essa combinação. Confira o histórico marcado ou amplie sua disponibilidade.</p>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-3">
+          {TURNOS.map((t) => (
+            <div key={t} className="rounded-xl border bg-card p-4 shadow-card">
+              <span className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${TURNO_CLASS[t]}`}>
+                {TURNO_LABEL[t]} <span className="text-xs font-normal opacity-75">{r.aulasPorTurno[t]}/{CAPACIDADE_TURNO[t]} aulas</span>
+              </span>
+              <div className="mt-3 space-y-2">
+                {r.grade.filter((s) => s.turno === t).map((s) => (
+                  <div key={s.disciplina.codigo} className="rounded-lg border bg-background p-3">
+                    <div className="flex justify-between gap-2">
+                      <span className="font-medium">{s.disciplina.nome}</span>
+                      <span className="shrink-0 font-mono text-xs text-muted-foreground">{s.disciplina.creditos} cr</span>
+                    </div>
+                    <p className="mt-1 text-xs text-muted-foreground">{s.motivo}</p>
+                  </div>
+                ))}
+                {!r.grade.some((s) => s.turno === t) && <p className="text-sm text-muted-foreground">Livre</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {r.bloqueadas.length > 0 && (
+        <details className="rounded-xl border bg-card p-6">
+          <summary className="cursor-pointer font-display text-lg font-semibold">Ficaram de fora ({r.bloqueadas.length})</summary>
+          <ul className="mt-3 divide-y text-sm">
+            {r.bloqueadas.map((b) => (
+              <li key={b.disciplina.codigo} className="flex flex-col gap-1 py-2 sm:flex-row sm:justify-between sm:gap-4">
+                <span>{b.disciplina.nome}</span>
+                <span className="text-muted-foreground sm:text-right">{b.motivo}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </div>
+  );
+}

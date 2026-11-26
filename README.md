@@ -1,27 +1,53 @@
-# Degree Path Compass
+# Degree Path Compass · Grade Inteligente BICT
 
-no caso faça um front em react e tailwind desse sistema
-No caso na faculdade esse sistema seria usado pelo aluno para auxiliar a escolha de melhores sugestões de cadeiras para o aluno de acordo com o periodo que ele esta, as cadeiras que ele reprovou ou não, a engenharia que ele quer cusar(no bict ele faz um curso comum e depois escolhe engenharias) a sua disponibilidade(se trabalha ou se só pode de noite ou o dia todo) e a IA vai calcular a melhor grade de disciplias para o aluno de acordo com sua situação
+Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e Tecnologia (BICT) da UFMA, com a trilha de Engenharia da Computação. O aluno informa período, turno de matrícula, engenharia pretendida, histórico e disponibilidade; o app sugere a grade do semestre e estima a formatura.
 
-This project was built with [Lovable](https://lovable.dev).
+**App publicado:** https://degree-path-compass.lovable.app · **Editor Lovable:** https://lovable.dev/projects/2be22a1c-4717-4eb1-be7a-eaca212ad0d0
 
-**Live app**: https://degree-path-compass.lovable.app
+## Como funciona
 
-## Build with Lovable
+- Tudo roda no navegador: não há servidor de dados, banco nem IA. O histórico marcado fica salvo no `localStorage` do navegador.
+- O histórico anexado (PDF ou texto) é lido localmente; o app mostra o que reconheceu e a situação lida antes de aplicar.
+- A grade é recalculada a cada mudança e aparece no fim da página.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2be22a1c-4717-4eb1-be7a-eaca212ad0d0).
+## Organização
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/catalogo-ppc.ts` | 111 componentes transcritos do PPC BICT 2017 e do PPC de Computação (fontes e limites em `catalogo-ppc.md`) |
+| `src/lib/bases-aconselhadas.ts` | Conhecimentos prévios aconselhados (não são pré-requisitos obrigatórios) |
+| `src/lib/grade.ts` | Motor de recomendação (`calcularGrade`) e previsão de formatura (`calcularProgresso`) |
+| `src/lib/historico.ts` | Leitura do histórico anexado |
+| `src/lib/trilha-computacao.ts` | Ligações e faixas da trilha visual |
+| `src/hooks/use-planejamento.ts` | Estado da página, persistência e cálculos derivados |
+| `src/components/planejamento/` | Blocos da página (histórico, lista, painel lateral, resultado) |
+| `src/components/TrilhaComputacao.tsx` | Trilha visual de Engenharia da Computação |
 
-## Development
+## Regras do motor de recomendação
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+1. Obrigatórias reprovadas primeiro, depois atrasadas, do período atual e do próximo.
+2. Eletivas só enquanto faltarem horas no próprio núcleo (90 h formativas; 180 h de optativas de Computação) e sempre depois das obrigatórias.
+3. Base aconselhada pendente reduz a prioridade, sem bloquear a matrícula.
+4. Turno: prefere o turno do curso; turmas do outro turno vêm sinalizadas para confirmar vaga.
+5. Limites: créditos escolhidos pelo aluno (26 CR sem pedido à coordenação) e aulas por turno (manhã/tarde 30, noite 20).
+6. TCC e estágio dependem de normas do colegiado; atividades complementares não viram aula.
+
+## Pendências que dependem de fonte oficial
+
+- Pré-requisitos formais do SIGAA (hoje só há bases aconselhadas).
+- Períodos das disciplinas do subnúcleo tecnológico na matriz noturna.
+- Desenho Computacional no noturno (ajustado para o 2º período; o PPC indica o 3º).
+- Equivalências entre BF015/CO005 (Computação Científica) e BG002/CO007 (Governança de TI).
+- PPCs de Civil, Elétrica, Mecânica e Produção.
+
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev      # servidor local
+bun run test     # testes (vitest)
+bun run lint
+bun run build
 ```
+
+Alterações enviadas para `main` no GitHub sincronizam com o Lovable. Para atualizar o site publicado, use **Publish → Update** no Lovable.

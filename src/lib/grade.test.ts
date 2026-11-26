@@ -123,3 +123,62 @@ describe("trilha visual de Engenharia da Computação", () => {
     expect(faltaBaseAconselhada("BC010", new Set(["BC001"]))).toBe(false);
   });
 });
+
+describe("cenários do diagnóstico (motor corrigido)", () => {
+  const obrigatoriasAntes = (p: number, turno: "matutino" | "noturno") =>
+    curriculo("computacao").filter((d) => !d.optativa && periodoDisciplina(d, turno) < p).map((d) => d.codigo);
+
+  it("5º período noturno em dia recebe disciplinas do tecnológico, não eletivas do BICT", () => {
+    const r = calcularGrade({ ...base, periodo: 5, turnoCurso: "noturno", disponibilidade: "noite", aprovadas: obrigatoriasAntes(5, "noturno"), maxCreditos: 26 });
+    expect(r.grade.some((s) => s.disciplina.grupo === "tecnologico")).toBe(true);
+    expect(r.grade.some((s) => s.disciplina.grupo === "formativo" && s.disciplina.optativa)).toBe(false);
+  });
+  it("7º período em dia recebe disciplinas do núcleo específico", () => {
+    const r = calcularGrade({ ...base, periodo: 7, disponibilidade: "noite", aprovadas: obrigatoriasAntes(7, "matutino"), maxCreditos: 26 });
+    expect(r.grade.length).toBeGreaterThan(0);
+    expect(r.grade.every((s) => s.disciplina.grupo === "especifico")).toBe(true);
+  });
+  it("eletivas nunca passam à frente de obrigatórias nem são chamadas de atrasadas", () => {
+    const r = calcularGrade({ ...base, periodo: 6, disponibilidade: "integral", aprovadas: [], maxCreditos: 999 });
+    const eletivas = r.grade.filter((s) => s.disciplina.optativa);
+    expect(eletivas.every((s) => !s.motivo.startsWith("Atrasada"))).toBe(true);
+    const ultimaObrig = Math.max(...r.grade.map((s, i) => (s.disciplina.optativa ? -1 : i)));
+    const primeiraElet = r.grade.findIndex((s) => s.disciplina.optativa);
+    if (primeiraElet >= 0) expect(primeiraElet).toBeGreaterThan(ultimaObrig);
+  });
+  it("respeita o teto de horas eletivas por núcleo", () => {
+    const r = calcularGrade({ ...base, periodo: 5, disponibilidade: "integral", aprovadas: obrigatoriasAntes(5, "matutino"), maxCreditos: 999 });
+    const formativas = r.grade.filter((s) => s.disciplina.optativa && s.disciplina.grupo === "formativo");
+    const horas = formativas.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0);
+    expect(horas).toBeGreaterThan(0);
+    expect(horas - (formativas.at(-1)?.disciplina.cargaHoraria ?? 0)).toBeLessThan(90);
+    expect(r.grade.some((s) => s.disciplina.grupo === "generalista")).toBe(false);
+  });
+  it("não sugere optativas do 2º ciclo para quem está no início do curso", () => {
+    const r = calcularGrade({ ...base, periodo: 1, disponibilidade: "integral", aprovadas: [], maxCreditos: 999 });
+    expect(r.grade.some((s) => s.disciplina.grupo === "optativa-computacao")).toBe(false);
+  });
+  it("atividades complementares não viram aula", () => {
+    const r = calcularGrade({ ...base, periodo: 10, disponibilidade: "noite", aprovadas: obrigatoriasAntes(10, "matutino"), maxCreditos: 999 });
+    expect(r.grade.some((s) => s.disciplina.nome === "Atividades Complementares")).toBe(false);
+  });
+  it("prefere o turno do curso e explica o bloqueio de Computação para quem só pode de dia", () => {
+    const r = calcularGrade({ ...base, periodo: 5, disponibilidade: "manha-tarde", aprovadas: obrigatoriasAntes(5, "matutino") });
+    expect(r.grade.every((s) => s.turno === "manha")).toBe(true);
+    expect(r.bloqueadas.find((b) => b.disciplina.grupo === "tecnologico")?.motivo).toContain("noite");
+  });
+  it("base aconselhada pendente reduz a prioridade, sem bloquear", () => {
+    const r = calcularGrade({ ...base, periodo: 2, disponibilidade: "integral", aprovadas: [], maxCreditos: 999 });
+    const integral = r.grade.find((s) => s.disciplina.nome === "Cálculo Integral");
+    expect(integral?.motivo).toContain("base aconselhada pendente");
+  });
+});
+
+describe("previsão de formatura (corrigida)", () => {
+  it("TCC, estágio e atividades complementares pendentes mantêm o curso em aberto", () => {
+    const tudoMenosZeroCredito = curriculo("computacao").filter((d) => d.creditos > 0).map((d) => d.codigo);
+    const p = calcularProgresso("computacao", tudoMenosZeroCredito, 26);
+    expect(p.faltamCreditos).toBe(0);
+    expect(p.semestres).toBeGreaterThanOrEqual(2);
+  });
+});
