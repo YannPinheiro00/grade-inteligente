@@ -10,6 +10,7 @@ import {
   exigenciasEletivas,
   ordenarPorPeriodo,
   periodoDisciplina,
+  preencherVagasOptativas,
 } from "./grade";
 import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
 
@@ -70,8 +71,9 @@ describe("catálogo dos PPCs anexados", () => {
     expect(cat("BC001")).toBe("obrigatoria-bict");
     for (const c of ["BF008", "BF009", "BF010"]) expect(cat(c), c).toBe("obrigatoria-engenharias");
     for (const c of ["BF007", "BF011", "BF012", "BF013", "CT001"])
-      expect(cat(c), c).toBe("eletiva-computacao");
+      expect(cat(c), c).toBe("computacao-no-bict");
     expect(cat("CE001")).toBe("engenharia-computacao");
+    expect(cat("OP001")).toBe("engenharia-computacao");
     for (const c of ["BC024", "BC025", "CE016", "CE018"]) expect(cat(c), c).toBe("atividade");
     // Química Orgânica e Biotecnologia é apenas optativa e fica fora da trilha.
     expect(cat("BF006")).toBe("optativa");
@@ -163,12 +165,37 @@ describe("progresso parcial", () => {
       ).semestres,
     ).toBe(0);
   });
-  it("as três optativas de computação não são substituídas por eletivas BICT", () => {
+  it("as três optativas de computação são vagas da trilha e não são substituídas por eletivas BICT", () => {
     const bict = DISCIPLINAS.filter((d) => d.engenharias === "bict").map((d) => d.codigo);
+    const p = calcularProgresso("computacao", bict, 24);
+    const vagas = curriculo("computacao").filter((d) => d.vagaOptativa);
+    expect(vagas.map((d) => d.nome)).toEqual(["Optativa I", "Optativa II", "Optativa III"]);
     expect(
-      calcularProgresso("computacao", bict, 24).porCategoria.find((c) => c.categoria === "optativa")
-        ?.faltam,
-    ).toBe(3);
+      vagas.every(
+        (d) => periodoDisciplina(d, "matutino") === 10 && periodoDisciplina(d, "noturno") === 11,
+      ),
+    ).toBe(true);
+    expect(p.faltamCreditos).toBeGreaterThanOrEqual(12);
+  });
+  it("optativas cursadas preenchem as vagas I, II e III; marcação manual é respeitada", () => {
+    const r = { aprovada: "aprovada", cursando: "cursando", pendente: "pendente" } as const;
+    const s1 = preencherVagasOptativas({ CO013: "aprovada", CO014: "cursando" }, "computacao", r);
+    expect([s1["OP001"], s1["OP002"], s1["OP003"]]).toEqual(["aprovada", "cursando", undefined]);
+    const s2 = preencherVagasOptativas({ CO013: "aprovada", OP001: "reprovada" }, "computacao", r);
+    expect([s2["OP001"], s2["OP002"]]).toEqual(["reprovada", "aprovada"]);
+  });
+  it("o motor sugere as vagas de optativa, não optativas específicas", () => {
+    const r = calcularGrade({
+      ...base,
+      periodo: 10,
+      disponibilidade: "noite",
+      aprovadas: curriculo("computacao")
+        .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") < 10)
+        .map((d) => d.codigo),
+      maxCreditos: 999,
+    });
+    expect(r.grade.some((s) => s.disciplina.vagaOptativa)).toBe(true);
+    expect(r.grade.some((s) => s.disciplina.grupo === "optativa-computacao")).toBe(false);
   });
 });
 

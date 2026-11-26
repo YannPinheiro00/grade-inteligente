@@ -5,6 +5,7 @@ import {
   curriculo,
   DISPONIBILIDADES,
   DURACAO_TRILHA,
+  preencherVagasOptativas,
   ENGENHARIAS,
   LIMITE_CR_UFMA,
   periodoDisciplina,
@@ -146,16 +147,18 @@ export function usePlanejamento() {
     }
   }, [estado]);
 
-  const {
-    periodo,
-    turnoCurso,
-    engenharia,
-    disp,
-    maxCreditos,
-    maxPesadas,
-    ajustesDificuldade,
-    status,
-  } = estado;
+  const { periodo, turnoCurso, engenharia, disp, maxCreditos, maxPesadas, ajustesDificuldade } =
+    estado;
+  // Vagas Optativa I–III preenchidas pelas optativas do 2º ciclo já cursadas.
+  const status = useMemo(
+    () =>
+      preencherVagasOptativas(estado.status, engenharia, {
+        aprovada: "aprovada",
+        cursando: "cursando",
+        pendente: "pendente",
+      }) as Record<string, StatusDisciplina>,
+    [estado.status, engenharia],
+  );
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
   const comStatus = (s: StatusDisciplina) =>
     cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
@@ -214,6 +217,7 @@ export function usePlanejamento() {
 
   return {
     ...estado,
+    status,
     restaurado,
     cursadas,
     aprovadas,

@@ -22,7 +22,7 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 ## Trilha formativa (nov/2026)
 
 - Semestres conforme a trilha formativa oficial BICT/Eng. Computação (`docs/trilha/`): Eletricidade Aplicada, Mecânica dos Fluidos e Algoritmos e Estruturas de Dados I passam ao 4º; TCC e Atividades Complementares do BICT ao 5º. Na matriz noturna, nenhum período foi antecipado (vale o maior entre o anterior e o da trilha).
-- Laboratório de Programação, Algoritmos e Estruturas de Dados I e Físico-Química Fundamental são **eletivas do BICT para a Computação** (azul na trilha): entram no fluxograma e na previsão do percurso, sem serem obrigatórias do BICT (campo `trilhaEm`).
+- Azul na trilha = **obrigatórias da Computação cursadas durante o BICT** (subnúcleo tecnológico, Eletricidade Aplicada, Laboratório de Programação, Algoritmos e Estruturas de Dados I e Físico-Química Fundamental; campo `trilhaEm` para as que são eletivas no BICT). Roxo = obrigatórias das engenharias, necessárias para formar no BICT. Verde = disciplinas da própria Engenharia.
 - Removidos TCIC I e II: no BICT há um único TCC (PPC BICT p. 37 o descreve como trabalho de contextualização e integração curricular). O código SIGAA CCCT0029 (TCIC I) é tratado como equivalente ao TCC do BICT.
 
 ## Matriz noturna (nov/2026)
@@ -33,5 +33,10 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 
 ## Química na trilha da Computação (nov/2026)
 
-- Fundamentos de Química Orgânica e Biotecnologia é apenas optativa (fora da trilha). Físico-Química Fundamental é eletiva do BICT para a Computação (orientação do curso).
+- Fundamentos de Química Orgânica e Biotecnologia é apenas optativa (fora da trilha). Físico-Química Fundamental é obrigatória da Computação cursada no BICT (azul).
 - Categorias exibidas seguem a legenda da trilha: obrigatória para o BICT, obrigatória para as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos), eletiva do BICT para a Computação, disciplina da Engenharia da Computação e atividades. Eletricidade Aplicada aparece em azul na imagem, embora a Tabela 5 do PPC BICT (p. 43–44) a liste entre as obrigatórias para as engenharias.
+
+## Optativas do 2º ciclo (nov/2026)
+
+- Optativa I, II e III (OP001–OP003, 60 h, 10º período; 11º no noturno) entram na trilha como vagas genéricas, conforme a matriz do PPC de Computação (p. 28–29). A lista definitiva será especificada pelo curso.
+- As 14 optativas do PPC continuam cadastradas como opções; cada uma aprovada ou em curso preenche uma vaga. O motor sugere as vagas, não optativas específicas.

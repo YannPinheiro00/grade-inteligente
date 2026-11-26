@@ -4,8 +4,6 @@ import { Button } from "@/components/ui/button";
 import { SeletorDificuldade, SeletorStatus } from "@/components/planejamento/basicos";
 import { descreverTentativas, type TentativaResumo } from "@/lib/historico";
 import {
-  exigenciasEletivas,
-  horasEletivasFaltando,
   periodoDisciplina,
   type AjusteDificuldade,
   type Disciplina,
@@ -60,18 +58,9 @@ const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
   { id: "indeterminada", nome: "A confirmar" },
 ];
 
-/** Abaixo de 1024 px os períodos ficam empilhados (sem rolagem lateral). */
-function useLayoutEmpilhado(): boolean {
-  const [empilhado, setEmpilhado] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(max-width: 1023px)");
-    setEmpilhado(mq.matches);
-    const ouvir = () => setEmpilhado(mq.matches);
-    mq.addEventListener("change", ouvir);
-    return () => mq.removeEventListener("change", ouvir);
-  }, []);
-  return empilhado;
-}
+/** Largura mínima legível de cada período; abaixo disso o fluxograma inteiro é reduzido para caber. */
+const LARGURA_MIN_COLUNA = 112;
+const ESPACO_COLUNAS = 10;
 
 function usePrefereMenosMovimento(): boolean {
   const [reduz, setReduz] = useState(false);
@@ -83,14 +72,6 @@ function usePrefereMenosMovimento(): boolean {
     return () => mq.removeEventListener("change", ouvir);
   }, []);
   return reduz;
-}
-
-function concluidasOuCursandoBase(status: Record<string, StatusDisciplina>): Set<string> {
-  return new Set(
-    Object.entries(status)
-      .filter(([, st]) => st === "aprovada" || st === "cursando")
-      .map(([c]) => c),
-  );
 }
 
 export function TrilhaComputacao({
@@ -117,7 +98,9 @@ export function TrilhaComputacao({
   const [dim, setDim] = useState({ w: 0, h: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const empilhado = useLayoutEmpilhado();
+  const molduraRef = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(1);
+  const [alturaConteudo, setAlturaConteudo] = useState(0);
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const obrigatorias = useMemo(() => disciplinas.filter((d) => !d.optativa), [disciplinas]);
@@ -127,17 +110,14 @@ export function TrilhaComputacao({
   );
   const ativo = animando ? animado : (selecionado ?? hover);
   const porCodigo = useMemo(() => new Map(disciplinas.map((d) => [d.codigo, d])), [disciplinas]);
-  const horasOptativas = useMemo(() => {
-    const exigidas =
-      exigenciasEletivas("computacao").find((e) => e.grupo === "optativa-computacao")?.horas ?? 0;
-    return {
-      exigidas,
-      faltam:
-        horasEletivasFaltando("computacao", concluidasOuCursandoBase(status)).get(
-          "optativa-computacao",
-        ) ?? 0,
-    };
-  }, [status]);
+  const vagasOptativas = useMemo(() => {
+    const vagas = disciplinas.filter((d) => d.vagaOptativa);
+    const preenchidas = vagas.filter((d) => {
+      const st = status[d.codigo];
+      return st === "aprovada" || st === "cursando";
+    }).length;
+    return { total: vagas.length, preenchidas };
+  }, [disciplinas, status]);
   const sugeridasSet = useMemo(
     () => new Set(sugestoes.map((s) => s.disciplina.codigo)),
     [sugestoes],
@@ -211,25 +191,14 @@ export function TrilhaComputacao({
         if (!elDe || !elPara) continue;
         const r1 = elDe.getBoundingClientRect();
         const r2 = elPara.getBoundingClientRect();
-        let d: string;
-        const mesmaLinha = Math.abs(r1.top - r2.top) < r1.height / 2;
-        if (empilhado && !mesmaLinha) {
-          // Períodos empilhados: liga a base de cima ao topo da disciplina de baixo.
-          const x1 = r1.left + r1.width / 2 - rr.left;
-          const y1 = (r2.top > r1.top ? r1.bottom : r1.top) - rr.top;
-          const x2 = r2.left + r2.width / 2 - rr.left;
-          const y2 = (r2.top > r1.top ? r2.top : r2.bottom) - rr.top;
-          const dy = Math.max(18, Math.abs(y2 - y1) * 0.4) * (y2 >= y1 ? 1 : -1);
-          d = `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
-        } else {
-          const daEsquerda = r1.left <= r2.left;
-          const x1 = (daEsquerda ? r1.right : r1.left) - rr.left;
-          const y1 = r1.top + r1.height / 2 - rr.top;
-          const x2 = (daEsquerda ? r2.left : r2.right) - rr.left;
-          const y2 = r2.top + r2.height / 2 - rr.top;
-          const dx = Math.max(14, Math.abs(x2 - x1) * 0.45) * (daEsquerda ? 1 : -1);
-          d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-        }
+        // Posições medidas na tela são divididas pela escala: o SVG fica dentro do conteúdo reduzido.
+        const daEsquerda = r1.left <= r2.left;
+        const x1 = ((daEsquerda ? r1.right : r1.left) - rr.left) / escala;
+        const y1 = (r1.top + r1.height / 2 - rr.top) / escala;
+        const x2 = ((daEsquerda ? r2.left : r2.right) - rr.left) / escala;
+        const y2 = (r2.top + r2.height / 2 - rr.top) / escala;
+        const dx = Math.max(14, Math.abs(x2 - x1) * 0.45) * (daEsquerda ? 1 : -1);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
         novas.push({
           id: `${l.de}-${l.para}`,
           d,
@@ -238,7 +207,7 @@ export function TrilhaComputacao({
           tipo: l.tipo,
         });
       }
-      setDim({ w: root.scrollWidth, h: root.scrollHeight });
+      setDim({ w: root.offsetWidth, h: root.offsetHeight });
       setLinhas(novas);
     };
     medir();
@@ -249,7 +218,24 @@ export function TrilhaComputacao({
       ro.disconnect();
       window.removeEventListener("resize", medir);
     };
-  }, [ligacoes, colunas, empilhado]);
+  }, [ligacoes, colunas, escala]);
+
+  // Todos os períodos lado a lado. Se a tela for estreita, o conjunto é reduzido (sem rolagem lateral).
+  const larguraNatural =
+    colunas.length * LARGURA_MIN_COLUNA + Math.max(0, colunas.length - 1) * ESPACO_COLUNAS;
+  useLayoutEffect(() => {
+    const ajustar = () => {
+      const largura = molduraRef.current?.clientWidth ?? 0;
+      if (!largura) return;
+      setEscala(Math.min(1, largura / larguraNatural));
+      setAlturaConteudo(containerRef.current?.offsetHeight ?? 0);
+    };
+    ajustar();
+    const ro = new ResizeObserver(ajustar);
+    if (molduraRef.current) ro.observe(molduraRef.current);
+    if (containerRef.current) ro.observe(containerRef.current);
+    return () => ro.disconnect();
+  }, [larguraNatural]);
 
   const basesDoAtivo = useMemo(
     () => new Set(ligacoes.filter((l) => l.para === ativo).map((l) => l.de)),
@@ -348,7 +334,7 @@ export function TrilhaComputacao({
             [
               "obrigatoria-bict",
               "obrigatoria-engenharias",
-              "eletiva-computacao",
+              "computacao-no-bict",
               "engenharia-computacao",
               "atividade",
             ] as const
@@ -457,58 +443,71 @@ export function TrilhaComputacao({
         </p>
       )}
 
+      {escala < 0.999 && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          Fluxograma reduzido para caber inteiro na tela ({Math.round(escala * 100)}%). Toque numa
+          disciplina para ver os detalhes.
+        </p>
+      )}
       <div
-        ref={containerRef}
-        lang="pt-BR"
-        className={empilhado ? "relative mt-3 space-y-4" : "relative mt-4 grid gap-1.5 xl:gap-2.5"}
-        style={
-          empilhado
-            ? undefined
-            : { gridTemplateColumns: `repeat(${colunas.length}, minmax(0, 1fr))` }
-        }
-        aria-label="Fluxograma de disciplinas por período"
+        ref={molduraRef}
+        className="mt-3 w-full overflow-hidden"
+        style={escala < 0.999 ? { height: alturaConteudo * escala } : undefined}
       >
-        {dim.w > 0 && (
-          <svg
-            width={dim.w}
-            height={dim.h}
-            className="pointer-events-none absolute inset-0 z-10 overflow-visible"
-            aria-hidden="true"
-          >
-            {linhas.map((l) => {
-              const ehEntrada = ativo === l.para;
-              const ehSaida = ativo === l.de;
-              const emFoco = ehEntrada || ehSaida;
-              if (!emFoco && !mostrarTodas) return null;
-              const cor = ehEntrada
-                ? "var(--trilha-sugerida)"
-                : ehSaida
-                  ? "var(--trilha-cursada)"
-                  : "var(--border)";
-              return (
-                <g key={l.id}>
-                  <path
-                    d={l.d}
-                    fill="none"
-                    stroke={cor}
-                    strokeWidth={emFoco ? 2.4 : 1.15}
-                    strokeOpacity={emFoco ? 0.95 : ativo ? 0.14 : 0.45}
-                    strokeDasharray={l.tipo === "complementar" ? "5 4" : emFoco ? "8 6" : undefined}
-                    className={emFoco ? "animate-trilha-flow" : undefined}
-                  />
-                  {ehEntrada && !menosMovimento && (
-                    <circle r="3.5" fill="var(--trilha-sugerida)">
-                      <animateMotion dur="1.35s" repeatCount="indefinite" path={l.d} />
-                    </circle>
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-        )}
+        <div
+          ref={containerRef}
+          lang="pt-BR"
+          className="relative grid origin-top-left"
+          style={{
+            gap: ESPACO_COLUNAS,
+            gridTemplateColumns: `repeat(${colunas.length}, minmax(0, 1fr))`,
+            width: escala < 0.999 ? larguraNatural : "100%",
+            transform: escala < 0.999 ? `scale(${escala})` : undefined,
+          }}
+          aria-label="Fluxograma de disciplinas por período"
+        >
+          {dim.w > 0 && (
+            <svg
+              width={dim.w}
+              height={dim.h}
+              className="pointer-events-none absolute inset-0 z-10 overflow-visible"
+              aria-hidden="true"
+            >
+              {linhas.map((l) => {
+                const ehEntrada = ativo === l.para;
+                const ehSaida = ativo === l.de;
+                const emFoco = ehEntrada || ehSaida;
+                if (!emFoco && !mostrarTodas) return null;
+                const cor = ehEntrada
+                  ? "var(--trilha-sugerida)"
+                  : ehSaida
+                    ? "var(--trilha-cursada)"
+                    : "var(--border)";
+                return (
+                  <g key={l.id}>
+                    <path
+                      d={l.d}
+                      fill="none"
+                      stroke={cor}
+                      strokeWidth={emFoco ? 2.4 : 1.15}
+                      strokeOpacity={emFoco ? 0.95 : ativo ? 0.14 : 0.45}
+                      strokeDasharray={
+                        l.tipo === "complementar" ? "5 4" : emFoco ? "8 6" : undefined
+                      }
+                      className={emFoco ? "animate-trilha-flow" : undefined}
+                    />
+                    {ehEntrada && !menosMovimento && (
+                      <circle r="3.5" fill="var(--trilha-sugerida)">
+                        <animateMotion dur="1.35s" repeatCount="indefinite" path={l.d} />
+                      </circle>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          )}
 
-        {!empilhado &&
-          faixas.map((f) => (
+          {faixas.map((f) => (
             <div
               key={`${f.faixa}-${f.inicio}`}
               className="z-20 min-w-0"
@@ -523,128 +522,112 @@ export function TrilhaComputacao({
             </div>
           ))}
 
-        {colunas.map((col, idx) => {
-          const mostraFaixa = idx === 0 || colunas[idx - 1]?.faixa !== col.faixa;
-          return (
-            <div
-              key={col.periodo}
-              className="relative z-20 flex min-w-0 flex-col"
-              style={empilhado ? undefined : { gridColumn: idx + 1, gridRow: 2 }}
-            >
-              <div className={empilhado && mostraFaixa ? "mb-1.5" : "hidden"}>
-                {mostraFaixa && (
-                  <span
-                    className="block truncate border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary"
-                    title={faixaLabel[col.faixa]}
-                  >
-                    {faixaLabel[col.faixa]}
-                  </span>
-                )}
-              </div>
+          {colunas.map((col, idx) => {
+            return (
               <div
-                className={`mb-1.5 flex items-center justify-between gap-1 rounded-md px-2 py-1 text-[11px] font-semibold xl:text-xs ${col.periodo === periodoAtual ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
+                key={col.periodo}
+                className="relative z-20 flex min-w-0 flex-col"
+                style={{ gridColumn: idx + 1, gridRow: 2 }}
               >
-                <span>
-                  {col.periodo}º{empilhado ? " período" : ""}
-                </span>
-                <span
-                  className="font-mono opacity-80"
-                  title="Carga das disciplinas com aula (sem TCC, estágio e atividades complementares)"
+                <div
+                  className={`mb-1.5 flex items-center justify-between gap-1 whitespace-nowrap rounded-md px-1.5 py-1 text-[11px] font-semibold xl:px-2 xl:text-xs ${col.periodo === periodoAtual ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
                 >
-                  {col.horas > 0 ? `${col.horas} h` : "atividades"}
-                </span>
+                  <span>{col.periodo}º período</span>
+                  <span
+                    className="font-mono opacity-80"
+                    title="Carga das disciplinas com aula (sem TCC, estágio e atividades complementares)"
+                  >
+                    {col.horas > 0 ? `${col.horas} h` : "atividades"}
+                  </span>
+                </div>
+                <div className="space-y-2">
+                  {col.disciplinas.map((d) => {
+                    const st = status[d.codigo] ?? "pendente";
+                    const sugerida =
+                      (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
+                    const semBase =
+                      st === "pendente" &&
+                      !sugerida &&
+                      faltaBaseAconselhada(d.codigo, concluidasOuCursando);
+                    const ehAtivo = ativo === d.codigo;
+                    const ehBase = basesDoAtivo.has(d.codigo);
+                    const ehLiberada = liberadasDoAtivo.has(d.codigo);
+                    const esmaecido = ativo !== null && !ehAtivo && !ehBase && !ehLiberada;
+
+                    const estiloBase =
+                      st === "aprovada"
+                        ? "border-trilha-cursada bg-trilha-cursada text-trilha-cursada-foreground"
+                        : st === "cursando"
+                          ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
+                          : st === "reprovada"
+                            ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
+                            : st === "indeterminada"
+                              ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
+                              : sugerida
+                                ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
+                                : "border-border bg-card text-foreground hover:border-primary/50";
+
+                    const rotulo =
+                      st === "aprovada"
+                        ? "Aprovada"
+                        : st === "cursando"
+                          ? "Cursando"
+                          : st === "reprovada"
+                            ? "Reprovada"
+                            : st === "indeterminada"
+                              ? "A confirmar"
+                              : sugerida
+                                ? "Sugerida"
+                                : semBase
+                                  ? "Falta base"
+                                  : "A cursar";
+
+                    return (
+                      <button
+                        key={d.codigo}
+                        ref={(el) => {
+                          if (el) cardRefs.current.set(d.codigo, el);
+                          else cardRefs.current.delete(d.codigo);
+                        }}
+                        type="button"
+                        aria-pressed={selecionado === d.codigo}
+                        aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}, ${rotulo}`}
+                        onMouseEnter={() => setHover(d.codigo)}
+                        onMouseLeave={() => setHover(null)}
+                        onClick={() => {
+                          setAnimando(false);
+                          setSelecionado((s) => (s === d.codigo ? null : d.codigo));
+                        }}
+                        className={`relative w-full min-w-0 overflow-hidden rounded-lg border p-2 pt-3 text-left transition ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
+                      >
+                        <span
+                          className="absolute inset-x-0 top-0 h-1"
+                          style={{ background: CATEGORIA_TRILHA_COR[categoriaTrilha(d)] }}
+                          aria-hidden="true"
+                        />
+                        <div className="flex items-center justify-between gap-1 font-mono text-[11px] leading-none opacity-75">
+                          <span className="truncate">{d.codigo}</span>
+                          <span className="shrink-0">{d.cargaHoraria}h</span>
+                        </div>
+                        <p className="mt-1 hyphens-auto break-words text-xs font-semibold leading-snug">
+                          {d.nome}
+                        </p>
+                        <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px] leading-none opacity-90">
+                          <span>{rotulo}</span>
+                          {ehBase && (
+                            <span className="font-mono font-semibold text-trilha-sugerida">
+                              Base
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-              <div
-                className={
-                  empilhado
-                    ? "grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4"
-                    : "space-y-1.5 xl:space-y-2"
-                }
-              >
-                {col.disciplinas.map((d) => {
-                  const st = status[d.codigo] ?? "pendente";
-                  const sugerida =
-                    (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
-                  const semBase =
-                    st === "pendente" &&
-                    !sugerida &&
-                    faltaBaseAconselhada(d.codigo, concluidasOuCursando);
-                  const ehAtivo = ativo === d.codigo;
-                  const ehBase = basesDoAtivo.has(d.codigo);
-                  const ehLiberada = liberadasDoAtivo.has(d.codigo);
-                  const esmaecido = ativo !== null && !ehAtivo && !ehBase && !ehLiberada;
-
-                  const estiloBase =
-                    st === "aprovada"
-                      ? "border-trilha-cursada bg-trilha-cursada text-trilha-cursada-foreground"
-                      : st === "cursando"
-                        ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
-                        : st === "reprovada"
-                          ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
-                          : st === "indeterminada"
-                            ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
-                            : sugerida
-                              ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
-                              : "border-border bg-card text-foreground hover:border-primary/50";
-
-                  const rotulo =
-                    st === "aprovada"
-                      ? "Aprovada"
-                      : st === "cursando"
-                        ? "Cursando"
-                        : st === "reprovada"
-                          ? "Reprovada"
-                          : st === "indeterminada"
-                            ? "A confirmar"
-                            : sugerida
-                              ? "Sugerida"
-                              : semBase
-                                ? "Falta base"
-                                : "A cursar";
-
-                  return (
-                    <button
-                      key={d.codigo}
-                      ref={(el) => {
-                        if (el) cardRefs.current.set(d.codigo, el);
-                        else cardRefs.current.delete(d.codigo);
-                      }}
-                      type="button"
-                      aria-pressed={selecionado === d.codigo}
-                      aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}, ${rotulo}`}
-                      onMouseEnter={() => setHover(d.codigo)}
-                      onMouseLeave={() => setHover(null)}
-                      onClick={() => {
-                        setAnimando(false);
-                        setSelecionado((s) => (s === d.codigo ? null : d.codigo));
-                      }}
-                      className={`relative w-full min-w-0 overflow-hidden rounded-lg border p-1.5 pt-2.5 text-left transition xl:p-2 xl:pt-3 ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
-                    >
-                      <span
-                        className="absolute inset-x-0 top-0 h-1"
-                        style={{ background: CATEGORIA_TRILHA_COR[categoriaTrilha(d)] }}
-                        aria-hidden="true"
-                      />
-                      <div className="flex items-center justify-between gap-1 font-mono text-[11px] leading-none opacity-75">
-                        <span className="truncate">{d.codigo}</span>
-                        <span className="shrink-0">{d.cargaHoraria}h</span>
-                      </div>
-                      <p className="mt-1 hyphens-auto break-words text-[11px] font-semibold leading-tight xl:text-xs">
-                        {d.nome}
-                      </p>
-                      <div className="mt-1 flex items-center justify-between gap-1 text-[11px] leading-none opacity-90">
-                        <span>{rotulo}</span>
-                        {ehBase && (
-                          <span className="font-mono font-semibold text-trilha-sugerida">Base</span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {sugestoes.length > 0 && (
@@ -683,14 +666,15 @@ export function TrilhaComputacao({
       {optativas.length > 0 && (
         <div className="mt-4 border-t pt-4">
           <p className="text-sm font-semibold">
-            Optativas de Computação · {horasOptativas.exigidas} h exigidas
+            Opções para Optativa I, II e III
             <span className="font-normal text-muted-foreground">
               {" "}
-              · {horasOptativas.faltam > 0 ? `faltam ${horasOptativas.faltam} h` : "carga cumprida"}
+              · {vagasOptativas.preenchidas} de {vagasOptativas.total} vagas preenchidas
             </span>
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Ofertas cadastradas no PPC de Computação (período sugerido: final do curso).
+            Ofertas cadastradas no PPC de Computação. Cada optativa aprovada ou em curso preenche
+            uma das vagas genéricas do 10º período; a lista definitiva será especificada depois.
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
             {optativas.map((d) => {
