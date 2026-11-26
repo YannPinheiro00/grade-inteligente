@@ -29,6 +29,10 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 
 ## Matriz noturna (nov/2026)
 
-- Núcleo comum no noturno conforme a Tabela 3 do PPC BICT (p. 40–41): 5 períodos de até 300 h. Desenho Computacional volta ao 3º período noturno, como no PPC (o ajuste manual anterior para o 2º foi desfeito).
-- Formativas obrigatórias, Laboratório de Programação, Algoritmos e o subnúcleo tecnológico distribuídos nos 7 semestres do BICT noturno: cada disciplina no mesmo período do matutino ou depois, sempre após suas bases (PPC/trilha), com no máximo 360 h de aulas por semestre. Resultado: tecnológico no 6º e 7º; TCC e atividades complementares do BICT no 6º.
+- Núcleo comum no noturno conforme a Tabela 3 do PPC BICT (p. 40–41), exceto Desenho Computacional, que fica no 2º período noturno conforme informado pelo curso (o PPC indica o 3º).
+- Formativas obrigatórias, Laboratório de Programação, Algoritmos e o subnúcleo tecnológico distribuídos nos 7 semestres do BICT noturno: cada disciplina no mesmo período do matutino ou depois, sempre após suas bases (PPC/trilha), com no máximo 360 h de aulas por semestre. Resultado: tecnológico entre o 5º e o 7º; TCC e atividades complementares do BICT no 6º.
 - Engenharia da Computação: um semestre depois do matutino (8º ao 11º), pois o BICT noturno dura 7 semestres.
+
+## Química na trilha da Computação (nov/2026)
+
+- Fundamentos de Química Orgânica e Biotecnologia deixou de ser obrigatória na Computação (orientação do curso); segue como eletiva formativa do BICT. Físico-Química Fundamental continua obrigatória, junto com Química Geral e Inorgânica e Química Experimental do núcleo comum.

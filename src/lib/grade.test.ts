@@ -7,6 +7,7 @@ import {
   DISCIPLINAS,
   DURACAO_BICT,
   estimarPeriodo,
+  exigenciasEletivas,
   ordenarPorPeriodo,
   periodoDisciplina,
 } from "./grade";
@@ -63,18 +64,15 @@ describe("catálogo dos PPCs anexados", () => {
     const atividades = DISCIPLINAS.filter((d) => ["BC024", "BC025"].includes(d.codigo));
     expect(atividades.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(150);
   });
-  it("na Computação, o núcleo comum das engenharias soma 1.530 h (PPC Computação p. 24) e a trilha inclui AED e Lab. de Programação", () => {
+  it("na Computação: formativas obrigatórias, Físico-Química, Lab. de Programação e AED; Química Orgânica é eletiva", () => {
     const cur = curriculo("computacao");
-    const nucleoPpc = cur.filter(
-      (d) =>
-        (d.grupo === "comum" && d.engenharias === "bict" && d.creditos > 0) ||
-        ["BF006", "BF007", "BF008", "BF009", "BF010", "BF011"].includes(d.codigo),
-    );
-    expect(nucleoPpc.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(1530);
-    expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(false);
-    expect(cur.find((d) => d.codigo === "BF012")?.optativa).toBe(false);
-    expect(cur.find((d) => d.codigo === "BF013")?.optativa).toBe(false);
-    expect(curriculo("civil").find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+    for (const c of ["BF007", "BF008", "BF009", "BF010", "BF011", "BF012", "BF013"]) {
+      expect(cur.find((d) => d.codigo === c)?.optativa, c).toBe(false);
+    }
+    expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+    expect(curriculo("civil").find((d) => d.codigo === "BF007")?.optativa).toBe(true);
+    // As formativas obrigatórias da trilha cobrem as 330 h do núcleo formativo: nenhuma eletiva formativa exigida.
+    expect(exigenciasEletivas("computacao").find((e) => e.grupo === "formativo")?.horas).toBe(0);
   });
   it("o BICT tem um único TCC (sem TCIC separado)", () => {
     expect(DISCIPLINAS.filter((d) => /Trabalho de Contextualização/.test(d.nome))).toEqual([]);
@@ -99,7 +97,7 @@ describe("catálogo dos PPCs anexados", () => {
     expect(desenho).toBeDefined();
     if (!desenho) throw new Error("Disciplina ausente");
     expect(periodoDisciplina(desenho, "matutino")).toBe(1);
-    expect(periodoDisciplina(desenho, "noturno")).toBe(3); // PPC BICT, Tabela 3
+    expect(periodoDisciplina(desenho, "noturno")).toBe(2); // informado pelo curso
     expect(DURACAO_BICT.matutino).toBe(6);
     expect(DURACAO_BICT.noturno).toBe(7);
   });
