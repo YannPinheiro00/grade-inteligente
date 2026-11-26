@@ -170,7 +170,7 @@ function Index() {
                   <a href="#fluxograma" className="font-medium underline underline-offset-2">
                     fluxograma da trilha
                   </a>
-                  , logo abaixo. A lista completa do currículo fica depois da sugestão de
+                  , logo após o passo 4. A lista completa do currículo fica depois da sugestão de
                   disciplinas.
                 </p>
               ) : (
@@ -208,6 +208,79 @@ function Index() {
                   onAjustarDificuldade={plano.ajustarDificuldade}
                 />
               )}
+            </Step>
+
+            <Step n={4} title="Sua disponibilidade">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {DISPONIBILIDADES.map((d) => (
+                  <Chip key={d.id} active={disp === d.id} onClick={() => plano.setDisp(d.id)}>
+                    <span className="block font-medium">{d.nome}</span>
+                    <span className="text-xs opacity-75">{d.desc}</span>
+                  </Chip>
+                ))}
+              </div>
+              {engenharia === "computacao" &&
+                !DISPONIBILIDADES.find((d) => d.id === disp)?.turnos.includes("noite") && (
+                  <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
+                    O PPC de Computação prevê oferta à noite. Sem a noite livre, as disciplinas do
+                    2º ciclo ficam de fora.
+                  </p>
+                )}
+              <div className="mt-6">
+                <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">
+                  Carga máxima <span className="font-mono">{maxCreditos} créditos</span>
+                </label>
+                <input
+                  id="max-creditos"
+                  type="range"
+                  min={8}
+                  max={36}
+                  step={2}
+                  value={maxCreditos}
+                  onChange={(e) => plano.setMaxCreditos(Number(e.target.value))}
+                  className="mt-2 w-full accent-primary"
+                />
+                <p
+                  className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}
+                >
+                  {maxCreditos > LIMITE_CR_UFMA
+                    ? `Acima de ${LIMITE_CR_UFMA} CR: é preciso solicitar créditos extras à coordenação.`
+                    : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre sem pedido à coordenação.`}
+                </p>
+              </div>
+              <div className="mt-6 border-t pt-4">
+                <p className="text-sm font-medium">Disciplinas pesadas por semestre</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Evita juntar muitas disciplinas difíceis no mesmo semestre. As que passarem do
+                  limite ficam para depois e aparecem em “Ficaram de fora”.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Chip key={n} active={maxPesadas === n} onClick={() => plano.setMaxPesadas(n)}>
+                      {n === 1 ? "No máximo 1" : `Até ${n}`}
+                    </Chip>
+                  ))}
+                  <Chip active={maxPesadas === null} onClick={() => plano.setMaxPesadas(null)}>
+                    Sem limite
+                  </Chip>
+                </div>
+                <details className="mt-3 text-xs text-muted-foreground">
+                  <summary className="cursor-pointer font-medium text-foreground">
+                    Como o app decide o que é pesado?
+                  </summary>
+                  <p className="mt-2">
+                    É uma estimativa, não um dado do PPC. Somam pontos: conteúdo matemático ou
+                    teórico denso (cálculos, físicas, álgebra, sinais, controle, linguagens
+                    formais…) +2; carga de 90 h ou mais +1; disciplina avançada na cadeia de bases
+                    aconselhadas +1; reprovação anterior sua +1. Com 2 pontos ou mais, a disciplina
+                    conta como pesada.
+                  </p>
+                  <p className="mt-2">
+                    Você pode corrigir a estimativa em cada disciplina (na trilha ou na lista
+                    completa), marcando “Difícil para mim” ou “Tranquila para mim”.
+                  </p>
+                </details>
+              </div>
             </Step>
           </div>
 
@@ -256,80 +329,6 @@ function Index() {
             />
           </section>
         )}
-
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <Step n={4} title="Sua disponibilidade">
-            <div className="grid gap-2 sm:grid-cols-2">
-              {DISPONIBILIDADES.map((d) => (
-                <Chip key={d.id} active={disp === d.id} onClick={() => plano.setDisp(d.id)}>
-                  <span className="block font-medium">{d.nome}</span>
-                  <span className="text-xs opacity-75">{d.desc}</span>
-                </Chip>
-              ))}
-            </div>
-            {engenharia === "computacao" &&
-              !DISPONIBILIDADES.find((d) => d.id === disp)?.turnos.includes("noite") && (
-                <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
-                  O PPC de Computação prevê oferta à noite. Sem a noite livre, as disciplinas do 2º
-                  ciclo ficam de fora.
-                </p>
-              )}
-            <div className="mt-6">
-              <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">
-                Carga máxima <span className="font-mono">{maxCreditos} créditos</span>
-              </label>
-              <input
-                id="max-creditos"
-                type="range"
-                min={8}
-                max={36}
-                step={2}
-                value={maxCreditos}
-                onChange={(e) => plano.setMaxCreditos(Number(e.target.value))}
-                className="mt-2 w-full accent-primary"
-              />
-              <p
-                className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}
-              >
-                {maxCreditos > LIMITE_CR_UFMA
-                  ? `Acima de ${LIMITE_CR_UFMA} CR: é preciso solicitar créditos extras à coordenação.`
-                  : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre sem pedido à coordenação.`}
-              </p>
-            </div>
-            <div className="mt-6 border-t pt-4">
-              <p className="text-sm font-medium">Disciplinas pesadas por semestre</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Evita juntar muitas disciplinas difíceis no mesmo semestre. As que passarem do
-                limite ficam para depois e aparecem em “Ficaram de fora”.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <Chip key={n} active={maxPesadas === n} onClick={() => plano.setMaxPesadas(n)}>
-                    {n === 1 ? "No máximo 1" : `Até ${n}`}
-                  </Chip>
-                ))}
-                <Chip active={maxPesadas === null} onClick={() => plano.setMaxPesadas(null)}>
-                  Sem limite
-                </Chip>
-              </div>
-              <details className="mt-3 text-xs text-muted-foreground">
-                <summary className="cursor-pointer font-medium text-foreground">
-                  Como o app decide o que é pesado?
-                </summary>
-                <p className="mt-2">
-                  É uma estimativa, não um dado do PPC. Somam pontos: conteúdo matemático ou teórico
-                  denso (cálculos, físicas, álgebra, sinais, controle, linguagens formais…) +2;
-                  carga de 90 h ou mais +1; disciplina avançada na cadeia de bases aconselhadas +1;
-                  reprovação anterior sua +1. Com 2 pontos ou mais, a disciplina conta como pesada.
-                </p>
-                <p className="mt-2">
-                  Você pode corrigir a estimativa em cada disciplina (na trilha ou na lista
-                  completa), marcando “Difícil para mim” ou “Tranquila para mim”.
-                </p>
-              </details>
-            </div>
-          </Step>
-        </div>
 
         <section
           id="resultado"
