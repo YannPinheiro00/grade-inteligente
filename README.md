@@ -33,6 +33,8 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 
 ## Fluxograma
 
+- Ordem da página: período e turno → engenharia → importação do histórico → **fluxograma** → sugestão de disciplinas → **lista completa do currículo** (cartões em grade, como as opções de optativas) → opções de optativas → disponibilidade → grade recomendada. Nenhuma área tem rolagem própria.
+
 - Semestres e setas seguem a trilha formativa oficial (`docs/trilha/trilha-formativa-bict-computacao.jpg`).
 - Ligações: **PPC** (conhecimento prévio citado no PPC), **trilha formativa** (seta da imagem oficial) e **complementar** (sugestão do app, tracejada). PPC e trilha contam como base aconselhada no motor; nenhuma bloqueia a matrícula.
 - Sempre na horizontal e inteiro, sem barra de rolagem: os períodos ficam lado a lado na largura da página; em telas estreitas o conjunto é reduzido proporcionalmente (o percentual aparece acima do fluxograma).

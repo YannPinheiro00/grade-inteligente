@@ -64,11 +64,17 @@ export function ListaDisciplinas({
 
   return (
     <div>
-      <h3 className="mb-1 text-sm font-semibold">Lista completa do currículo</h3>
-      <p className="mb-3 text-xs text-muted-foreground">
-        Inclui as eletivas do BICT. A situação marcada aqui é a mesma da trilha.
+      <p className="text-sm font-semibold">
+        Lista completa do currículo
+        <span className="font-normal text-muted-foreground">
+          {" "}
+          · {filtradas.length} componentes · {aprovadas} aprovados
+        </span>
       </p>
-      <div className="mb-4 grid gap-3 sm:grid-cols-2">
+      <p className="mt-0.5 text-xs text-muted-foreground">
+        Inclui as eletivas e optativas do BICT. A situação marcada aqui é a mesma do fluxograma.
+      </p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <input
           aria-label="Buscar disciplina"
           type="search"
@@ -93,66 +99,64 @@ export function ListaDisciplinas({
             ))}
         </select>
       </div>
-      <p className="mb-3 text-xs text-muted-foreground">
-        {filtradas.length} componentes · {aprovadas} aprovados
-      </p>
-      <div className="max-h-[560px] space-y-5 overflow-y-auto pr-1">
+      <div className="mt-4 space-y-4">
         {porPeriodo.map(([p, ds]) => (
           <div key={p}>
-            <p className="sticky top-0 z-10 mb-2 flex flex-wrap items-center gap-2 bg-card/95 py-1 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground backdrop-blur">
+            <p className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
               <span className="size-1.5 rounded-full bg-accent" />
               {p}º período
               <span className="font-sans normal-case tracking-normal">
                 · {ds.length} {ds.length === 1 ? "componente" : "componentes"}
               </span>
             </p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {ds.map((d) => {
                 const st = status[d.codigo] ?? "pendente";
+                const tents = tentativas[d.codigo] ?? [];
                 return (
-                  <div key={d.codigo} className={`min-w-0 rounded-lg border p-3 ${COR_STATUS[st]}`}>
-                    <p className="break-words text-sm font-medium">{d.nome}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {periodoDisciplina(d, turnoCurso)}º sugerido · {d.cargaHoraria}h ·{" "}
-                      {d.creditos} créditos ({d.creditosTeoricos}T + {d.creditosPraticos}P)
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {d.grupo ? GRUPO_LABEL[d.grupo] : ""} ·{" "}
+                  <div
+                    key={d.codigo}
+                    className={`min-w-0 rounded-lg border p-2.5 ${COR_STATUS[st]}`}
+                    title={`${d.fonte ?? ""} · ID local ${d.codigo}`}
+                  >
+                    <div className="flex justify-between font-mono text-[11px] opacity-80">
+                      <span>{d.codigo}</span>
+                      <span>
+                        {d.cargaHoraria}h · {d.creditos} cr
+                      </span>
+                    </div>
+                    <p className="mt-1 break-words text-xs font-medium leading-snug">{d.nome}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
                       {CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {d.fonte} · ID local {d.codigo}
-                    </p>
                     {turnoCurso === "noturno" && d.notaTurno && (
-                      <p className="mt-1 text-xs text-primary">{d.notaTurno}</p>
+                      <p className="mt-1 text-[11px] text-primary">{d.notaTurno}</p>
                     )}
                     {d.exigeNorma && (
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-[11px] text-muted-foreground">
                         Requisitos definidos pelo colegiado
                       </p>
                     )}
-                    {(tentativas[d.codigo]?.length ?? 0) > 0 && (
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {tentativas[d.codigo]!.length > 1
-                          ? `${tentativas[d.codigo]!.length} tentativas: `
-                          : "Histórico: "}
-                        {descreverTentativas(tentativas[d.codigo]!)}
+                    {tents.length > 0 && (
+                      <p className="mt-1 text-[11px] text-muted-foreground">
+                        {tents.length > 1 ? `${tents.length} tentativas: ` : "Histórico: "}
+                        {descreverTentativas(tents)}
                       </p>
                     )}
-                    <div className="mt-2">
+                    <div className="mt-1.5 empty:hidden">
                       <SeloPesada
                         dificuldade={avaliarDificuldade(d, { ajustes: ajustesDificuldade })}
                       />
                     </div>
                     <SeletorStatus
-                      className="mt-3"
+                      className="mt-2 py-1.5"
                       valor={st}
                       onChange={(s) => onAlterarStatus(d.codigo, s)}
                       rotulo={`Situação de ${d.nome} (${d.codigo})`}
                     />
                     {st !== "aprovada" && (
                       <SeletorDificuldade
-                        className="mt-2"
+                        className="mt-1.5 py-1.5"
                         disciplina={d}
                         ajustes={ajustesDificuldade}
                         onChange={onAjustarDificuldade}
@@ -168,7 +172,7 @@ export function ListaDisciplinas({
           <p className="py-4 text-sm text-muted-foreground">Nenhuma disciplina encontrada.</p>
         )}
       </div>
-      <p className="mt-4 text-xs text-muted-foreground">
+      <p className="mt-3 text-xs text-muted-foreground">
         Créditos conforme as tabelas das matrizes. Há divergências com algumas ementas. IDs são
         locais, não códigos SIGAA. Períodos são sugestões; a oferta de turmas precisa ser
         confirmada.

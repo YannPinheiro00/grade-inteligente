@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Pause, Play, Sparkles, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,8 @@ interface Props {
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
   onMarcarAnteriores: () => void;
   onLimparTudo: () => void;
+  /** Conteúdo exibido logo após a sugestão de disciplinas (ex.: lista completa do currículo). */
+  depoisDaSugestao?: ReactNode;
 }
 
 interface LinhaSvg {
@@ -87,6 +90,7 @@ export function TrilhaComputacao({
   onAlterarStatus,
   onMarcarAnteriores,
   onLimparTudo,
+  depoisDaSugestao,
 }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   const [selecionado, setSelecionado] = useState<string | null>(null);
@@ -663,6 +667,8 @@ export function TrilhaComputacao({
         </div>
       )}
 
+      {depoisDaSugestao}
+
       {optativas.length > 0 && (
         <div className="mt-4 border-t pt-4">
           <p className="text-sm font-semibold">
@@ -676,7 +682,7 @@ export function TrilhaComputacao({
             Ofertas cadastradas no PPC de Computação. Cada optativa aprovada ou em curso preenche
             uma das vagas genéricas do 10º período; a lista definitiva será especificada depois.
           </p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {optativas.map((d) => {
               const st = status[d.codigo] ?? "pendente";
               const semBase =
