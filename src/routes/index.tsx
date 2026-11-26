@@ -13,7 +13,11 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Grade Inteligente — Monte sua grade no BICT" },
-      { name: "description", content: "Informe seu período, reprovações, engenharia e horários e receba a melhor grade de disciplinas." },
+      {
+        name: "description",
+        content:
+          "Informe seu período, reprovações, engenharia e horários e receba a melhor grade de disciplinas.",
+      },
       { property: "og:title", content: "Grade Inteligente — BICT" },
       { property: "og:description", content: "A melhor grade de disciplinas para a sua situação." },
       { property: "og:type", content: "website" },
@@ -29,19 +33,32 @@ function irParaResultado() {
 
 function Index() {
   const plano = usePlanejamento();
-  const { periodo, turnoCurso, engenharia, disp, maxCreditos, status, cursadas, resultado, progresso } = plano;
+  const {
+    periodo,
+    turnoCurso,
+    engenharia,
+    disp,
+    maxCreditos,
+    status,
+    cursadas,
+    resultado,
+    progresso,
+  } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
 
   return (
     <div className="min-h-screen font-sans">
       <header className="bg-hero text-primary-foreground">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">BICT · Planejamento acadêmico</p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
+            BICT · Planejamento acadêmico
+          </p>
           <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">
             A grade certa para o seu semestre.
           </h1>
           <p className="mt-4 max-w-xl text-primary-foreground/80">
-            Conte em que período você está, qual engenharia quer seguir, o que já cursou e quando pode estudar. A grade é recalculada a cada mudança e fica salva neste navegador.
+            Conte em que período você está, qual engenharia quer seguir, o que já cursou e quando
+            pode estudar. A grade é recalculada a cada mudança e fica salva neste navegador.
           </p>
         </div>
       </header>
@@ -49,16 +66,23 @@ function Index() {
       <main className="mx-auto grid max-w-6xl gap-8 px-4 pb-28 pt-8 sm:px-6 lg:grid-cols-[1fr_380px] lg:pb-10 lg:pt-10">
         <div className="min-w-0 space-y-6">
           {plano.restaurado && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm" role="status">
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm"
+              role="status"
+            >
               <span>Recuperamos o histórico que você marcou da última vez neste navegador.</span>
-              <Button type="button" size="sm" variant="ghost" onClick={plano.limparHistorico}>Começar do zero</Button>
+              <Button type="button" size="sm" variant="ghost" onClick={plano.limparHistorico}>
+                Começar do zero
+              </Button>
             </div>
           )}
 
           <Step n={1} title="Seu período atual e turno no BICT">
             <div className="flex flex-wrap gap-2">
               {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((p) => (
-                <Chip key={p} active={periodo === p} onClick={() => plano.setPeriodo(p)}>{p}º período</Chip>
+                <Chip key={p} active={periodo === p} onClick={() => plano.setPeriodo(p)}>
+                  {p}º período
+                </Chip>
               ))}
             </div>
             <div className="mt-5 border-t pt-4">
@@ -66,32 +90,57 @@ function Index() {
               <div className="grid gap-2 sm:grid-cols-2">
                 {(["matutino", "noturno"] as const).map((t) => (
                   <Chip key={t} active={turnoCurso === t} onClick={() => plano.setTurnoCurso(t)}>
-                    <span className="block font-medium">{t === "matutino" ? "Matutino" : "Noturno"}</span>
-                    <span className="text-xs opacity-75">Duração regular prevista: {DURACAO_BICT[t]} semestres</span>
+                    <span className="block font-medium">
+                      {t === "matutino" ? "Matutino" : "Noturno"}
+                    </span>
+                    <span className="text-xs opacity-75">
+                      Duração regular prevista: {DURACAO_BICT[t]} semestres
+                    </span>
                   </Chip>
                 ))}
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">A matriz de períodos muda pelo turno de matrícula. Sua disponibilidade de horários é informada no passo 4.</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                A matriz de períodos muda pelo turno de matrícula. Sua disponibilidade de horários é
+                informada no passo 4.
+              </p>
             </div>
           </Step>
 
           <Step n={2} title="Engenharia pretendida">
             <div className="grid gap-2 sm:grid-cols-2">
               {ENGENHARIAS.map((e) => (
-                <Chip key={e.id} active={engenharia === e.id} onClick={() => plano.setEngenharia(e.id)}>
+                <Chip
+                  key={e.id}
+                  active={engenharia === e.id}
+                  onClick={() => plano.setEngenharia(e.id)}
+                >
                   <span className="block font-medium">{e.nome}</span>
-                  {!e.temPPC && <span className="text-xs opacity-75">Sem PPC do 2º ciclo: só disciplinas do BICT</span>}
+                  {!e.temPPC && (
+                    <span className="text-xs opacity-75">
+                      Sem PPC do 2º ciclo: só disciplinas do BICT
+                    </span>
+                  )}
                 </Chip>
               ))}
             </div>
             {!engAtual?.temPPC && (
-              <p className="mt-3 text-xs text-muted-foreground">Não há PPC desta engenharia cadastrado; o catálogo e a previsão consideram apenas os componentes do BICT.</p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Não há PPC desta engenharia cadastrado; o catálogo e a previsão consideram apenas os
+                componentes do BICT.
+              </p>
             )}
           </Step>
 
           <Step n={3} title="Seu histórico de disciplinas">
-            <p className="mb-3 text-sm text-muted-foreground">PPC BICT 2017{engAtual?.temPPC ? " e PPC de Computação" : ""} · {cursadas.length} componentes</p>
-            <ImportarHistorico disciplinas={cursadas} status={status} onAplicar={plano.aplicarStatus} />
+            <p className="mb-3 text-sm text-muted-foreground">
+              PPC BICT 2017{engAtual?.temPPC ? " e PPC de Computação" : ""} · {cursadas.length}{" "}
+              componentes
+            </p>
+            <ImportarHistorico
+              disciplinas={cursadas}
+              status={status}
+              onAplicar={plano.aplicarStatus}
+            />
             {engenharia === "computacao" ? (
               <TrilhaComputacao
                 disciplinas={cursadas}
@@ -107,12 +156,31 @@ function Index() {
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
                 <span>A trilha visual está disponível para Engenharia de Computação (UFMA).</span>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" size="sm" variant="outline" onClick={plano.marcarPeriodosAnteriores}>Marcar períodos anteriores</Button>
-                  <Button type="button" size="sm" variant="outline" onClick={() => plano.setEngenharia("computacao")}>Ver trilha de Computação</Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={plano.marcarPeriodosAnteriores}
+                  >
+                    Marcar períodos anteriores
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => plano.setEngenharia("computacao")}
+                  >
+                    Ver trilha de Computação
+                  </Button>
                 </div>
               </div>
             )}
-            <ListaDisciplinas disciplinas={cursadas} turnoCurso={turnoCurso} status={status} onAlterarStatus={plano.alterarStatus} />
+            <ListaDisciplinas
+              disciplinas={cursadas}
+              turnoCurso={turnoCurso}
+              status={status}
+              onAlterarStatus={plano.alterarStatus}
+            />
           </Step>
 
           <Step n={4} title="Sua disponibilidade">
@@ -124,16 +192,30 @@ function Index() {
                 </Chip>
               ))}
             </div>
-            {engenharia === "computacao" && !DISPONIBILIDADES.find((d) => d.id === disp)?.turnos.includes("noite") && (
-              <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">O PPC de Computação prevê oferta à noite. Sem a noite livre, as disciplinas do 2º ciclo ficam de fora.</p>
-            )}
+            {engenharia === "computacao" &&
+              !DISPONIBILIDADES.find((d) => d.id === disp)?.turnos.includes("noite") && (
+                <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
+                  O PPC de Computação prevê oferta à noite. Sem a noite livre, as disciplinas do 2º
+                  ciclo ficam de fora.
+                </p>
+              )}
             <div className="mt-6">
               <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">
                 Carga máxima <span className="font-mono">{maxCreditos} créditos</span>
               </label>
-              <input id="max-creditos" type="range" min={8} max={36} step={2} value={maxCreditos}
-                onChange={(e) => plano.setMaxCreditos(Number(e.target.value))} className="mt-2 w-full accent-primary" />
-              <p className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}>
+              <input
+                id="max-creditos"
+                type="range"
+                min={8}
+                max={36}
+                step={2}
+                value={maxCreditos}
+                onChange={(e) => plano.setMaxCreditos(Number(e.target.value))}
+                className="mt-2 w-full accent-primary"
+              />
+              <p
+                className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}
+              >
                 {maxCreditos > LIMITE_CR_UFMA
                   ? `Acima de ${LIMITE_CR_UFMA} CR: é preciso solicitar créditos extras à coordenação.`
                   : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre sem pedido à coordenação.`}
@@ -143,7 +225,11 @@ function Index() {
         </div>
 
         <aside className="lg:sticky lg:top-6 lg:self-start">
-          <PrevisaoFormatura progresso={progresso} turnoCurso={turnoCurso} maxCreditos={maxCreditos} />
+          <PrevisaoFormatura
+            progresso={progresso}
+            turnoCurso={turnoCurso}
+            maxCreditos={maxCreditos}
+          />
           <Resumo plano={plano} onGerar={irParaResultado} />
         </aside>
 
@@ -155,8 +241,12 @@ function Index() {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 py-3 shadow-card backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="min-w-0 flex-1 text-xs leading-tight">
-            <span className="block font-semibold">{resultado.grade.length} disciplinas · {resultado.creditos} créditos</span>
-            <span className="text-muted-foreground">{periodo}º período · previsão: {progresso.semestres} sem.</span>
+            <span className="block font-semibold">
+              {resultado.grade.length} disciplinas · {resultado.creditos} créditos
+            </span>
+            <span className="text-muted-foreground">
+              {periodo}º período · previsão: {progresso.semestres} sem.
+            </span>
           </p>
           <BotaoGerar onClick={irParaResultado} className="w-auto shrink-0 px-5" />
         </div>

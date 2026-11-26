@@ -1,7 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  calcularGrade, calcularProgresso, curriculo, DISPONIBILIDADES, ENGENHARIAS, LIMITE_CR_UFMA, periodoDisciplina,
-  type Disponibilidade, type Engenharia, type TurnoCurso,
+  calcularGrade,
+  calcularProgresso,
+  curriculo,
+  DISPONIBILIDADES,
+  ENGENHARIAS,
+  LIMITE_CR_UFMA,
+  periodoDisciplina,
+  type Disponibilidade,
+  type Engenharia,
+  type TurnoCurso,
 } from "@/lib/grade";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
 
@@ -36,11 +44,19 @@ function carregar(): Salvo | null {
     const status: Record<string, StatusDisciplina> = {};
     for (const [k, s] of Object.entries(v.status ?? {})) if (STATUS_VALIDOS.has(s)) status[k] = s;
     return {
-      periodo: Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 10 ? v.periodo! : PADRAO.periodo,
+      periodo:
+        Number.isInteger(v.periodo) && v.periodo! >= 1 && v.periodo! <= 10
+          ? v.periodo!
+          : PADRAO.periodo,
       turnoCurso: v.turnoCurso === "noturno" ? "noturno" : "matutino",
-      engenharia: ENGENHARIAS.some((e) => e.id === v.engenharia) ? v.engenharia! : PADRAO.engenharia,
+      engenharia: ENGENHARIAS.some((e) => e.id === v.engenharia)
+        ? v.engenharia!
+        : PADRAO.engenharia,
       disp: DISPONIBILIDADES.some((d) => d.id === v.disp) ? v.disp! : PADRAO.disp,
-      maxCreditos: typeof v.maxCreditos === "number" && v.maxCreditos >= 8 && v.maxCreditos <= 36 ? v.maxCreditos : PADRAO.maxCreditos,
+      maxCreditos:
+        typeof v.maxCreditos === "number" && v.maxCreditos >= 8 && v.maxCreditos <= 36
+          ? v.maxCreditos
+          : PADRAO.maxCreditos,
       status,
     };
   } catch {
@@ -74,18 +90,35 @@ export function usePlanejamento() {
 
   const { periodo, turnoCurso, engenharia, disp, maxCreditos, status } = estado;
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
-  const comStatus = (s: StatusDisciplina) => cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
+  const comStatus = (s: StatusDisciplina) =>
+    cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
   const aprovadas = useMemo(() => comStatus("aprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const cursando = useMemo(() => comStatus("cursando"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const reprovadas = useMemo(() => comStatus("reprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const resultado = useMemo(
-    () => calcularGrade({ periodo, turnoCurso, engenharia, disponibilidade: disp, aprovadas, cursando, reprovadas, maxCreditos }),
+    () =>
+      calcularGrade({
+        periodo,
+        turnoCurso,
+        engenharia,
+        disponibilidade: disp,
+        aprovadas,
+        cursando,
+        reprovadas,
+        maxCreditos,
+      }),
     [periodo, turnoCurso, engenharia, disp, aprovadas, cursando, reprovadas, maxCreditos],
   );
-  const progresso = useMemo(() => calcularProgresso(engenharia, aprovadas, maxCreditos), [engenharia, aprovadas, maxCreditos]);
+  const progresso = useMemo(
+    () => calcularProgresso(engenharia, aprovadas, maxCreditos),
+    [engenharia, aprovadas, maxCreditos],
+  );
 
-  const set = <K extends keyof Salvo>(k: K) => (v: Salvo[K]) => setEstado((e) => ({ ...e, [k]: v }));
+  const set =
+    <K extends keyof Salvo>(k: K) =>
+    (v: Salvo[K]) =>
+      setEstado((e) => ({ ...e, [k]: v }));
 
   return {
     ...estado,
@@ -111,7 +144,8 @@ export function usePlanejamento() {
         const novo = { ...e.status };
         for (const d of cursadas) {
           const atual = novo[d.codigo] ?? "pendente";
-          if (!d.optativa && atual === "pendente" && periodoDisciplina(d, e.turnoCurso) < e.periodo) novo[d.codigo] = "aprovada";
+          if (!d.optativa && atual === "pendente" && periodoDisciplina(d, e.turnoCurso) < e.periodo)
+            novo[d.codigo] = "aprovada";
         }
         return { ...e, status: novo };
       }),

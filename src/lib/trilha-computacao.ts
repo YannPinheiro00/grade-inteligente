@@ -11,9 +11,11 @@ export interface LigacaoBase {
   tipo: TipoLigacao;
 }
 
-
 /** Retorna todas as ligações válidas para um conjunto de códigos, considerando apenas alvos do 2º período em diante. */
-export function listarLigacoesTrilha(disciplinas: Disciplina[], turnoCurso: TurnoCurso): LigacaoBase[] {
+export function listarLigacoesTrilha(
+  disciplinas: Disciplina[],
+  turnoCurso: TurnoCurso,
+): LigacaoBase[] {
   const porCodigo = new Map(disciplinas.map((d) => [d.codigo, d]));
   const ligacoes: LigacaoBase[] = [];
   for (const d of disciplinas) {

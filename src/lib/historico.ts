@@ -60,7 +60,10 @@ const PADROES_SITUACAO: { situacao: SituacaoHistorico | "ignorar"; re: RegExp }[
   { situacao: "reprovada", re: /\b(reprov\w*|rep|rpf|rpn|rf|rmf)\b/ },
   { situacao: "cursando", re: /\b(matriculad\w*|cursando|em curso|mat)\b/ },
   { situacao: "ignorar", re: /\b(trancad\w*|tranc|cancelad\w*|desistencia)\b/ },
-  { situacao: "aprovada", re: /\b(aprov\w*|apr|cumpriu|cump|dispensad\w*|disp|aproveitamento|incorporad\w*|equivalencia)\b/ },
+  {
+    situacao: "aprovada",
+    re: /\b(aprov\w*|apr|cumpriu|cump|dispensad\w*|disp|aproveitamento|incorporad\w*|equivalencia)\b/,
+  },
 ];
 
 /**
@@ -71,7 +74,9 @@ const PADROES_SITUACAO: { situacao: SituacaoHistorico | "ignorar"; re: RegExp }[
 export function lerHistorico(texto: string, disciplinas: Disciplina[]): ItemHistorico[] {
   let t = ` ${normalizar(desfazerHifenizacao(texto))} `;
   if (!t.trim()) return [];
-  const porNome = [...disciplinas].sort((a, b) => normalizar(b.nome).length - normalizar(a.nome).length);
+  const porNome = [...disciplinas].sort(
+    (a, b) => normalizar(b.nome).length - normalizar(a.nome).length,
+  );
   const achados: { codigo: string; inicio: number; fim: number }[] = [];
   for (const d of porNome) {
     const alvo = ` ${normalizar(d.nome)} `;
@@ -102,7 +107,13 @@ export function lerHistorico(texto: string, disciplinas: Disciplina[]): ItemHist
     .map((d) => {
       const s = situacoes.get(d.codigo);
       // Mais de um registro (ex.: reprovou e depois passou): aprovação vence, depois matrícula atual.
-      const situacao: SituacaoHistorico = s?.has("aprovada") ? "aprovada" : s?.has("cursando") ? "cursando" : s?.has("reprovada") ? "reprovada" : "aprovada";
+      const situacao: SituacaoHistorico = s?.has("aprovada")
+        ? "aprovada"
+        : s?.has("cursando")
+          ? "cursando"
+          : s?.has("reprovada")
+            ? "reprovada"
+            : "aprovada";
       return { codigo: d.codigo, situacao, situacaoLida: !!s };
     });
 }

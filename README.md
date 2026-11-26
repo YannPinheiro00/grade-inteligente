@@ -12,16 +12,16 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 
 ## Organização
 
-| Arquivo | Papel |
-| --- | --- |
-| `src/lib/catalogo-ppc.ts` | 111 componentes transcritos do PPC BICT 2017 e do PPC de Computação (fontes e limites em `catalogo-ppc.md`) |
-| `src/lib/bases-aconselhadas.ts` | Conhecimentos prévios aconselhados (não são pré-requisitos obrigatórios) |
-| `src/lib/grade.ts` | Motor de recomendação (`calcularGrade`) e previsão de formatura (`calcularProgresso`) |
-| `src/lib/historico.ts` | Leitura do histórico anexado |
-| `src/lib/trilha-computacao.ts` | Ligações e faixas da trilha visual |
-| `src/hooks/use-planejamento.ts` | Estado da página, persistência e cálculos derivados |
-| `src/components/planejamento/` | Blocos da página (histórico, lista, painel lateral, resultado) |
-| `src/components/TrilhaComputacao.tsx` | Trilha visual de Engenharia da Computação |
+| Arquivo                               | Papel                                                                                                       |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `src/lib/catalogo-ppc.ts`             | 111 componentes transcritos do PPC BICT 2017 e do PPC de Computação (fontes e limites em `catalogo-ppc.md`) |
+| `src/lib/bases-aconselhadas.ts`       | Conhecimentos prévios aconselhados (não são pré-requisitos obrigatórios)                                    |
+| `src/lib/grade.ts`                    | Motor de recomendação (`calcularGrade`) e previsão de formatura (`calcularProgresso`)                       |
+| `src/lib/historico.ts`                | Leitura do histórico anexado                                                                                |
+| `src/lib/trilha-computacao.ts`        | Ligações e faixas da trilha visual                                                                          |
+| `src/hooks/use-planejamento.ts`       | Estado da página, persistência e cálculos derivados                                                         |
+| `src/components/planejamento/`        | Blocos da página (histórico, lista, painel lateral, resultado)                                              |
+| `src/components/TrilhaComputacao.tsx` | Trilha visual de Engenharia da Computação                                                                   |
 
 ## Regras do motor de recomendação
 
