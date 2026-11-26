@@ -551,10 +551,9 @@ export const CATALOGO_PPC: Disciplina[] = [
     engenharias: "bict",
     optativa: true,
     grupo: "formativo",
-    fonte:
-      "BICT 2017 · p. 42 · obrigatória na Computação: PPC Computação p. 24 (núcleo comum de 1.530 h) e currículo SIGAA 10 – 2016.2",
+    fonte: "BICT 2017 · p. 42 · eletiva do BICT para a Computação (trilha formativa)",
     codigosSigaa: ["CCCT0020"],
-    obrigatoriaEm: ["computacao"],
+    trilhaEm: ["computacao"],
   },
   {
     codigo: "BF008",
@@ -638,9 +637,9 @@ export const CATALOGO_PPC: Disciplina[] = [
     engenharias: "bict",
     optativa: true,
     grupo: "formativo",
-    fonte: "BICT 2017 · p. 42 · obrigatória na trilha formativa da Computação",
+    fonte: "BICT 2017 · p. 42 · eletiva do BICT para a Computação (trilha formativa)",
     codigosSigaa: ["CCCT0102"],
-    obrigatoriaEm: ["computacao"],
+    trilhaEm: ["computacao"],
   },
   {
     codigo: "BF013",
@@ -657,10 +656,10 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte:
-      "BICT 2017 · p. 42 · período: Trilha formativa BICT/Eng. Computação UFMA · obrigatória na trilha formativa da Computação; no SIGAA 10 – 2016.2 equivale a obrigatória (CCCT0013)",
+      "BICT 2017 · p. 42 · período: Trilha formativa BICT/Eng. Computação UFMA · eletiva do BICT para a Computação (trilha formativa); no SIGAA 10 – 2016.2 equivale a obrigatória (CCCT0013)",
     codigosSigaa: ["CCCT0103"],
     nomesAlternativos: ["Algoritmos e Estrutura de Dados I"],
-    obrigatoriaEm: ["computacao"],
+    trilhaEm: ["computacao"],
   },
   {
     codigo: "BF014",

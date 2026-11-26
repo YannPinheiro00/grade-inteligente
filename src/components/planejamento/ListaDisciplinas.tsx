@@ -10,6 +10,7 @@ import {
 } from "@/lib/grade";
 import { descreverTentativas, normalizar, type TentativaResumo } from "@/lib/historico";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import { CATEGORIA_TRILHA_ROTULO, categoriaTrilha } from "@/lib/trilha-computacao";
 import { SeletorDificuldade, SeletorStatus, SeloPesada } from "./basicos";
 
 interface Props {
@@ -117,7 +118,7 @@ export function ListaDisciplinas({
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {d.grupo ? GRUPO_LABEL[d.grupo] : ""} ·{" "}
-                      {d.optativa ? "Eletiva" : "Obrigatória"}
+                      {CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {d.fonte} · ID local {d.codigo}

@@ -17,22 +17,21 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 - `codigosSigaa` e `nomesAlternativos` vêm de três históricos SIGAA/UFMA reais (currículos BICT 25 – 2017.2 e Engenharia da Computação 10 – 2016.2), anonimizados em `src/lib/__fixtures__/`.
 - Diferenças de nome PPC × SIGAA: "Fundamentos da/de Computação", "Algoritmos e Estruturas/Estrutura de Dados I", "Trabalho de Conclusão do/de Curso I e II".
 - Incluídos: TCC do BICT (CCCT0100, 60 h) e Atividades Acadêmicas Complementares do BICT (CCCT0089, 90 h), exigidos pelo PPC do BICT (p. 32) e pelo SIGAA (150 h de atividades); TCIC I (CCCT0029, 30 h), parte do núcleo comum das engenharias (PPC Computação p. 24). Os PPCs não fixam o período desses componentes.
-- Físico-Química Fundamental e Fundamentos de Química Orgânica e Biotecnologia são obrigatórias na Computação: o núcleo comum das engenharias soma 1.530 h (PPC Computação p. 24) e o currículo SIGAA 10 – 2016.2 as cobra. No BICT seguem eletivas.
 - O currículo de Engenharia no SIGAA usa códigos do BICT 2013 (CCCT0001, CCCT0008, CCCT0015…); a tabela `EQUIVALENCIAS` liga esses códigos e os nomes antigos do Apêndice B (PPC BICT p. 110–112) às disciplinas atuais.
 
 ## Trilha formativa (nov/2026)
 
 - Semestres conforme a trilha formativa oficial BICT/Eng. Computação (`docs/trilha/`): Eletricidade Aplicada, Mecânica dos Fluidos e Algoritmos e Estruturas de Dados I passam ao 4º; TCC e Atividades Complementares do BICT ao 5º. Na matriz noturna, nenhum período foi antecipado (vale o maior entre o anterior e o da trilha).
-- Laboratório de Programação e Algoritmos e Estruturas de Dados I fazem parte da trilha da Computação e contam como obrigatórias nesse percurso.
+- Laboratório de Programação, Algoritmos e Estruturas de Dados I e Físico-Química Fundamental são **eletivas do BICT para a Computação** (azul na trilha): entram no fluxograma e na previsão do percurso, sem serem obrigatórias do BICT (campo `trilhaEm`).
 - Removidos TCIC I e II: no BICT há um único TCC (PPC BICT p. 37 o descreve como trabalho de contextualização e integração curricular). O código SIGAA CCCT0029 (TCIC I) é tratado como equivalente ao TCC do BICT.
-- Físico-Química Fundamental e Fundamentos de Química Orgânica e Biotecnologia não aparecem na imagem da trilha, mas continuam obrigatórias na Computação porque o currículo SIGAA 10 – 2016.2 as cobra (e somam as 1.530 h do PPC). Confirmar com a coordenação.
 
 ## Matriz noturna (nov/2026)
 
 - Núcleo comum no noturno conforme a Tabela 3 do PPC BICT (p. 40–41), exceto Desenho Computacional, que fica no 2º período noturno conforme informado pelo curso (o PPC indica o 3º).
-- Formativas obrigatórias, Laboratório de Programação, Algoritmos e o subnúcleo tecnológico distribuídos nos 7 semestres do BICT noturno: cada disciplina no mesmo período do matutino ou depois, sempre após suas bases (PPC/trilha), com no máximo 360 h de aulas por semestre. Resultado: tecnológico entre o 5º e o 7º; TCC e atividades complementares do BICT no 6º.
+- Formativas obrigatórias, eletivas do BICT para a Computação (Físico-Química, Laboratório de Programação, Algoritmos) e o subnúcleo tecnológico distribuídos nos 7 semestres do BICT noturno: cada disciplina no mesmo período do matutino ou depois, sempre após suas bases (PPC/trilha), com no máximo 360 h de aulas por semestre. Resultado: tecnológico entre o 5º e o 7º; TCC e atividades complementares do BICT no 6º.
 - Engenharia da Computação: um semestre depois do matutino (8º ao 11º), pois o BICT noturno dura 7 semestres.
 
 ## Química na trilha da Computação (nov/2026)
 
-- Fundamentos de Química Orgânica e Biotecnologia deixou de ser obrigatória na Computação (orientação do curso); segue como eletiva formativa do BICT. Físico-Química Fundamental continua obrigatória, junto com Química Geral e Inorgânica e Química Experimental do núcleo comum.
+- Fundamentos de Química Orgânica e Biotecnologia é apenas optativa (fora da trilha). Físico-Química Fundamental é eletiva do BICT para a Computação (orientação do curso).
+- Categorias exibidas seguem a legenda da trilha: obrigatória para o BICT, obrigatória para as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos), eletiva do BICT para a Computação, disciplina da Engenharia da Computação e atividades. Eletricidade Aplicada aparece em azul na imagem, embora a Tabela 5 do PPC BICT (p. 43–44) a liste entre as obrigatórias para as engenharias.

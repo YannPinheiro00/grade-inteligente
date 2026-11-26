@@ -11,7 +11,7 @@ import {
   ordenarPorPeriodo,
   periodoDisciplina,
 } from "./grade";
-import { listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
+import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
 
 const base = {
   periodo: 2,
@@ -64,14 +64,21 @@ describe("catálogo dos PPCs anexados", () => {
     const atividades = DISCIPLINAS.filter((d) => ["BC024", "BC025"].includes(d.codigo));
     expect(atividades.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(150);
   });
-  it("na Computação: formativas obrigatórias, Físico-Química, Lab. de Programação e AED; Química Orgânica é eletiva", () => {
+  it("classifica as disciplinas pela legenda da trilha formativa", () => {
     const cur = curriculo("computacao");
-    for (const c of ["BF007", "BF008", "BF009", "BF010", "BF011", "BF012", "BF013"]) {
-      expect(cur.find((d) => d.codigo === c)?.optativa, c).toBe(false);
-    }
+    const cat = (c: string) => categoriaTrilha(cur.find((d) => d.codigo === c)!);
+    expect(cat("BC001")).toBe("obrigatoria-bict");
+    for (const c of ["BF008", "BF009", "BF010"]) expect(cat(c), c).toBe("obrigatoria-engenharias");
+    for (const c of ["BF007", "BF011", "BF012", "BF013", "CT001"])
+      expect(cat(c), c).toBe("eletiva-computacao");
+    expect(cat("CE001")).toBe("engenharia-computacao");
+    for (const c of ["BC024", "BC025", "CE016", "CE018"]) expect(cat(c), c).toBe("atividade");
+    // Química Orgânica e Biotecnologia é apenas optativa e fica fora da trilha.
+    expect(cat("BF006")).toBe("optativa");
     expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+    // As eletivas da trilha entram no percurso da Computação, mas não em outras engenharias.
+    expect(cur.find((d) => d.codigo === "BF007")?.optativa).toBe(false);
     expect(curriculo("civil").find((d) => d.codigo === "BF007")?.optativa).toBe(true);
-    // As formativas obrigatórias da trilha cobrem as 330 h do núcleo formativo: nenhuma eletiva formativa exigida.
     expect(exigenciasEletivas("computacao").find((e) => e.grupo === "formativo")?.horas).toBe(0);
   });
   it("o BICT tem um único TCC (sem TCIC separado)", () => {
