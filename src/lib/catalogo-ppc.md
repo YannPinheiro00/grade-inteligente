@@ -11,3 +11,11 @@ O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA
 - Há uma mudança curricular entre o BICT 2017 e o primeiro ciclo referenciado pelo PPC de Computação; não se infere equivalência automática ou validade atual do conjunto.
 - A previsão é parcial, não certificação de formatura: falta validar equivalências, requisitos complementares do BICT, regras de ingresso no segundo ciclo e normas do colegiado. A carga eletiva é separada por núcleo; não se exige concluir todas as opções do catálogo.
 - Outros PPCs de engenharia não foram anexados: essas seleções exibem somente os componentes documentados do BICT.
+
+## Códigos SIGAA, nomes e equivalências (nov/2026)
+
+- `codigosSigaa` e `nomesAlternativos` vêm de três históricos SIGAA/UFMA reais (currículos BICT 25 – 2017.2 e Engenharia da Computação 10 – 2016.2), anonimizados em `src/lib/__fixtures__/`.
+- Diferenças de nome PPC × SIGAA: "Fundamentos da/de Computação", "Algoritmos e Estruturas/Estrutura de Dados I", "Trabalho de Conclusão do/de Curso I e II".
+- Incluídos: TCC do BICT (CCCT0100, 60 h) e Atividades Acadêmicas Complementares do BICT (CCCT0089, 90 h), exigidos pelo PPC do BICT (p. 32) e pelo SIGAA (150 h de atividades); TCIC I (CCCT0029, 30 h), parte do núcleo comum das engenharias (PPC Computação p. 24). Os PPCs não fixam o período desses componentes.
+- Físico-Química Fundamental e Fundamentos de Química Orgânica e Biotecnologia são obrigatórias na Computação: o núcleo comum das engenharias soma 1.530 h (PPC Computação p. 24) e o currículo SIGAA 10 – 2016.2 as cobra. No BICT seguem eletivas.
+- O currículo de Engenharia no SIGAA usa códigos do BICT 2013 (CCCT0001, CCCT0008, CCCT0015…); a tabela `EQUIVALENCIAS` liga esses códigos e os nomes antigos do Apêndice B (PPC BICT p. 110–112) às disciplinas atuais.

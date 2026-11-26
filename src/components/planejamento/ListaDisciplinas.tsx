@@ -8,7 +8,7 @@ import {
   type Disciplina,
   type TurnoCurso,
 } from "@/lib/grade";
-import { normalizar } from "@/lib/historico";
+import { descreverTentativas, normalizar, type TentativaResumo } from "@/lib/historico";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
 import { SeletorDificuldade, SeletorStatus, SeloPesada } from "./basicos";
 
@@ -16,6 +16,7 @@ interface Props {
   disciplinas: Disciplina[];
   turnoCurso: TurnoCurso;
   status: Record<string, StatusDisciplina>;
+  tentativas?: Record<string, TentativaResumo[]>;
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
@@ -26,6 +27,7 @@ const COR_STATUS: Record<StatusDisciplina, string> = {
   cursando: "border-trilha-cursando/50 bg-trilha-cursando/10",
   reprovada: "border-destructive/40 bg-destructive/10",
   pendente: "bg-background",
+  indeterminada: "border-dashed border-accent-foreground/50 bg-accent/20",
 };
 
 /** Lista completa do currículo (inclui as eletivas do BICT), com busca e filtro por núcleo. */
@@ -33,6 +35,7 @@ export function ListaDisciplinas({
   disciplinas,
   turnoCurso,
   status,
+  tentativas = {},
   onAlterarStatus,
   ajustesDificuldade,
   onAjustarDificuldade,
@@ -125,6 +128,14 @@ export function ListaDisciplinas({
                     {d.exigeNorma && (
                       <p className="mt-1 text-xs text-muted-foreground">
                         Requisitos definidos pelo colegiado
+                      </p>
+                    )}
+                    {(tentativas[d.codigo]?.length ?? 0) > 0 && (
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {tentativas[d.codigo]!.length > 1
+                          ? `${tentativas[d.codigo]!.length} tentativas: `
+                          : "Histórico: "}
+                        {descreverTentativas(tentativas[d.codigo]!)}
                       </p>
                     )}
                     <div className="mt-2">

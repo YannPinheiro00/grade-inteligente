@@ -155,7 +155,7 @@ function Index() {
               <ImportarHistorico
                 disciplinas={cursadas}
                 status={status}
-                onAplicar={plano.aplicarStatus}
+                onAplicar={plano.aplicarHistorico}
               />
               {engenharia === "computacao" ? (
                 <TrilhaComputacao
@@ -164,6 +164,7 @@ function Index() {
                   periodoAtual={resultado.periodoReferencia}
                   periodoEstimado={resultado.periodoEstimado}
                   status={status}
+                  tentativas={plano.tentativas}
                   ajustesDificuldade={ajustesDificuldade}
                   onAjustarDificuldade={plano.ajustarDificuldade}
                   sugestoes={resultado.grade}
@@ -199,6 +200,7 @@ function Index() {
                 disciplinas={cursadas}
                 turnoCurso={turnoCurso}
                 status={status}
+                tentativas={plano.tentativas}
                 onAlterarStatus={plano.alterarStatus}
                 ajustesDificuldade={ajustesDificuldade}
                 onAjustarDificuldade={plano.ajustarDificuldade}

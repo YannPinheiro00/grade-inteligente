@@ -49,9 +49,16 @@ export const STATUS_LABEL: Record<StatusDisciplina, string> = {
   aprovada: "Aprovada",
   cursando: "Cursando",
   reprovada: "Reprovada",
+  indeterminada: "A confirmar",
 };
 
-export const STATUS_ORDEM: StatusDisciplina[] = ["pendente", "aprovada", "cursando", "reprovada"];
+export const STATUS_ORDEM: StatusDisciplina[] = [
+  "pendente",
+  "aprovada",
+  "cursando",
+  "reprovada",
+  "indeterminada",
+];
 
 export function SeletorStatus({
   valor,

@@ -1,47 +1,113 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Disciplina } from "@/lib/grade";
-import type { ItemHistorico } from "@/lib/historico";
+import {
+  descreverTentativas,
+  resumirTentativa,
+  SITUACAO_CONSOLIDADA_ROTULO,
+  SITUACAO_SIGAA_ROTULO,
+  type DisciplinaNoHistorico,
+  type ResultadoHistorico,
+  type SituacaoConsolidada,
+  type TentativaResumo,
+} from "@/lib/historico";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
 import { STATUS_LABEL } from "./basicos";
 
 interface Props {
   disciplinas: Disciplina[];
   status: Record<string, StatusDisciplina>;
-  onAplicar: (mudancas: Record<string, StatusDisciplina>) => void;
+  onAplicar: (
+    mudancas: Record<string, StatusDisciplina>,
+    tentativas: Record<string, TentativaResumo[]>,
+  ) => void;
 }
 
-interface Linha extends ItemHistorico {
+const PARA_STATUS: Record<SituacaoConsolidada, StatusDisciplina> = {
+  aprovada: "aprovada",
+  em_andamento: "cursando",
+  reprovada: "reprovada",
+  pendente: "pendente",
+  indeterminada: "indeterminada",
+};
+
+const ORDEM: SituacaoConsolidada[] = [
+  "indeterminada",
+  "reprovada",
+  "em_andamento",
+  "aprovada",
+  "pendente",
+];
+
+const COR: Record<SituacaoConsolidada, string> = {
+  aprovada: "bg-success/15 text-foreground",
+  em_andamento: "bg-trilha-cursando/20 text-foreground",
+  reprovada: "bg-destructive/15 text-foreground",
+  pendente: "bg-muted text-foreground",
+  indeterminada: "bg-accent/40 text-foreground",
+};
+
+const APROVACOES = ["aprovado", "cumpriu", "dispensado", "aproveitado", "incorporado"];
+
+interface Linha {
+  item: DisciplinaNoHistorico;
   marcada: boolean;
   escolha: StatusDisciplina;
 }
 
-/** Anexo do histórico: lê o arquivo no navegador e mostra uma pré-visualização antes de marcar qualquer coisa. */
+function evidencia(item: DisciplinaNoHistorico): string {
+  const ev = new Set(item.tentativas.flatMap((t) => t.evidencias));
+  const partes: string[] = [];
+  if (ev.has("codigo")) partes.push("código SIGAA");
+  if (ev.has("equivalencia")) partes.push("equivalência");
+  if (ev.has("nome")) partes.push("nome");
+  if (item.pendenteNoSigaa) partes.push("lista de pendentes do SIGAA");
+  return partes.join(" + ");
+}
+
+/**
+ * Anexo do histórico: lê o arquivo só no navegador, consolida todas as tentativas de cada disciplina e
+ * mostra a conferência antes de marcar qualquer coisa. Situações "a confirmar" nunca vêm selecionadas.
+ */
 export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<{ nome: string; tamanho: number } | null>(null);
   const [lendo, setLendo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [resultado, setResultado] = useState<ResultadoHistorico | null>(null);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [aplicadas, setAplicadas] = useState<number | null>(null);
-  const porCodigo = new Map(disciplinas.map((d) => [d.codigo, d]));
+  const porCodigo = useMemo(() => new Map(disciplinas.map((d) => [d.codigo, d])), [disciplinas]);
 
   const aoSelecionar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     setArquivo({ nome: f.name, tamanho: f.size });
     setErro(null);
+    setResultado(null);
     setLinhas([]);
     setAplicadas(null);
     setLendo(true);
     try {
-      const { extrairTexto, lerHistorico } = await import("@/lib/historico");
-      const { texto } = await extrairTexto(f);
+      const { extrairConteudo, lerHistorico, consolidarHistorico } =
+        await import("@/lib/historico");
+      const r = consolidarHistorico(
+        lerHistorico(await extrairConteudo(f), disciplinas),
+        disciplinas,
+      );
+      setResultado(r);
       setLinhas(
-        lerHistorico(texto, disciplinas).map((i) => {
-          const atual = status[i.codigo] ?? "pendente";
-          return { ...i, escolha: i.situacao, marcada: atual === "pendente" };
-        }),
+        [...r.disciplinas]
+          .sort((a, b) => ORDEM.indexOf(a.situacao) - ORDEM.indexOf(b.situacao))
+          .map((item) => {
+            const escolha = PARA_STATUS[item.situacao];
+            const atual = status[item.codigo] ?? "pendente";
+            return {
+              item,
+              escolha,
+              marcada: item.situacao !== "indeterminada" && atual !== escolha,
+            };
+          }),
       );
     } catch (err) {
       setErro(err instanceof Error ? err.message : "Não foi possível ler este arquivo.");
@@ -53,6 +119,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
 
   const remover = () => {
     setArquivo(null);
+    setResultado(null);
     setLinhas([]);
     setErro(null);
     setLendo(false);
@@ -60,25 +127,41 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
   };
 
   const editar = (codigo: string, patch: Partial<Linha>) =>
-    setLinhas((ls) => ls.map((l) => (l.codigo === codigo ? { ...l, ...patch } : l)));
+    setLinhas((ls) => ls.map((l) => (l.item.codigo === codigo ? { ...l, ...patch } : l)));
 
   const aplicar = () => {
     const mudancas: Record<string, StatusDisciplina> = {};
-    for (const l of linhas) if (l.marcada) mudancas[l.codigo] = l.escolha;
-    onAplicar(mudancas);
+    const tentativas: Record<string, TentativaResumo[]> = {};
+    for (const l of linhas) {
+      // As tentativas ficam guardadas para todas as disciplinas lidas (histórico de desempenho).
+      if (l.item.tentativas.length)
+        tentativas[l.item.codigo] = l.item.tentativas.map(resumirTentativa);
+      if (l.marcada) mudancas[l.item.codigo] = l.escolha;
+    }
+    onAplicar(mudancas, tentativas);
     setAplicadas(Object.keys(mudancas).length);
     setLinhas((ls) => ls.map((l) => ({ ...l, marcada: false })));
   };
 
+  const contagem = useMemo(() => {
+    const c: Partial<Record<SituacaoConsolidada, number>> = {};
+    for (const l of linhas) c[l.item.situacao] = (c[l.item.situacao] ?? 0) + 1;
+    return c;
+  }, [linhas]);
   const selecionadas = linhas.filter((l) => l.marcada).length;
-  const semSituacao = linhas.filter((l) => !l.situacaoLida).length;
+  const variasTentativas = linhas.filter((l) => l.item.tentativas.length > 1).length;
+  const fora = resultado?.foraDoCatalogo ?? [];
+  const horasFora = fora
+    .filter((t) => APROVACOES.includes(t.situacao))
+    .reduce((a, t) => a + (t.cargaHoraria ?? 0), 0);
 
   return (
     <div className="mb-4 rounded-lg border border-dashed p-4">
-      <p className="text-sm font-medium">Anexe seu histórico escolar</p>
+      <p className="text-sm font-medium">Anexe seu histórico escolar do SIGAA</p>
       <p className="mt-1 text-xs text-muted-foreground">
-        PDF ou arquivo de texto. O arquivo é lido só neste navegador; nada é enviado para nenhum
-        servidor.
+        PDF emitido pelo SIGAA (ou arquivo de texto). O arquivo é lido só neste navegador; nada é
+        enviado para nenhum servidor. O app considera todas as tentativas de cada disciplina, não só
+        a primeira.
       </p>
       <input
         ref={fileRef}
@@ -124,7 +207,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
           {erro}
         </p>
       )}
-      {!lendo && !erro && arquivo && linhas.length === 0 && aplicadas === null && (
+      {!lendo && !erro && resultado && linhas.length === 0 && aplicadas === null && (
         <p className="mt-2 text-xs text-muted-foreground">
           Nenhuma disciplina do catálogo foi reconhecida no arquivo. Você pode marcar tudo
           manualmente abaixo.
@@ -132,67 +215,127 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
       )}
       {aplicadas !== null && (
         <p className="mt-2 text-xs text-trilha-cursada" role="status">
-          {aplicadas} {aplicadas === 1 ? "disciplina atualizada" : "disciplinas atualizadas"}.
-          Confira na trilha e na lista abaixo.
+          {aplicadas} {aplicadas === 1 ? "disciplina atualizada" : "disciplinas atualizadas"}. As
+          tentativas ficaram guardadas; confira na trilha e na lista abaixo.
         </p>
       )}
-      {!lendo && linhas.length > 0 && (
+
+      {!lendo && resultado && linhas.length > 0 && (
         <div className="mt-3 rounded-md border bg-background p-3">
-          <p className="text-xs font-medium">
-            {linhas.length} disciplinas do catálogo encontradas no arquivo. Confira a situação antes
-            de aplicar.
-          </p>
-          {semSituacao > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground">
-              {semSituacao} sem situação legível no arquivo: vieram como "Aprovada", ajuste se
-              preciso.
+          {resultado.cabecalho.curso && (
+            <p className="text-xs">
+              <span className="font-medium">{resultado.cabecalho.curso}</span>
+              {resultado.cabecalho.curriculo && <> · currículo {resultado.cabecalho.curriculo}</>}
+              {resultado.cabecalho.status && <> · {resultado.cabecalho.status.toLowerCase()}</>}
             </p>
           )}
-          <ul className="mt-3 max-h-72 divide-y overflow-y-auto rounded-md border">
+          <div className="mt-2 flex flex-wrap gap-1.5 text-xs">
+            {ORDEM.filter((s) => contagem[s]).map((s) => (
+              <span key={s} className={`rounded-full px-2 py-0.5 ${COR[s]}`}>
+                {contagem[s]} {SITUACAO_CONSOLIDADA_ROTULO[s].toLowerCase()}
+              </span>
+            ))}
+            {variasTentativas > 0 && (
+              <span className="rounded-full border px-2 py-0.5">
+                {variasTentativas} com mais de uma tentativa
+              </span>
+            )}
+          </div>
+          {(contagem.indeterminada ?? 0) > 0 && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Disciplinas “a confirmar” não vêm selecionadas: o histórico não permite concluir a
+              situação. Confira com a coordenação ou marque manualmente.
+            </p>
+          )}
+          {resultado.avisos.map((a) => (
+            <p key={a} className="mt-1 text-xs text-muted-foreground">
+              {a}
+            </p>
+          ))}
+
+          <ul className="mt-3 max-h-96 divide-y overflow-y-auto rounded-md border">
             {linhas.map((l) => {
-              const d = porCodigo.get(l.codigo);
-              const atual = status[l.codigo] ?? "pendente";
+              const d = porCodigo.get(l.item.codigo);
+              const atual = status[l.item.codigo] ?? "pendente";
+              const tents = l.item.tentativas.map(resumirTentativa);
               return (
-                <li key={l.codigo} className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
+                <li
+                  key={l.item.codigo}
+                  className="flex flex-wrap items-start gap-2 px-3 py-2 text-xs"
+                >
                   <input
                     type="checkbox"
                     checked={l.marcada}
-                    onChange={(e) => editar(l.codigo, { marcada: e.target.checked })}
-                    aria-label={`Aplicar ${d?.nome ?? l.codigo}`}
-                    className="size-4 accent-primary"
+                    onChange={(e) => editar(l.item.codigo, { marcada: e.target.checked })}
+                    aria-label={`Aplicar ${d?.nome ?? l.item.codigo}`}
+                    className="mt-0.5 size-4 accent-primary"
                   />
-                  <span className="min-w-0 flex-1 basis-40 font-medium">
-                    {d?.nome ?? l.codigo}
-                    {!l.situacaoLida && (
-                      <span className="ml-1 font-normal text-muted-foreground">
-                        (situação não lida)
+                  <div className="min-w-0 flex-1 basis-48">
+                    <p className="font-medium">
+                      {d?.nome ?? l.item.codigo}{" "}
+                      <span
+                        className={`ml-1 rounded px-1.5 py-0.5 font-normal ${COR[l.item.situacao]}`}
+                      >
+                        {SITUACAO_CONSOLIDADA_ROTULO[l.item.situacao]}
                       </span>
+                    </p>
+                    {tents.length > 0 && (
+                      <p className="mt-0.5 text-muted-foreground">
+                        {tents.length > 1 ? `${tents.length} tentativas: ` : ""}
+                        {descreverTentativas(tents)}
+                      </p>
                     )}
-                    {atual !== "pendente" && (
-                      <span className="ml-1 font-normal text-muted-foreground">
-                        · hoje: {STATUS_LABEL[atual]}
-                      </span>
-                    )}
-                  </span>
+                    {l.item.motivo && <p className="mt-0.5 text-foreground">{l.item.motivo}</p>}
+                    <p className="mt-0.5 text-muted-foreground">
+                      Identificada por {evidencia(l.item)}
+                      {atual !== "pendente" && <> · hoje: {STATUS_LABEL[atual]}</>}
+                    </p>
+                  </div>
                   <select
-                    aria-label={`Situação de ${d?.nome ?? l.codigo} no histórico`}
+                    aria-label={`Situação a aplicar em ${d?.nome ?? l.item.codigo}`}
                     value={l.escolha}
                     onChange={(e) =>
-                      editar(l.codigo, {
+                      editar(l.item.codigo, {
                         escolha: e.target.value as StatusDisciplina,
                         marcada: true,
                       })
                     }
                     className="rounded-md border bg-background px-2 py-1.5"
                   >
-                    <option value="aprovada">Aprovada</option>
-                    <option value="cursando">Cursando</option>
-                    <option value="reprovada">Reprovada</option>
+                    {(
+                      ["aprovada", "cursando", "reprovada", "pendente", "indeterminada"] as const
+                    ).map((s) => (
+                      <option key={s} value={s}>
+                        {STATUS_LABEL[s]}
+                      </option>
+                    ))}
                   </select>
                 </li>
               );
             })}
           </ul>
+
+          {fora.length > 0 && (
+            <details className="mt-3 text-xs">
+              <summary className="cursor-pointer font-medium">
+                {fora.length} {fora.length === 1 ? "componente" : "componentes"} fora do catálogo do
+                app
+                {horasFora > 0 && ` (${horasFora} h aprovadas)`}
+              </summary>
+              <p className="mt-1 text-muted-foreground">
+                Disciplinas de outros cursos ou que não estão nos PPCs cadastrados. O SIGAA pode
+                contá-las como optativas; o app ainda não as usa no cálculo.
+              </p>
+              <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+                {fora.map((t, i) => (
+                  <li key={`${t.codigo}-${i}`}>
+                    {t.periodoLetivo} · {t.codigo} {t.nome} · {SITUACAO_SIGAA_ROTULO[t.situacao]}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" disabled={selecionadas === 0} onClick={aplicar}>
               Aplicar {selecionadas} {selecionadas === 1 ? "selecionada" : "selecionadas"}
@@ -201,13 +344,17 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() => setLinhas((ls) => ls.map((l) => ({ ...l, marcada: true })))}
+              onClick={() =>
+                setLinhas((ls) =>
+                  ls.map((l) => ({ ...l, marcada: l.item.situacao !== "indeterminada" })),
+                )
+              }
             >
-              Selecionar todas
+              Selecionar todas as confirmadas
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Por padrão, só vêm selecionadas as disciplinas que você ainda não marcou.
+            Vêm selecionadas as disciplinas cuja situação mudou em relação ao que você já marcou.
           </p>
         </div>
       )}

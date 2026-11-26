@@ -10,6 +10,14 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 - O histórico anexado (PDF ou texto) é lido localmente; o app mostra o que reconheceu e a situação lida antes de aplicar.
 - A grade é recalculada a cada mudança e aparece no fim da página.
 
+## Leitura do histórico do SIGAA
+
+- A tabela "Componentes Curriculares Cursados/Cursando" é lida pela **posição das colunas** no PDF (pdfjs), ancorada no código de cada componente; a situação é lida em sequência na sua coluna.
+- **Todas as tentativas** de cada disciplina são consideradas e guardadas. Cada tentativa é ligada ao catálogo por três verificações: **código SIGAA**, **nome** (inclusive como o SIGAA escreve) e **equivalência** (Apêndice B do PPC do BICT e seção "Equivalências" do próprio histórico).
+- Situação consolidada: **aprovada** se houver aprovação confirmada em qualquer tentativa; **em andamento** se houver matrícula ativa; **reprovada** se só houver reprovações; **pendente** sem tentativa válida (cancelamento e trancamento não contam); **a confirmar** quando a única aprovação vem de componente de outro código sem equivalência registrada, quando a situação não é reconhecida ou quando o SIGAA ainda lista a disciplina como pendente. Nenhuma aprovação é presumida.
+- A lista "Componentes Curriculares Obrigatórios Pendentes" do SIGAA é usada como conferência, nunca como aprovação.
+- Testes com três históricos reais **anonimizados** em `src/lib/__fixtures__/` (BICT formando, BICT ativo e Engenharia da Computação).
+
 ## Organização
 
 | Arquivo                               | Papel                                                                                                       |
@@ -37,6 +45,9 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 ## Pendências que dependem de fonte oficial
 
 - Pré-requisitos formais do SIGAA (hoje só há bases aconselhadas).
+- Códigos SIGAA das eletivas que ainda não apareceram em nenhum histórico (hoje identificadas pelo nome).
+- Período do TCC e das atividades complementares do BICT e do TCIC I (os PPCs não fixam).
+- Componentes de outros cursos aceitos como optativos pelo SIGAA (aparecem como "fora do catálogo").
 - Períodos das disciplinas do subnúcleo tecnológico na matriz noturna.
 - Desenho Computacional no noturno (ajustado para o 2º período; o PPC indica o 3º).
 - Equivalências entre BF015/CO005 (Computação Científica) e BG002/CO007 (Governança de TI).

@@ -1,6 +1,10 @@
 import type { Disciplina } from "./grade";
 
-/** IDs locais: os PPCs não fornecem códigos SIGAA. Créditos seguem as tabelas das matrizes. */
+/**
+ * IDs locais (os PPCs não trazem códigos SIGAA). Créditos seguem as tabelas das matrizes.
+ * `codigosSigaa` e `nomesAlternativos` vêm de históricos SIGAA/UFMA reais (currículos BICT 25 – 2017.2 e
+ * Engenharia da Computação 10 – 2016.2), anonimizados em `src/lib/__fixtures__/`.
+ */
 export const CATALOGO_PPC: Disciplina[] = [
   {
     codigo: "BC001",
@@ -17,6 +21,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0091"],
   },
   {
     codigo: "BC002",
@@ -33,6 +38,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0007"],
   },
   {
     codigo: "BC003",
@@ -50,6 +56,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
     notaTurno: "2º período noturno ajustado conforme informado (PPC BICT 2017 indica 3º)",
+    codigosSigaa: ["CCCT0002"],
   },
   {
     codigo: "BC004",
@@ -66,6 +73,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0092"],
   },
   {
     codigo: "BC005",
@@ -82,6 +90,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0012"],
   },
   {
     codigo: "BC006",
@@ -98,6 +107,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0004"],
   },
   {
     codigo: "BC007",
@@ -114,6 +124,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0093"],
   },
   {
     codigo: "BC008",
@@ -130,6 +141,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0094"],
   },
   {
     codigo: "BC009",
@@ -146,6 +158,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0095"],
   },
   {
     codigo: "BC010",
@@ -162,6 +175,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0096"],
   },
   {
     codigo: "BC011",
@@ -178,6 +192,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0011"],
   },
   {
     codigo: "BC012",
@@ -194,6 +209,8 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0006"],
+    nomesAlternativos: ["Fundamentos de Computação"],
   },
   {
     codigo: "BC013",
@@ -210,6 +227,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0027"],
   },
   {
     codigo: "BC014",
@@ -226,6 +244,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0003"],
   },
   {
     codigo: "BC015",
@@ -242,6 +261,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0005"],
   },
   {
     codigo: "BC016",
@@ -258,6 +278,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0097"],
   },
   {
     codigo: "BC017",
@@ -274,6 +295,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0128"],
   },
   {
     codigo: "BC018",
@@ -290,6 +312,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0098"],
   },
   {
     codigo: "BC019",
@@ -306,6 +329,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0017"],
   },
   {
     codigo: "BC020",
@@ -322,6 +346,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0022"],
   },
   {
     codigo: "BC021",
@@ -338,6 +363,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0099"],
   },
   {
     codigo: "BC022",
@@ -354,6 +380,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0018"],
   },
   {
     codigo: "BC023",
@@ -370,6 +397,44 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "comum",
     fonte: "BICT 2017 · p. 40",
+    codigosSigaa: ["CCCT0025"],
+  },
+  {
+    codigo: "BC024",
+    nome: "Trabalho de Conclusão de Curso (BICT)",
+    periodo: 6,
+    periodoNoturno: 7,
+    creditos: 0,
+    creditosTeoricos: 0,
+    creditosPraticos: 0,
+    cargaHoraria: 60,
+    preReq: [],
+    turnos: ["manha", "noite"],
+    engenharias: "bict",
+    optativa: false,
+    grupo: "comum",
+    fonte: "BICT 2017 · p. 32 e 37 (período não fixado no PPC; posto no último semestre do BICT)",
+    exigeNorma: true,
+    codigosSigaa: ["CCCT0100"],
+    nomesAlternativos: ["Trabalho de Conclusão de Curso"],
+  },
+  {
+    codigo: "BC025",
+    nome: "Atividades Acadêmicas Complementares (BICT)",
+    periodo: 6,
+    periodoNoturno: 7,
+    creditos: 0,
+    creditosTeoricos: 0,
+    creditosPraticos: 0,
+    cargaHoraria: 90,
+    preReq: [],
+    turnos: ["manha", "noite"],
+    engenharias: "bict",
+    optativa: false,
+    grupo: "comum",
+    fonte: "BICT 2017 · p. 32 e 36 (período não fixado no PPC; posto no último semestre do BICT)",
+    exigeNorma: false,
+    codigosSigaa: ["CCCT0089"],
   },
   {
     codigo: "BF001",
@@ -402,6 +467,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0031"],
   },
   {
     codigo: "BF003",
@@ -450,6 +516,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0101"],
   },
   {
     codigo: "BF006",
@@ -465,7 +532,10 @@ export const CATALOGO_PPC: Disciplina[] = [
     engenharias: "bict",
     optativa: true,
     grupo: "formativo",
-    fonte: "BICT 2017 · p. 42",
+    fonte:
+      "BICT 2017 · p. 42 · obrigatória na Computação: PPC Computação p. 24 (núcleo comum de 1.530 h) e currículo SIGAA 10 – 2016.2",
+    codigosSigaa: ["CCCT0021"],
+    obrigatoriaEm: ["computacao"],
   },
   {
     codigo: "BF007",
@@ -481,7 +551,10 @@ export const CATALOGO_PPC: Disciplina[] = [
     engenharias: "bict",
     optativa: true,
     grupo: "formativo",
-    fonte: "BICT 2017 · p. 42",
+    fonte:
+      "BICT 2017 · p. 42 · obrigatória na Computação: PPC Computação p. 24 (núcleo comum de 1.530 h) e currículo SIGAA 10 – 2016.2",
+    codigosSigaa: ["CCCT0020"],
+    obrigatoriaEm: ["computacao"],
   },
   {
     codigo: "BF008",
@@ -498,6 +571,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0019"],
   },
   {
     codigo: "BF009",
@@ -514,6 +588,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0023"],
   },
   {
     codigo: "BF010",
@@ -530,6 +605,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0024"],
   },
   {
     codigo: "BF011",
@@ -546,6 +622,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0026"],
   },
   {
     codigo: "BF012",
@@ -562,6 +639,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0102"],
   },
   {
     codigo: "BF013",
@@ -578,6 +656,8 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0103"],
+    nomesAlternativos: ["Algoritmos e Estrutura de Dados I"],
   },
   {
     codigo: "BF014",
@@ -626,6 +706,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0105"],
   },
   {
     codigo: "BF017",
@@ -706,6 +787,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
+    codigosSigaa: ["CCCT0110"],
   },
   {
     codigo: "BF022",
@@ -1058,6 +1140,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: true,
     grupo: "generalista",
     fonte: "BICT 2017 · p. 45",
+    codigosSigaa: ["CCCT0127"],
   },
   {
     codigo: "CT001",
@@ -1075,6 +1158,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0001"],
   },
   {
     codigo: "CT002",
@@ -1092,6 +1176,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0002"],
   },
   {
     codigo: "CT003",
@@ -1109,6 +1194,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0003"],
   },
   {
     codigo: "CT004",
@@ -1126,6 +1212,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0004"],
   },
   {
     codigo: "CT005",
@@ -1143,6 +1230,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0005"],
   },
   {
     codigo: "CT006",
@@ -1160,6 +1248,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0006"],
   },
   {
     codigo: "CT007",
@@ -1177,6 +1266,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0007"],
   },
   {
     codigo: "CT008",
@@ -1194,6 +1284,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0008"],
   },
   {
     codigo: "CT009",
@@ -1211,6 +1302,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0009"],
   },
   {
     codigo: "CT010",
@@ -1228,6 +1320,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0010"],
   },
   {
     codigo: "CT011",
@@ -1245,6 +1338,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "tecnologico",
     fonte: "Computação · p. 56",
     exigeNorma: false,
+    codigosSigaa: ["EECP0011"],
   },
   {
     codigo: "CT012",
@@ -1264,6 +1358,25 @@ export const CATALOGO_PPC: Disciplina[] = [
     exigeNorma: false,
   },
   {
+    codigo: "CT013",
+    nome: "Trabalho de Contextualização e Integração Curricular I",
+    periodo: 4,
+    periodoNoturno: 5,
+    creditos: 1,
+    creditosTeoricos: 0,
+    creditosPraticos: 1,
+    cargaHoraria: 30,
+    preReq: [],
+    turnos: ["manha", "noite"],
+    engenharias: ["computacao"],
+    optativa: false,
+    grupo: "comum",
+    fonte:
+      "Computação · p. 24 (parte do núcleo comum das engenharias; período e créditos não fixados no PPC: posto ao fim do núcleo comum, créditos como no TCIC II) · SIGAA CCCT0029",
+    exigeNorma: false,
+    codigosSigaa: ["CCCT0029"],
+  },
+  {
     codigo: "CE001",
     nome: "Instrumentação",
     periodo: 7,
@@ -1279,6 +1392,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0012"],
   },
   {
     codigo: "CE002",
@@ -1296,6 +1410,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0013"],
   },
   {
     codigo: "CE003",
@@ -1313,6 +1428,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0014"],
   },
   {
     codigo: "CE004",
@@ -1330,6 +1446,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0015"],
   },
   {
     codigo: "CE005",
@@ -1347,6 +1464,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0016"],
   },
   {
     codigo: "CE006",
@@ -1364,6 +1482,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0017"],
   },
   {
     codigo: "CE007",
@@ -1381,6 +1500,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0018"],
   },
   {
     codigo: "CE008",
@@ -1398,6 +1518,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0019"],
   },
   {
     codigo: "CE009",
@@ -1415,6 +1536,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0020"],
   },
   {
     codigo: "CE010",
@@ -1432,6 +1554,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0021"],
   },
   {
     codigo: "CE011",
@@ -1449,6 +1572,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0022"],
   },
   {
     codigo: "CE012",
@@ -1466,6 +1590,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0023"],
   },
   {
     codigo: "CE013",
@@ -1483,6 +1608,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0024"],
   },
   {
     codigo: "CE014",
@@ -1500,6 +1626,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0025"],
   },
   {
     codigo: "CE015",
@@ -1517,6 +1644,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0026"],
   },
   {
     codigo: "CE016",
@@ -1534,6 +1662,8 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: true,
+    codigosSigaa: ["EECP0027"],
+    nomesAlternativos: ["Trabalho de Conclusão de Curso I"],
   },
   {
     codigo: "CE017",
@@ -1551,6 +1681,8 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: true,
+    codigosSigaa: ["EECP0030"],
+    nomesAlternativos: ["Trabalho de Conclusão de Curso II"],
   },
   {
     codigo: "CE018",
@@ -1568,6 +1700,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: true,
+    codigosSigaa: ["EECP0028"],
   },
   {
     codigo: "CE019",
@@ -1585,6 +1718,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "especifico",
     fonte: "Computação · p. 28",
     exigeNorma: false,
+    codigosSigaa: ["EECP0029"],
   },
   {
     codigo: "CO001",
@@ -1806,6 +1940,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "optativa-computacao",
     fonte: "Computação · p. 28–29",
     exigeNorma: false,
+    codigosSigaa: ["EECP0052"],
   },
   {
     codigo: "CO014",
@@ -1823,5 +1958,91 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "optativa-computacao",
     fonte: "Computação · p. 28–29",
     exigeNorma: false,
+    codigosSigaa: ["EECP0047"],
+  },
+];
+
+/**
+ * Equivalências oficiais. `nomes`/`codigosSigaa` identificam o componente cursado; `cumpre` são as disciplinas
+ * do catálogo que ele integraliza. Fontes: PPC BICT 2017, Apêndice B (p. 110–112), e a seção "Equivalências"
+ * de históricos SIGAA (currículo de Engenharia da Computação 10 – 2016.2 usa códigos do BICT 2013).
+ */
+export interface EquivalenciaCurricular {
+  nomes?: string[];
+  codigosSigaa?: string[];
+  cumpre: string[];
+  fonte: string;
+}
+
+const AP_B = "PPC BICT 2017 · Apêndice B (p. 110–112)";
+const SIGAA_EQ = "Histórico SIGAA · seção Equivalências";
+export const EQUIVALENCIAS: EquivalenciaCurricular[] = [
+  {
+    nomes: ["Cálculo Diferencial e Geometria Analítica"],
+    codigosSigaa: ["CCCT0001"],
+    cumpre: ["BC001", "BC007"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Leitura e Produção Textual"],
+    codigosSigaa: ["CCCT0014"],
+    cumpre: ["BC004"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Administração"],
+    codigosSigaa: ["CCCT0016"],
+    cumpre: ["BC008"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Álgebra Linear Aplicada"],
+    codigosSigaa: ["CCCT0010"],
+    cumpre: ["BC009"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    codigosSigaa: ["CCCT0008"],
+    cumpre: ["BC010"],
+    fonte: `${AP_B} (Cálculo Integral 90 h); ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Estatística e Probabilidade"],
+    codigosSigaa: ["CCCT0009"],
+    cumpre: ["BC016"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    codigosSigaa: ["CCCT0015"],
+    cumpre: ["BC017", "BC021"],
+    fonte: `${AP_B} (Funções de Várias Variáveis 90 h); ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Fenômenos Oscilatórios, Ondas e Óptica"],
+    codigosSigaa: ["CCCT0028"],
+    cumpre: ["BC018"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  {
+    nomes: ["Algoritmos e Estrutura de Dados", "Algorítmos e Estrutura de Dados"],
+    codigosSigaa: ["CCCT0013"],
+    cumpre: ["BF013"],
+    fonte: `${AP_B}; ${SIGAA_EQ}`,
+  },
+  { nomes: ["Física Moderna"], cumpre: ["BF017"], fonte: AP_B },
+  { nomes: ["Produção de Texto em Inglês"], cumpre: ["BF021"], fonte: AP_B },
+  { nomes: ["Desenvolvimento de Sistemas Web"], cumpre: ["BG001"], fonte: AP_B },
+  {
+    nomes: ["Gerência de Tecnologia da Informação", "Gerencia de Tecnologia da Informação"],
+    cumpre: ["BG002"],
+    fonte: AP_B,
+  },
+  { nomes: ["Planejamento, Programação e Controle de Produção"], cumpre: ["BG013"], fonte: AP_B },
+  { nomes: ["Tópicos em Tecnologia I"], cumpre: ["BG018"], fonte: AP_B },
+  { nomes: ["Tópicos em Tecnologia II"], cumpre: ["BG019"], fonte: AP_B },
+  {
+    codigosSigaa: ["CCCT0084"],
+    cumpre: ["CT007"],
+    fonte: `${SIGAA_EQ} (Laboratório de Circuitos Digitais)`,
   },
 ];
