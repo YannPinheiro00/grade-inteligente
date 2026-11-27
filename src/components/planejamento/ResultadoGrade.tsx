@@ -62,12 +62,13 @@ export function ResultadoGrade({
           {r.pesadas} {r.pesadas === 1 ? "pesada" : "pesadas"} · referência: {r.periodoReferencia}º
           período{r.periodoEstimado ? " (estimado pelo histórico)" : ""}
         </p>
-        {r.grade.some((s) => s.foraDaDisponibilidade) && (
-          <p className="mt-2 rounded-md border border-accent/60 bg-accent/15 px-3 py-2 text-sm">
-            {r.grade.filter((s) => s.foraDaDisponibilidade).length} disciplina
-            {r.grade.filter((s) => s.foraDaDisponibilidade).length === 1 ? "" : "s"} fora do horário
-            que você indicou: não há turma prevista nos seus turnos livres. Veja se consegue
-            encaixar ou marque “Sem turma” para receber outra sugestão.
+        {r.grade.length > 0 && (
+          <p className="mt-2 rounded-md border bg-muted/50 px-3 py-2 text-sm">
+            As sugestões ficam só nos horários que você marcou. A oferta de turmas só é conhecida na
+            matrícula: em cada disciplina, informe se há turma no seu horário. Se não houver, a
+            recomendação é refeita.
+            {r.grade.some((s) => s.foraDoTurnoPrevisto) &&
+              " As marcadas com aviso têm turma prevista em outro turno no PPC."}
           </p>
         )}
         {r.precisaCoordenacao && (

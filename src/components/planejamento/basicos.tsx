@@ -138,34 +138,56 @@ export function SeloPesada({ dificuldade }: { dificuldade: Dificuldade }) {
 const TURNO_DA: Record<Turno, string> = { manha: "da manhã", tarde: "da tarde", noite: "da noite" };
 
 /**
- * Lista suspensa para o aluno informar se a disciplina recomendada tem turma no turno sugerido.
- * "Sem turma" tira esse turno da disciplina e a recomendação é refeita na hora.
+ * Lista suspensa para o aluno informar a oferta real de turmas nos horários em que ele pode estudar.
+ * Não dá para saber antes da matrícula se haverá turma nesses horários, então a resposta é dele:
+ * confirmar turma num dos turnos livres, dizer que não há turma no turno sugerido (tenta outro) ou
+ * que não há em nenhum (a recomendação é refeita com outra disciplina).
  */
 export function SeletorOferta({
   sugestao,
+  turnosLivres,
   onChange,
   className = "",
 }: {
   sugestao: Sugestao;
+  /** Turnos em que o aluno disse que pode estudar. */
+  turnosLivres: Turno[];
   onChange: (codigo: string, turno: Turno, valor: OfertaTurno | null) => void;
   className?: string;
 }) {
   const { disciplina: d, turno, oferta } = sugestao;
+  const livres = turnosLivres.length ? turnosLivres : [turno];
+  const valor = oferta === "disponivel" ? `tem:${turno}` : "";
+  const escolher = (v: string) => {
+    if (!v) livres.forEach((t) => onChange(d.codigo, t, null));
+    else if (v.startsWith("tem:")) onChange(d.codigo, v.slice(4) as Turno, "disponivel");
+    else if (v === "sem-turno") onChange(d.codigo, turno, "indisponivel");
+    else if (v === "sem-todos") livres.forEach((t) => onChange(d.codigo, t, "indisponivel"));
+  };
   return (
     <label className={`block ${className}`}>
-      <span className="sr-only">
-        Oferta de {d.nome} no turno {TURNO_DA[turno]}
-      </span>
+      <span className="sr-only">Oferta de turma de {d.nome} nos seus horários</span>
       <select
-        value={oferta ?? ""}
-        onChange={(e) => onChange(d.codigo, turno, (e.target.value || null) as OfertaTurno | null)}
+        value={valor}
+        onChange={(e) => escolher(e.target.value)}
         className={`w-full rounded-md border px-2 py-1.5 text-xs text-foreground ${
           oferta === "disponivel" ? "border-success/50 bg-success/10" : "bg-background"
         }`}
       >
-        <option value="">Turma {TURNO_DA[turno]}: não conferida</option>
-        <option value="disponivel">Tem turma {TURNO_DA[turno]} ✓</option>
-        <option value="indisponivel">Sem turma {TURNO_DA[turno]}: recomendar outra</option>
+        <option value="">Turma: ainda não conferida (sugerida {TURNO_DA[turno]})</option>
+        {livres.map((t) => (
+          <option key={t} value={`tem:${t}`}>
+            Tem turma {TURNO_DA[t]} ✓
+          </option>
+        ))}
+        {livres.length > 1 && (
+          <option value="sem-turno">Sem turma {TURNO_DA[turno]}: tentar outro horário meu</option>
+        )}
+        <option value="sem-todos">
+          {livres.length > 1
+            ? "Sem turma em nenhum dos meus horários: recomendar outra"
+            : `Sem turma ${TURNO_DA[livres[0]!]}: recomendar outra`}
+        </option>
       </select>
     </label>
   );

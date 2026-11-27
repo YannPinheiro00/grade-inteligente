@@ -57,8 +57,9 @@ function Index() {
   // Sem histórico importado nem disciplina marcada, nada é sugerido.
   const sugestoes = plano.semHistorico ? [] : resultado.grade;
   const irParaResultado = rolarParaResultado;
+  const turnosLivres = DISPONIBILIDADES.find((d) => d.id === disp)?.turnos ?? [];
   const seletorOferta = (s: Sugestao) => (
-    <SeletorOferta sugestao={s} onChange={plano.marcarOferta} />
+    <SeletorOferta sugestao={s} turnosLivres={turnosLivres} onChange={plano.marcarOferta} />
   );
   const temSemTurma = Object.values(plano.oferta).some((t) =>
     Object.values(t).includes("indisponivel"),
@@ -227,13 +228,11 @@ function Index() {
                 ))}
               </div>
               <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
-                No 1º período, as sugestões seguem só os turnos que você marcou. A partir do 2º, a
-                disponibilidade vira preferência: se uma disciplina não tiver turma prevista no seu
-                horário, ela é sugerida no turno em que há turma, com aviso
-                {engenharia === "computacao"
-                  ? " (o PPC de Computação prevê o 2º ciclo à noite)"
-                  : ""}
-                . Os limites de créditos e de horários por turno da UFMA valem sempre.
+                As disciplinas são sugeridas só nos turnos que você marcar aqui, mesmo que o PPC
+                preveja a turma em outro turno (aluno do noturno pode cursar de dia e vice-versa).
+                Como a oferta real só aparece na matrícula, você informa em cada disciplina sugerida
+                se há turma no seu horário. Os limites de créditos e de horários por turno da UFMA
+                valem sempre.
               </p>
               <div className="mt-6">
                 <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">
