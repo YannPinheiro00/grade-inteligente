@@ -52,7 +52,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   BC017: ["pesada", M.baseExatas], // Funções de Várias Variáveis
   BC018: ["moderada", M.tecnica], // Oscilações, Ondas e Óptica
   BC019: ["leve", M.laboratorio], // Física Experimental I
-  BC020: ["moderada", M.matematica], // Cálculo Numérico
+  BC020: ["pesada", M.baseExatas], // Cálculo Numérico
   BC021: ["pesada", M.teoriaAvancada], // Equações Diferenciais Ordinárias I
   BC022: ["pesada", M.baseExatas], // Fenômenos Eletromagnéticos
   BC023: ["leve", M.laboratorio], // Física Experimental II
@@ -107,7 +107,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   BG019: ["moderada", M.aberta], // Tópicos em Ciência e Tecnologia II
 
   // Tecnológico de Computação (cursado no BICT)
-  CT001: ["pesada", M.tecnica], // Eletrônica Aplicada
+  CT001: ["moderada", M.tecnica], // Eletrônica Aplicada
   CT002: ["moderada", M.tecnica], // Circuitos Digitais
   CT003: ["leve", M.humanas], // Engenharia de Software
   CT004: ["moderada", M.programacao], // Banco de Dados

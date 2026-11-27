@@ -566,7 +566,8 @@ describe("limite de disciplinas pesadas", () => {
     expect(nivel("Comunicação de Dados e Redes de Computadores")).toBe("moderada");
     // eram leves, mas exigem bastante
     expect(nivel("Algoritmos e Estruturas de Dados I")).toBe("moderada");
-    expect(nivel("Eletrônica Aplicada")).toBe("pesada");
+    expect(nivel("Eletrônica Aplicada")).toBe("moderada");
+    expect(nivel("Cálculo Numérico")).toBe("pesada");
     expect(nivel("Sistemas Operacionais")).toBe("moderada");
     // atividades não contam como pesadas
     expect(nivel("Atividades Acadêmicas Complementares (BICT)")).toBe("leve");
