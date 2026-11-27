@@ -570,6 +570,7 @@ describe("limite de disciplinas pesadas", () => {
     expect(nivel("Cálculo Numérico")).toBe("pesada");
     expect(nivel("Álgebra Linear")).toBe("pesada");
     expect(nivel("Fenômenos Mecânicos")).toBe("moderada");
+    expect(nivel("Fenômenos Eletromagnéticos")).toBe("moderada");
     expect(nivel("Mecânica dos Sólidos")).toBe("moderada");
     expect(nivel("Mecânica dos Fluidos")).toBe("moderada");
     expect(nivel("Sistemas Operacionais")).toBe("moderada");

@@ -4,7 +4,7 @@
  * NÃO vem dos PPCs: é uma estimativa revisável, usada só para equilibrar a carga do semestre
  * (limite de disciplinas pesadas) e para informar o aluno. Critérios:
  *  - pesada: base matemática ou física com histórico alto de reprovação, ou teoria avançada
- *    (cálculos, álgebra linear, EDOs, eletromagnetismo, sinais, controle, linguagens formais, compiladores);
+ *    (cálculos, álgebra linear, EDOs, sinais, controle, linguagens formais, compiladores);
  *  - moderada: conteúdo técnico com cálculo ou programação, abstração intermediária, ou volume
  *    grande de trabalho prático/projeto;
  *  - leve: leitura, escrita, gestão, humanidades, laboratórios curtos e atividades.
@@ -54,7 +54,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   BC019: ["leve", M.laboratorio], // Física Experimental I
   BC020: ["pesada", M.baseExatas], // Cálculo Numérico
   BC021: ["pesada", M.teoriaAvancada], // Equações Diferenciais Ordinárias I
-  BC022: ["pesada", M.baseExatas], // Fenômenos Eletromagnéticos
+  BC022: ["moderada", M.tecnica], // Fenômenos Eletromagnéticos
   BC023: ["leve", M.laboratorio], // Física Experimental II
   BC024: ["leve", M.atividade], // Trabalho de Conclusão de Curso (BICT)
   BC025: ["leve", M.atividade], // Atividades Acadêmicas Complementares (BICT)
