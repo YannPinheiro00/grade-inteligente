@@ -19,40 +19,29 @@ const TURNOS: Turno[] = ["manha", "tarde", "noite"];
 /** Grade recomendada. É derivada do estado atual, então nunca fica desatualizada em relação à trilha. */
 export function ResultadoGrade({
   r,
-  limpa = false,
-  onMostrar,
+  semHistorico = false,
   acoes,
   rodape,
 }: {
   r: Resultado;
-  /** Sugestões limpas pelo aluno ("Limpar tudo" ou histórico removido). */
-  limpa?: boolean;
-  onMostrar?: () => void;
+  /** Sem histórico importado nem disciplina marcada: nada é sugerido. */
+  semHistorico?: boolean;
   /** Controles extras em cada disciplina da grade (ex.: oferta de turma no turno). */
   acoes?: (s: Sugestao) => ReactNode;
   rodape?: ReactNode;
 }) {
-  if (limpa)
+  if (semHistorico)
     return (
       <div className="space-y-3">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
           Grade recomendada
         </p>
         <div className="rounded-xl border border-dashed bg-card p-6 text-sm">
-          <p className="font-semibold">Sugestões limpas</p>
+          <p className="font-semibold">Nenhuma disciplina sugerida ainda</p>
           <p className="mt-1 text-muted-foreground">
-            O histórico foi apagado. Importe um novo histórico, marque as disciplinas que já cursou
-            ou gere a grade a partir de agora.
+            Importe seu histórico do SIGAA no passo 3 ou marque no fluxograma as disciplinas que já
+            cursou ou está cursando. As sugestões aparecem a partir daí.
           </p>
-          {onMostrar && (
-            <button
-              type="button"
-              onClick={onMostrar}
-              className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:brightness-95"
-            >
-              Gerar sugestões
-            </button>
-          )}
         </div>
       </div>
     );

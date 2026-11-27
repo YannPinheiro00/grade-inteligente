@@ -6,7 +6,7 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 
 ## Como funciona
 
-- Tudo roda no navegador: não há servidor de dados, banco nem IA. O histórico marcado fica salvo no `localStorage` do navegador.
+- Tudo roda no navegador: não há servidor de dados, banco nem IA. O planejamento fica guardado só na aba aberta (`sessionStorage`): recarregar mantém, fechar e abrir de novo começa do zero.
 - O histórico anexado (PDF ou texto) é lido localmente; o app mostra o que reconheceu e a situação lida antes de aplicar.
 - A grade é recalculada a cada mudança e aparece no fim da página.
 

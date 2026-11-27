@@ -54,12 +54,9 @@ function Index() {
     progresso,
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
-  // Depois de "Limpar tudo" ou da remoção do histórico, nada é sugerido até o aluno pedir de novo.
-  const sugestoes = plano.sugestoesLimpas ? [] : resultado.grade;
-  const irParaResultado = () => {
-    plano.mostrarSugestoes();
-    rolarParaResultado();
-  };
+  // Sem histórico importado nem disciplina marcada, nada é sugerido.
+  const sugestoes = plano.semHistorico ? [] : resultado.grade;
+  const irParaResultado = rolarParaResultado;
   const seletorOferta = (s: Sugestao) => (
     <SeletorOferta sugestao={s} onChange={plano.marcarOferta} />
   );
@@ -88,7 +85,7 @@ function Index() {
           <p className="mt-4 max-w-xl text-primary-foreground/80">
             Conte em que período você está (ou deixe que o histórico diga), qual engenharia quer
             seguir, o que já cursou e quando pode estudar. A grade é recalculada a cada mudança e
-            fica salva neste navegador.
+            fica guardada enquanto esta aba estiver aberta.
           </p>
         </div>
       </header>
@@ -96,18 +93,6 @@ function Index() {
       <main className="space-y-8 pb-28 pt-8 lg:pb-10 lg:pt-10">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0 space-y-6">
-            {plano.restaurado && (
-              <div
-                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 text-sm"
-                role="status"
-              >
-                <span>Recuperamos o histórico que você marcou da última vez neste navegador.</span>
-                <Button type="button" size="sm" variant="ghost" onClick={plano.limparHistorico}>
-                  Começar do zero
-                </Button>
-              </div>
-            )}
-
             <Step n={1} title="Seu período atual e turno no BICT">
               <div className="flex flex-wrap gap-2">
                 {Array.from({ length: DURACAO_TRILHA[turnoCurso] }, (_, i) => i + 1).map((p) => (
@@ -361,8 +346,7 @@ function Index() {
         >
           <ResultadoGrade
             r={resultado}
-            limpa={plano.sugestoesLimpas}
-            onMostrar={plano.mostrarSugestoes}
+            semHistorico={plano.semHistorico}
             acoes={seletorOferta}
             rodape={avisoOferta}
           />
@@ -373,8 +357,8 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="min-w-0 flex-1 text-xs leading-tight">
             <span className="block font-semibold">
-              {plano.sugestoesLimpas
-                ? "Sugestões limpas"
+              {plano.semHistorico
+                ? "Nenhuma sugestão ainda"
                 : `${resultado.grade.length} disciplinas · ${resultado.creditos} créditos`}
             </span>
             <span className="text-muted-foreground">

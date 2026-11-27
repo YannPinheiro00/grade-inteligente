@@ -36,11 +36,6 @@ interface Salvo {
   tentativas: Record<string, TentativaResumo[]>;
   /** Oferta de turma conferida pelo aluno, por disciplina e turno. */
   oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
-  /**
-   * Verdadeiro depois de "Limpar tudo" ou da remoção do histórico: as sugestões ficam escondidas
-   * até o aluno informar algo novo ou pedir a grade de novo.
-   */
-  sugestoesLimpas: boolean;
 }
 
 const TURNOS_VALIDOS = new Set<string>(["manha", "tarde", "noite"]);
@@ -69,7 +64,6 @@ const PADRAO: Salvo = {
   status: {},
   tentativas: {},
   oferta: {},
-  sugestoesLimpas: false,
 };
 
 const STATUS_VALIDOS = new Set<StatusDisciplina>([
@@ -106,7 +100,7 @@ function validarTentativas(v: unknown): Record<string, TentativaResumo[]> {
 /** Lê o planejamento salvo, descartando qualquer valor que não seja reconhecido. */
 function carregar(): Salvo | null {
   try {
-    const bruto = window.localStorage.getItem(CHAVE);
+    const bruto = window.sessionStorage.getItem(CHAVE);
     if (!bruto) return null;
     const v = JSON.parse(bruto) as Partial<Salvo>;
     const status: Record<string, StatusDisciplina> = {};
@@ -141,27 +135,33 @@ function carregar(): Salvo | null {
       status,
       tentativas: validarTentativas(v.tentativas),
       oferta: validarOferta(v.oferta),
-      sugestoesLimpas: v.sugestoesLimpas === true,
     };
   } catch {
     return null;
   }
 }
 
-/** Estado do planejamento do aluno, salvo neste navegador. Grade e previsão são sempre derivadas do estado atual. */
+/**
+ * Estado do planejamento do aluno. Fica salvo só nesta aba (sessionStorage): recarregar a página
+ * mantém tudo; fechar e abrir de novo começa do zero. Grade e previsão são sempre derivadas do estado.
+ */
 export function usePlanejamento() {
   const [estado, setEstado] = useState<Salvo>(PADRAO);
-  const [restaurado, setRestaurado] = useState(false);
   const carregou = useRef(false);
   /** O aluno clicou em algum período (inclusive "prefiro não informar") nesta visita ou em uma anterior. */
   const periodoEscolhido = useRef(false);
 
   useEffect(() => {
+    // Versões anteriores guardavam o planejamento de forma permanente; apaga essa cópia antiga.
+    try {
+      window.localStorage.removeItem(CHAVE);
+    } catch {
+      // Sem acesso ao armazenamento: nada a apagar.
+    }
     const salvo = carregar();
     if (salvo) {
       setEstado(salvo);
       periodoEscolhido.current = salvo.periodo !== PADRAO.periodo;
-      setRestaurado(Object.keys(salvo.status).length > 0);
     }
     carregou.current = true;
   }, []);
@@ -169,7 +169,7 @@ export function usePlanejamento() {
   useEffect(() => {
     if (!carregou.current) return;
     try {
-      window.localStorage.setItem(CHAVE, JSON.stringify(estado));
+      window.sessionStorage.setItem(CHAVE, JSON.stringify(estado));
     } catch {
       // Armazenamento indisponível (modo privado etc.): o app segue funcionando sem salvar.
     }
@@ -200,6 +200,14 @@ export function usePlanejamento() {
         .filter(([, ts]) => ts.some((t) => t.situacao.startsWith("reprovado")))
         .map(([c]) => c),
     [estado.tentativas],
+  );
+
+  /** Nenhuma disciplina marcada nem histórico importado: ainda não há base para sugerir nada. */
+  const semHistorico = useMemo(
+    () =>
+      Object.keys(estado.tentativas).length === 0 &&
+      Object.values(estado.status).every((st) => st === "pendente"),
+    [estado.status, estado.tentativas],
   );
 
   const resultado = useMemo(
@@ -243,27 +251,26 @@ export function usePlanejamento() {
   const set =
     <K extends keyof Salvo>(k: K) =>
     (v: Salvo[K]) =>
-      setEstado((e) => ({ ...e, [k]: v, sugestoesLimpas: false }));
+      setEstado((e) => ({ ...e, [k]: v }));
 
   return {
     ...estado,
     status,
-    restaurado,
     cursadas,
     aprovadas,
     cursando,
     reprovadas,
     indeterminadas,
     resultado,
+    semHistorico,
     progresso,
     setPeriodo: (v: number | null) => {
       periodoEscolhido.current = true;
-      setEstado((e) => ({ ...e, periodo: v, sugestoesLimpas: false }));
+      setEstado((e) => ({ ...e, periodo: v }));
     },
     setTurnoCurso: (t: TurnoCurso) =>
       setEstado((e) => ({
         ...e,
-        sugestoesLimpas: false,
         turnoCurso: t,
         // O matutino tem um semestre a menos na trilha: não deixa o período fora da matriz.
         periodo:
@@ -279,12 +286,12 @@ export function usePlanejamento() {
         const ajustes = { ...e.ajustesDificuldade };
         if (ajuste) ajustes[codigo] = ajuste;
         else delete ajustes[codigo];
-        return { ...e, ajustesDificuldade: ajustes, sugestoesLimpas: false };
+        return { ...e, ajustesDificuldade: ajustes };
       }),
     alterarStatus: (codigo: string, novo: StatusDisciplina) =>
-      setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo }, sugestoesLimpas: false })),
+      setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo } })),
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
-      setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas }, sugestoesLimpas: false })),
+      setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas } })),
     /** Aplica o histórico conferido: situações escolhidas e todas as tentativas lidas do arquivo. */
     aplicarHistorico: (
       mudancas: Record<string, StatusDisciplina>,
@@ -296,7 +303,6 @@ export function usePlanejamento() {
         periodo: e.periodo === PADRAO.periodo && !periodoEscolhido.current ? null : e.periodo,
         status: { ...e.status, ...mudancas },
         tentativas: { ...e.tentativas, ...tentativas },
-        sugestoesLimpas: false,
       })),
     /** Marca como aprovadas as obrigatórias de períodos anteriores ainda não marcadas; não mexe em reprovadas nem cursando. */
     marcarPeriodosAnteriores: () =>
@@ -312,7 +318,7 @@ export function usePlanejamento() {
           )
             novo[d.codigo] = "aprovada";
         }
-        return { ...e, status: novo, sugestoesLimpas: false };
+        return { ...e, status: novo };
       }),
     /** Marca a oferta de turma de uma disciplina num turno; `null` volta para "não conferida". */
     marcarOferta: (codigo: string, turno: Turno, valor: OfertaTurno | null) =>
@@ -326,16 +332,11 @@ export function usePlanejamento() {
         return { ...e, oferta };
       }),
     limparOferta: () => setEstado((e) => ({ ...e, oferta: {} })),
-    /**
-     * Apaga o histórico (situações, tentativas e marcações de oferta) e limpa as sugestões.
-     * Período, turno, engenharia, disponibilidade e ajustes de dificuldade continuam.
-     */
+    /** Volta ao ponto zero (sem histórico e sem sugestões), mantendo só o turno do curso. */
     limparHistorico: () => {
-      setRestaurado(false);
-      setEstado((e) => ({ ...e, status: {}, tentativas: {}, oferta: {}, sugestoesLimpas: true }));
+      periodoEscolhido.current = false;
+      setEstado((e) => ({ ...PADRAO, turnoCurso: e.turnoCurso }));
     },
-    /** Volta a mostrar as sugestões depois de uma limpeza. */
-    mostrarSugestoes: () => setEstado((e) => ({ ...e, sugestoesLimpas: false })),
   };
 }
 
