@@ -5,7 +5,7 @@
  * (limite de disciplinas pesadas) e para informar o aluno. Critérios:
  *  - pesada: disciplinas de matemática (cálculos, geometria analítica, álgebra linear, estatística,
  *    cálculo numérico, EDOs, matemática discreta) e teorias avançadas (sinais, controle, linguagens
- *    formais, compiladores);
+ *    formais, compiladores, computação gráfica, processamento de imagens);
  *  - moderada: físicas (inclusive mecânicas e eletromagnetismo), químicas, conteúdo técnico com
  *    cálculo ou programação e disciplinas de sistemas com projeto;
  *  - leve: leitura, escrita, gestão, humanidades, laboratórios curtos e atividades.
@@ -124,7 +124,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   // Núcleo específico da Engenharia da Computação
   CE001: ["moderada", M.tecnica], // Instrumentação
   CE002: ["pesada", M.teoriaAvancada], // Análise de Sistemas Lineares
-  CE003: ["moderada", M.matematica], // Computação Gráfica
+  CE003: ["pesada", M.teoriaAvancada], // Computação Gráfica
   CE004: ["pesada", M.teoriaComputacao], // Lógica e Matemática Discreta
   CE005: ["moderada", M.sistemas], // Comunicação de Dados e Redes de Computadores
   CE006: ["pesada", M.teoriaAvancada], // Engenharia de Controle
@@ -134,7 +134,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   CE010: ["moderada", M.sistemas], // Sistemas Distribuídos
   CE011: ["moderada", M.tecnica], // Automação Industrial
   CE012: ["moderada", M.sistemas], // Sistemas Embarcados
-  CE013: ["moderada", M.matematica], // Processamento de Imagens
+  CE013: ["pesada", M.teoriaAvancada], // Processamento de Imagens
   CE014: ["moderada", M.sistemas], // Sistemas de Tempo Real
   CE015: ["pesada", M.teoriaComputacao], // Compiladores
   CE016: ["leve", M.atividade], // Trabalho de Conclusão do Curso I
