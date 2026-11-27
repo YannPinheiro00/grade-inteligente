@@ -278,12 +278,12 @@ function Index() {
                   </summary>
                   <p className="mt-2">
                     Cada disciplina foi classificada em leve, moderada ou pesada. É uma estimativa
-                    do app, não um dado do PPC. Pesadas: bases de cálculo e física com muita
-                    reprovação e teorias avançadas (EDOs, mecânicas, sinais, controle, linguagens
-                    formais, compiladores). Moderadas: conteúdo técnico com cálculo ou programação e
-                    disciplinas de sistemas com projeto. Leves: leitura, escrita, gestão,
-                    laboratórios curtos e atividades. Se você já reprovou numa disciplina, ela sobe
-                    um nível.
+                    do app, não um dado do PPC. Pesadas: bases de matemática e física com muita
+                    reprovação e teorias avançadas (EDOs, eletromagnetismo, sinais, controle,
+                    linguagens formais, compiladores). Moderadas: conteúdo técnico com cálculo ou
+                    programação e disciplinas de sistemas com projeto. Leves: leitura, escrita,
+                    gestão, laboratórios curtos e atividades. Se você já reprovou numa disciplina,
+                    ela sobe um nível.
                   </p>
                   <p className="mt-2">
                     Só as pesadas contam no limite acima. Você pode corrigir a classificação em cada
