@@ -140,7 +140,7 @@ export interface HistoricoLido {
 }
 
 const RE_SITUACAO =
-  /REPROVADO POR M[ÉE]DIA E POR FALTAS?|REPROVADO POR NOTA E FALTAS?|REPROVADO POR FALTAS?|REPROVADO POR NOTA|REPROVADO|REPMF|REPNF|REPF|REPN|\bREP\b|APROVADO POR NOTA|APROVADO|APRN|\bAPR\b|CUMPRIU|\bCUMP\b|DISPENSADO|\bDISP\b|APROVEITAMENTO|APROVEITADO|INCORPORADO|INCORP|TRANCADO|TRANC|CANCELADO|\bCANC\b|MATRICULADO|\bMATR\b|EM CURSO|--/g;
+  /REPROVADO POR M[ÉE]DIA E POR FALTAS?|REPROVADO POR NOTA E FALTAS?|REPROVADO POR FALTAS?|REPROVADO POR NOTA|REPROVADO|REPMF|REPNF|REPF|REPN|\bREP\b|APROVADO POR NOTA|APROVADO|APRN|\bAPR\b|CUMPRIU|\bCUMP\b|DISPENSADO|\bDISP\b|APROVEITAMENTO EXTRAORDIN[ÁA]RIO|APROVEITAMENTO DE ESTUDOS?|APROVEITAMENTO|APROVEITADO|APROV\.? ?ESTUDOS?|\bAPROV\b|\bAPRV\b|INCORPORADO|INCORP|TRANCADO|TRANC|CANCELADO|\bCANC\b|MATRICULADO|\bMATR\b|EM CURSO|--/g;
 
 /** Converte o texto da situação (palavra inteira ou sigla da legenda do SIGAA) no tipo usado pelo app. */
 export function classificarSituacao(texto: string): SituacaoSigaa {
@@ -153,7 +153,8 @@ export function classificarSituacao(texto: string): SituacaoSigaa {
   if (/^APROVADO|^APRN|^APR\b/.test(t)) return "aprovado";
   if (/^CUMPRIU|^CUMP\b/.test(t)) return "cumpriu";
   if (/^DISPENSADO|^DISP\b/.test(t)) return "dispensado";
-  if (/^APROVEITA/.test(t)) return "aproveitado";
+  // Aproveitamento de estudos (inclusive de outro curso ou instituição) e aproveitamento extraordinário.
+  if (/^APROVEITA|^APROV\.? ?ESTUDO|^APROV\b|^APRV\b|EXTRAORDIN/.test(t)) return "aproveitado";
   if (/^INCORP/.test(t)) return "incorporado";
   if (/^MATRICULADO|^MATR\b|^EM CURSO/.test(t)) return "matriculado";
   if (/^CANCELADO|^CANC\b/.test(t)) return "cancelado";
@@ -432,6 +433,11 @@ const APROVACAO: SituacaoSigaa[] = [
   "aproveitado",
   "incorporado",
 ];
+/**
+ * Aproveitamento concedido pela coordenação (comum em mudança de curso): vale como aprovação mesmo
+ * quando o componente de origem tem outro código, porque a própria universidade já fez a equivalência.
+ */
+const APROVEITAMENTO: SituacaoSigaa[] = ["aproveitado", "incorporado", "dispensado"];
 const REPROVACAO: SituacaoSigaa[] = [
   "reprovado",
   "reprovado_nota",
@@ -552,7 +558,11 @@ export function consolidarHistorico(
     let motivo: string | undefined;
     if (tem(conf, APROVACAO)) situacao = "aprovada";
     else if (tem(conf, ["matriculado"])) situacao = "em_andamento";
-    else if (tem(soNome, [...APROVACAO, "matriculado"])) {
+    else if (tem(soNome, APROVEITAMENTO)) {
+      situacao = "aprovada";
+      motivo =
+        "Aproveitamento de estudos registrado no SIGAA (componente de origem com outro código).";
+    } else if (tem(soNome, [...APROVACAO, "matriculado"])) {
       situacao = "indeterminada";
       motivo =
         "Aprovação ou matrícula em componente de outro código, sem equivalência registrada no histórico.";

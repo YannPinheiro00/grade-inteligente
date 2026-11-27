@@ -6,8 +6,10 @@ import {
   lerHistoricoSigaa,
   lerHistoricoTexto,
   normalizar,
+  type HistoricoLido,
   type ItemPdf,
   type ResultadoHistorico,
+  type Tentativa,
 } from "./historico";
 import { curriculo, DISCIPLINAS } from "./grade";
 import bictFormando from "./__fixtures__/historico-bict-formando.json";
@@ -84,6 +86,53 @@ describe("situações do SIGAA", () => {
     expect(classificarSituacao("CUMPRIU")).toBe("cumpriu");
     expect(classificarSituacao("CANCELADO")).toBe("cancelado");
     expect(classificarSituacao("??")).toBe("desconhecida");
+  });
+  it("reconhece as formas de aproveitamento de estudos", () => {
+    for (const t of [
+      "APROVEITAMENTO",
+      "APROVEITADO",
+      "APROVEITAMENTO DE ESTUDOS",
+      "APROV. ESTUDOS",
+      "APROV",
+      "APRV",
+      "APROVEITAMENTO EXTRAORDINÁRIO",
+    ])
+      expect(classificarSituacao(t), t).toBe("aproveitado");
+    expect(classificarSituacao("APROVADO")).toBe("aprovado");
+  });
+});
+
+describe("aproveitamento de estudos (mudança de curso)", () => {
+  const lido = (tentativas: Tentativa[]): HistoricoLido => ({
+    origem: "sigaa-pdf",
+    cabecalho: {},
+    tentativas,
+    pendentes: [],
+    equivalencias: [],
+    avisos: [],
+  });
+  const t = (codigo: string, nome: string, situacao: Tentativa["situacao"]): Tentativa => ({
+    periodoLetivo: "2024.1",
+    codigo,
+    nome,
+    cargaHoraria: 60,
+    nota: null,
+    situacao,
+    situacaoTexto: situacao.toUpperCase(),
+  });
+
+  it("aproveitamento com o código do curso conta como aprovada", () => {
+    const r = consolidarHistorico(lido([t("CCCT0091", "CÁLCULO DIFERENCIAL", "aproveitado")]), cur);
+    expect(situacao(r, "BC001")).toBe("aprovada");
+  });
+  it("aproveitamento de componente de outro curso (outro código, mesmo nome) conta como aprovada", () => {
+    const r = consolidarHistorico(lido([t("DMAT0001", "CÁLCULO DIFERENCIAL", "aproveitado")]), cur);
+    expect(situacao(r, "BC001")).toBe("aprovada");
+    expect(r.disciplinas.find((d) => d.codigo === "BC001")?.motivo).toMatch(/Aproveitamento/);
+  });
+  it("aprovação comum em outro código continua a confirmar", () => {
+    const r = consolidarHistorico(lido([t("DMAT0001", "CÁLCULO DIFERENCIAL", "aprovado")]), cur);
+    expect(situacao(r, "BC001")).toBe("indeterminada");
   });
 });
 
