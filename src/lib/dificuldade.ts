@@ -3,10 +3,11 @@
  *
  * NÃO vem dos PPCs: é uma estimativa revisável, usada só para equilibrar a carga do semestre
  * (limite de disciplinas pesadas) e para informar o aluno. Critérios:
- *  - pesada: base matemática ou física com histórico alto de reprovação, ou teoria avançada
- *    (cálculos, álgebra linear, EDOs, sinais, controle, linguagens formais, compiladores);
- *  - moderada: conteúdo técnico com cálculo ou programação, abstração intermediária, ou volume
- *    grande de trabalho prático/projeto;
+ *  - pesada: disciplinas de matemática (cálculos, geometria analítica, álgebra linear, estatística,
+ *    cálculo numérico, EDOs, matemática discreta) e teorias avançadas (sinais, controle, linguagens
+ *    formais, compiladores);
+ *  - moderada: físicas (inclusive mecânicas e eletromagnetismo), químicas, conteúdo técnico com
+ *    cálculo ou programação e disciplinas de sistemas com projeto;
  *  - leve: leitura, escrita, gestão, humanidades, laboratórios curtos e atividades.
  * Reprovação anterior do aluno sobe um nível, e o aluno pode corrigir cada uma manualmente.
  */
@@ -15,7 +16,8 @@ export type NivelDificuldade = "leve" | "moderada" | "pesada";
 
 /** Motivos curtos exibidos ao aluno. */
 const M = {
-  baseExatas: "base de matemática ou física com muita reprovação",
+  baseExatas: "base de matemática com muita reprovação",
+  fisica: "física com cálculos",
   teoriaAvancada: "teoria matemática avançada",
   teoriaComputacao: "teoria da computação abstrata",
   programacao: "programação e lógica",
@@ -39,22 +41,22 @@ export const DIFICULDADE: Record<string, Entrada> = {
   BC004: ["leve", M.humanas], // Práticas de Leitura e Escrita
   BC005: ["leve", M.humanas], // Meio Ambiente e Sustentabilidade
   BC006: ["moderada", M.quimica], // Química Geral e Inorgânica
-  BC007: ["moderada", M.matematica], // Vetores e Geometria Analítica
+  BC007: ["pesada", M.baseExatas], // Vetores e Geometria Analítica
   BC008: ["leve", M.humanas], // Administração e Economia
   BC009: ["pesada", M.baseExatas], // Álgebra Linear
   BC010: ["pesada", M.baseExatas], // Cálculo Integral
-  BC011: ["moderada", M.tecnica], // Fenômenos Mecânicos
+  BC011: ["moderada", M.fisica], // Fenômenos Mecânicos
   BC012: ["moderada", M.programacao], // Fundamentos da Computação
   BC013: ["leve", M.humanas], // Fundamentos de Segurança no Trabalho
   BC014: ["leve", M.humanas], // Metodologia da Pesquisa Científica
   BC015: ["leve", M.laboratorio], // Química Experimental
-  BC016: ["moderada", M.matematica], // Introdução à Probabilidade e Estatística
+  BC016: ["pesada", M.baseExatas], // Introdução à Probabilidade e Estatística
   BC017: ["pesada", M.baseExatas], // Funções de Várias Variáveis
-  BC018: ["moderada", M.tecnica], // Oscilações, Ondas e Óptica
+  BC018: ["moderada", M.fisica], // Oscilações, Ondas e Óptica
   BC019: ["leve", M.laboratorio], // Física Experimental I
   BC020: ["pesada", M.baseExatas], // Cálculo Numérico
   BC021: ["pesada", M.teoriaAvancada], // Equações Diferenciais Ordinárias I
-  BC022: ["moderada", M.tecnica], // Fenômenos Eletromagnéticos
+  BC022: ["moderada", M.fisica], // Fenômenos Eletromagnéticos
   BC023: ["leve", M.laboratorio], // Física Experimental II
   BC024: ["leve", M.atividade], // Trabalho de Conclusão de Curso (BICT)
   BC025: ["leve", M.atividade], // Atividades Acadêmicas Complementares (BICT)
@@ -68,16 +70,16 @@ export const DIFICULDADE: Record<string, Entrada> = {
   BF006: ["moderada", M.quimica], // Fundamentos de Química Orgânica e Biotecnologia
   BF007: ["moderada", M.quimica], // Físico-química Fundamental
   BF008: ["moderada", M.tecnica], // Ciência e Tecnologia dos Materiais
-  BF009: ["moderada", M.tecnica], // Mecânica dos Fluidos
-  BF010: ["moderada", M.tecnica], // Mecânica dos Sólidos
+  BF009: ["moderada", M.fisica], // Mecânica dos Fluidos
+  BF010: ["moderada", M.fisica], // Mecânica dos Sólidos
   BF011: ["moderada", M.tecnica], // Eletricidade Aplicada
   BF012: ["leve", M.laboratorio], // Laboratório de Programação
   BF013: ["moderada", M.programacao], // Algoritmos e Estruturas de Dados I
   BF014: ["leve", M.matematica], // Análise de Dados
   BF015: ["moderada", M.programacao], // Computação Científica
-  BF016: ["moderada", M.tecnica], // Fenômenos Térmicos
-  BF017: ["moderada", M.tecnica], // Tópicos de Física Moderna
-  BF018: ["moderada", M.tecnica], // Tópicos em Mecânica Analítica
+  BF016: ["moderada", M.fisica], // Fenômenos Térmicos
+  BF017: ["moderada", M.fisica], // Tópicos de Física Moderna
+  BF018: ["moderada", M.fisica], // Tópicos em Mecânica Analítica
   BF019: ["pesada", M.teoriaAvancada], // Tópicos em Física Matemática
   BF020: ["moderada", M.programacao], // Tópicos em Física Computacional
   BF021: ["leve", M.humanas], // Práticas de Leitura e Escrita em Inglês
@@ -123,7 +125,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   CE001: ["moderada", M.tecnica], // Instrumentação
   CE002: ["pesada", M.teoriaAvancada], // Análise de Sistemas Lineares
   CE003: ["moderada", M.matematica], // Computação Gráfica
-  CE004: ["moderada", M.teoriaComputacao], // Lógica e Matemática Discreta
+  CE004: ["pesada", M.teoriaComputacao], // Lógica e Matemática Discreta
   CE005: ["moderada", M.sistemas], // Comunicação de Dados e Redes de Computadores
   CE006: ["pesada", M.teoriaAvancada], // Engenharia de Controle
   CE007: ["pesada", M.teoriaAvancada], // Processamento Digital de Sinais
@@ -155,7 +157,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   CO009: ["moderada", M.programacao], // Banco de Dados II
   CO010: ["moderada", M.programacao], // Mineração de Dados e Aplicações na Engenharia
   CO011: ["moderada", M.tecnica], // VHDL e Sistemas Digitais Moderno
-  CO012: ["moderada", M.matematica], // Otimização Linear
+  CO012: ["pesada", M.teoriaAvancada], // Otimização Linear
   CO013: ["moderada", M.aberta], // Tópicos em Engenharia da Computação I
   CO014: ["moderada", M.aberta], // Tópicos em Engenharia da Computação II
 };

@@ -562,7 +562,7 @@ describe("limite de disciplinas pesadas", () => {
     // eram pesadas só por 90 h ou pelo nome, são moderadas
     expect(nivel("Banco de Dados")).toBe("moderada");
     expect(nivel("Paradigmas de Programação")).toBe("moderada");
-    expect(nivel("Vetores e Geometria Analítica")).toBe("moderada");
+    expect(nivel("Vetores e Geometria Analítica")).toBe("pesada");
     expect(nivel("Comunicação de Dados e Redes de Computadores")).toBe("moderada");
     // eram leves, mas exigem bastante
     expect(nivel("Algoritmos e Estruturas de Dados I")).toBe("moderada");
@@ -573,6 +573,10 @@ describe("limite de disciplinas pesadas", () => {
     expect(nivel("Fenômenos Eletromagnéticos")).toBe("moderada");
     expect(nivel("Mecânica dos Sólidos")).toBe("moderada");
     expect(nivel("Mecânica dos Fluidos")).toBe("moderada");
+    // matemática pesada, física moderada
+    expect(nivel("Introdução à Probabilidade e Estatística")).toBe("pesada");
+    expect(nivel("Lógica e Matemática Discreta")).toBe("pesada");
+    expect(nivel("Oscilações, Ondas e Óptica")).toBe("moderada");
     expect(nivel("Sistemas Operacionais")).toBe("moderada");
     // atividades não contam como pesadas
     expect(nivel("Atividades Acadêmicas Complementares (BICT)")).toBe("leve");
