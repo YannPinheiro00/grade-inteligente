@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Pause, Play, Sparkles, X } from "lucide-react";
+import { Check, CircleHelp, Clock, Info, Pause, Play, Star, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SeletorDificuldade, SeletorStatus } from "@/components/planejamento/basicos";
 import { descreverTentativas, type TentativaResumo } from "@/lib/historico";
@@ -80,6 +80,43 @@ function usePrefereMenosMovimento(): boolean {
   }, []);
   return reduz;
 }
+
+type Icone = typeof Check;
+
+/** Ícone ao lado do rótulo de cada situação: o estado não depende só da cor (WCAG 1.4.1). */
+const ICONE_ROTULO: Record<string, Icone | undefined> = {
+  Aprovada: Check,
+  Cursando: Clock,
+  Sugerida: Star,
+  Reprovada: X,
+  "A confirmar": CircleHelp,
+};
+
+/** Legenda na ordem do percurso do aluno. */
+const LEGENDA_STATUS: { rotulo: string; amostra: string; Icone?: Icone }[] = [
+  { rotulo: "Aprovada", amostra: "bg-trilha-cursada text-trilha-cursada-foreground", Icone: Check },
+  {
+    rotulo: "Cursando",
+    amostra: "border border-trilha-cursando bg-trilha-cursando/20 text-foreground",
+    Icone: Clock,
+  },
+  {
+    rotulo: "Sugerida",
+    amostra: "border-2 border-trilha-sugerida bg-trilha-sugerida/15 text-trilha-sugerida",
+    Icone: Star,
+  },
+  { rotulo: "A cursar", amostra: "border bg-card" },
+  {
+    rotulo: "Reprovada",
+    amostra: "border border-destructive bg-destructive/15 text-destructive",
+    Icone: X,
+  },
+  {
+    rotulo: "A confirmar",
+    amostra: "border border-dashed border-accent-foreground/60 bg-accent/30 text-accent-foreground",
+    Icone: CircleHelp,
+  },
+];
 
 export function TrilhaComputacao({
   disciplinas,
@@ -309,30 +346,16 @@ export function TrilhaComputacao({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-2.5 text-xs text-muted-foreground">
+        {LEGENDA_STATUS.map((l) => (
+          <span key={l.rotulo} className="inline-flex items-center gap-1.5">
+            <span className={`grid size-3.5 place-items-center rounded-sm ${l.amostra}`}>
+              {l.Icone && <l.Icone className="size-2.5" aria-hidden="true" />}
+            </span>
+            {l.rotulo}
+          </span>
+        ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm bg-trilha-cursada" /> Aprovada
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border border-trilha-cursando bg-trilha-cursando/20" />{" "}
-          Cursando
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border border-trilha-sugerida bg-trilha-sugerida/15" />{" "}
-          Sugerida
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border border-destructive bg-destructive/15" />{" "}
-          Reprovada
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border border-dashed border-accent-foreground/60 bg-accent/30" />{" "}
-          A confirmar
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border bg-card" /> A cursar
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="h-0.5 w-4 bg-trilha-sugerida" /> Base (PPC ou trilha formativa)
+          <span className="h-0.5 w-4 bg-trilha-base" /> Base (PPC ou trilha formativa)
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 border-t-2 border-dashed border-primary" /> Sugestão
@@ -371,11 +394,11 @@ export function TrilhaComputacao({
 
       {discAtiva ? (
         <div
-          className="mt-3 rounded-lg border border-trilha-sugerida/35 bg-trilha-sugerida/10 px-3 py-2.5 text-xs animate-rise"
+          className="mt-3 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2.5 text-xs animate-rise"
           aria-live="polite"
         >
           <div className="flex flex-wrap items-center gap-2">
-            <Sparkles className="size-3.5 shrink-0 text-trilha-sugerida" />
+            <Info className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
             <span className="font-semibold text-foreground">
               {discAtiva.nome} ({periodoDisciplina(discAtiva, turnoCurso)}º período ·{" "}
               {CATEGORIA_TRILHA_ROTULO[categoriaTrilha(discAtiva)].toLowerCase()}):
@@ -489,7 +512,7 @@ export function TrilhaComputacao({
                 const emFoco = ehEntrada || ehSaida;
                 if (!emFoco && !mostrarTodas) return null;
                 const cor = ehEntrada
-                  ? "var(--trilha-sugerida)"
+                  ? "var(--trilha-base)"
                   : ehSaida
                     ? "var(--trilha-cursada)"
                     : "var(--border)";
@@ -507,7 +530,7 @@ export function TrilhaComputacao({
                       className={emFoco ? "animate-trilha-flow" : undefined}
                     />
                     {ehEntrada && !menosMovimento && (
-                      <circle r="3.5" fill="var(--trilha-sugerida)">
+                      <circle r="3.5" fill="var(--trilha-base)">
                         <animateMotion dur="1.35s" repeatCount="indefinite" path={l.d} />
                       </circle>
                     )}
@@ -574,7 +597,7 @@ export function TrilhaComputacao({
                             : st === "indeterminada"
                               ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
                               : sugerida
-                                ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_11%,transparent)]"
+                                ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_1px_var(--trilha-sugerida),inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_9%,transparent)]"
                                 : "border-border bg-card text-foreground hover:border-primary/50";
 
                     const rotulo =
@@ -592,6 +615,8 @@ export function TrilhaComputacao({
                                   ? "Falta base"
                                   : "A cursar";
 
+                    const IconeRotulo = ICONE_ROTULO[rotulo];
+
                     return (
                       <button
                         key={d.codigo}
@@ -608,7 +633,7 @@ export function TrilhaComputacao({
                           setAnimando(false);
                           setSelecionado((s) => (s === d.codigo ? null : d.codigo));
                         }}
-                        className={`relative w-full min-w-0 overflow-hidden rounded-lg border p-2 pt-3 text-left transition ${estiloBase} ${ehBase ? "ring-2 ring-trilha-sugerida animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
+                        className={`relative w-full min-w-0 overflow-hidden rounded-lg border p-2 pt-3 text-left transition ${estiloBase} ${ehBase ? "ring-2 ring-trilha-base animate-trilha-pulse" : ehAtivo ? "ring-2 ring-primary" : ehLiberada ? "ring-1 ring-trilha-cursada" : ""} ${esmaecido ? "opacity-40" : "opacity-100"}`}
                       >
                         <span
                           className="absolute inset-x-0 top-0 h-1"
@@ -623,11 +648,16 @@ export function TrilhaComputacao({
                           {d.nome}
                         </p>
                         <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px] leading-none opacity-90">
-                          <span>{rotulo}</span>
+                          <span
+                            className={`inline-flex min-w-0 items-center gap-1 ${sugerida ? "font-semibold text-trilha-sugerida" : ""}`}
+                          >
+                            {IconeRotulo && (
+                              <IconeRotulo className="size-3 shrink-0" aria-hidden="true" />
+                            )}
+                            <span className="truncate">{rotulo}</span>
+                          </span>
                           {ehBase && (
-                            <span className="font-mono font-semibold text-trilha-sugerida">
-                              Base
-                            </span>
+                            <span className="font-mono font-semibold text-trilha-base">Base</span>
                           )}
                         </div>
                       </button>
