@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { SeloPesada } from "./basicos";
+import { SeloDificuldade } from "./basicos";
 import {
   CAPACIDADE_TURNO,
   LIMITE_CR_UFMA,
@@ -107,9 +107,9 @@ export function ResultadoGrade({
                         </span>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">{s.motivo}</p>
-                      {s.dificuldade.pesada && (
+                      {s.dificuldade.nivel !== "leve" && (
                         <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                          <SeloPesada dificuldade={s.dificuldade} />
+                          <SeloDificuldade dificuldade={s.dificuldade} />
                           {s.dificuldade.motivos.join(" · ")}
                         </p>
                       )}

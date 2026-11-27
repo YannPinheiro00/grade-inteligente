@@ -1,0 +1,173 @@
+/**
+ * Dificuldade estimada de cada componente, em três níveis.
+ *
+ * NÃO vem dos PPCs: é uma estimativa revisável, usada só para equilibrar a carga do semestre
+ * (limite de disciplinas pesadas) e para informar o aluno. Critérios:
+ *  - pesada: base matemática ou física com histórico alto de reprovação, ou teoria avançada
+ *    (cálculos, EDOs, físicas teóricas, mecânicas, sinais, controle, linguagens formais, compiladores);
+ *  - moderada: conteúdo técnico com cálculo ou programação, abstração intermediária, ou volume
+ *    grande de trabalho prático/projeto;
+ *  - leve: leitura, escrita, gestão, humanidades, laboratórios curtos e atividades.
+ * Reprovação anterior do aluno sobe um nível, e o aluno pode corrigir cada uma manualmente.
+ */
+
+export type NivelDificuldade = "leve" | "moderada" | "pesada";
+
+/** Motivos curtos exibidos ao aluno. */
+const M = {
+  baseExatas: "base de cálculo ou física com muita reprovação",
+  teoriaAvancada: "teoria matemática avançada",
+  teoriaComputacao: "teoria da computação abstrata",
+  programacao: "programação e lógica",
+  tecnica: "conteúdo técnico com cálculos",
+  sistemas: "sistemas computacionais com projeto prático",
+  matematica: "matemática aplicada",
+  quimica: "química com cálculos",
+  laboratorio: "laboratório ou prática",
+  humanas: "leitura, escrita ou gestão",
+  atividade: "atividade de curso (sem aula regular)",
+  aberta: "conteúdo varia conforme a oferta",
+} as const;
+
+type Entrada = [NivelDificuldade, string];
+
+export const DIFICULDADE: Record<string, Entrada> = {
+  // Núcleo comum do BICT
+  BC001: ["pesada", M.baseExatas], // Cálculo Diferencial
+  BC002: ["leve", M.humanas], // Ciência, Tecnologia e Sociedade
+  BC003: ["leve", M.laboratorio], // Desenho Computacional
+  BC004: ["leve", M.humanas], // Práticas de Leitura e Escrita
+  BC005: ["leve", M.humanas], // Meio Ambiente e Sustentabilidade
+  BC006: ["moderada", M.quimica], // Química Geral e Inorgânica
+  BC007: ["moderada", M.matematica], // Vetores e Geometria Analítica
+  BC008: ["leve", M.humanas], // Administração e Economia
+  BC009: ["moderada", M.matematica], // Álgebra Linear
+  BC010: ["pesada", M.baseExatas], // Cálculo Integral
+  BC011: ["pesada", M.baseExatas], // Fenômenos Mecânicos
+  BC012: ["moderada", M.programacao], // Fundamentos da Computação
+  BC013: ["leve", M.humanas], // Fundamentos de Segurança no Trabalho
+  BC014: ["leve", M.humanas], // Metodologia da Pesquisa Científica
+  BC015: ["leve", M.laboratorio], // Química Experimental
+  BC016: ["moderada", M.matematica], // Introdução à Probabilidade e Estatística
+  BC017: ["pesada", M.baseExatas], // Funções de Várias Variáveis
+  BC018: ["moderada", M.tecnica], // Oscilações, Ondas e Óptica
+  BC019: ["leve", M.laboratorio], // Física Experimental I
+  BC020: ["moderada", M.matematica], // Cálculo Numérico
+  BC021: ["pesada", M.teoriaAvancada], // Equações Diferenciais Ordinárias I
+  BC022: ["pesada", M.baseExatas], // Fenômenos Eletromagnéticos
+  BC023: ["leve", M.laboratorio], // Física Experimental II
+  BC024: ["leve", M.atividade], // Trabalho de Conclusão de Curso (BICT)
+  BC025: ["leve", M.atividade], // Atividades Acadêmicas Complementares (BICT)
+
+  // Formativo (eletivas do BICT e obrigatórias das engenharias)
+  BF001: ["leve", M.humanas], // Empreendedorismo e Inovação
+  BF002: ["leve", M.humanas], // Gestão de Pequenas Empresas de Base Tecnológica
+  BF003: ["leve", M.humanas], // Direito Administrativo
+  BF004: ["leve", M.humanas], // Direito Constitucional
+  BF005: ["leve", M.quimica], // Química Aplicada
+  BF006: ["moderada", M.quimica], // Fundamentos de Química Orgânica e Biotecnologia
+  BF007: ["moderada", M.quimica], // Físico-química Fundamental
+  BF008: ["moderada", M.tecnica], // Ciência e Tecnologia dos Materiais
+  BF009: ["pesada", M.baseExatas], // Mecânica dos Fluidos
+  BF010: ["pesada", M.baseExatas], // Mecânica dos Sólidos
+  BF011: ["moderada", M.tecnica], // Eletricidade Aplicada
+  BF012: ["leve", M.laboratorio], // Laboratório de Programação
+  BF013: ["moderada", M.programacao], // Algoritmos e Estruturas de Dados I
+  BF014: ["leve", M.matematica], // Análise de Dados
+  BF015: ["moderada", M.programacao], // Computação Científica
+  BF016: ["moderada", M.tecnica], // Fenômenos Térmicos
+  BF017: ["moderada", M.tecnica], // Tópicos de Física Moderna
+  BF018: ["pesada", M.teoriaAvancada], // Tópicos em Mecânica Analítica
+  BF019: ["pesada", M.teoriaAvancada], // Tópicos em Física Matemática
+  BF020: ["moderada", M.programacao], // Tópicos em Física Computacional
+  BF021: ["leve", M.humanas], // Práticas de Leitura e Escrita em Inglês
+  BF022: ["pesada", M.teoriaAvancada], // Funções de uma Variável Complexa
+  BF023: ["pesada", M.teoriaAvancada], // Equações Diferenciais Parciais
+  BF024: ["pesada", M.teoriaAvancada], // Dinâmica não-Linear e Caos
+
+  // Generalista (eletivas livres do BICT)
+  BG001: ["leve", M.programacao], // Introdução ao Desenvolvimento de Sistemas Web
+  BG002: ["leve", M.humanas], // Governança de Tecnologia da Informação
+  BG003: ["leve", M.humanas], // Educação Ambiental
+  BG004: ["leve", M.humanas], // Gestão de Projetos
+  BG005: ["leve", M.humanas], // Gestão de Desenvolvimento de Produtos
+  BG006: ["leve", M.laboratorio], // Laboratório de Química Aplicada
+  BG007: ["moderada", M.quimica], // Fundamentos de Química de Alimentos
+  BG008: ["leve", M.quimica], // Introdução a Química Verde e Química Sustentável
+  BG009: ["leve", M.humanas], // Linguagem Brasileira de Sinais
+  BG010: ["leve", M.humanas], // Escrita Acadêmica e Profissional
+  BG011: ["leve", M.humanas], // Português Instrumental
+  BG012: ["moderada", M.matematica], // Planejamento e Otimização de Experimentos
+  BG013: ["moderada", M.tecnica], // Planejamento, Programação e Controle da Produção
+  BG014: ["leve", M.humanas], // Políticas Públicas
+  BG015: ["leve", M.matematica], // Fundamentos de Matemática
+  BG016: ["pesada", M.teoriaAvancada], // Equações Diferenciais Ordinárias II
+  BG017: ["pesada", M.teoriaAvancada], // Introdução ao Cálculo Estocástico
+  BG018: ["moderada", M.aberta], // Tópicos em Ciência e Tecnologia I
+  BG019: ["moderada", M.aberta], // Tópicos em Ciência e Tecnologia II
+
+  // Tecnológico de Computação (cursado no BICT)
+  CT001: ["pesada", M.tecnica], // Eletrônica Aplicada
+  CT002: ["moderada", M.tecnica], // Circuitos Digitais
+  CT003: ["leve", M.humanas], // Engenharia de Software
+  CT004: ["moderada", M.programacao], // Banco de Dados
+  CT005: ["moderada", M.programacao], // Paradigmas de Programação
+  CT006: ["moderada", M.laboratorio], // Laboratório de Eletrônica Aplicada
+  CT007: ["leve", M.laboratorio], // Laboratório de Circuitos Digitais
+  CT008: ["moderada", M.programacao], // Inteligência Artificial
+  CT009: ["moderada", M.sistemas], // Arquitetura de Computadores
+  CT010: ["moderada", M.sistemas], // Sistemas Operacionais
+  CT011: ["moderada", M.sistemas], // Projeto e Desenvolvimento de Software
+
+  // Núcleo específico da Engenharia da Computação
+  CE001: ["moderada", M.tecnica], // Instrumentação
+  CE002: ["pesada", M.teoriaAvancada], // Análise de Sistemas Lineares
+  CE003: ["moderada", M.matematica], // Computação Gráfica
+  CE004: ["moderada", M.teoriaComputacao], // Lógica e Matemática Discreta
+  CE005: ["moderada", M.sistemas], // Comunicação de Dados e Redes de Computadores
+  CE006: ["pesada", M.teoriaAvancada], // Engenharia de Controle
+  CE007: ["pesada", M.teoriaAvancada], // Processamento Digital de Sinais
+  CE008: ["pesada", M.teoriaComputacao], // Métodos Formais
+  CE009: ["pesada", M.teoriaComputacao], // Linguagens Formais e Autômatos
+  CE010: ["moderada", M.sistemas], // Sistemas Distribuídos
+  CE011: ["moderada", M.tecnica], // Automação Industrial
+  CE012: ["moderada", M.sistemas], // Sistemas Embarcados
+  CE013: ["moderada", M.matematica], // Processamento de Imagens
+  CE014: ["moderada", M.sistemas], // Sistemas de Tempo Real
+  CE015: ["pesada", M.teoriaComputacao], // Compiladores
+  CE016: ["leve", M.atividade], // Trabalho de Conclusão do Curso I
+  CE017: ["leve", M.atividade], // Trabalho de Conclusão do Curso II
+  CE018: ["leve", M.atividade], // Estágio Supervisionado
+  CE019: ["leve", M.atividade], // Atividades Complementares
+  OP001: ["moderada", M.aberta], // Optativa I
+  OP002: ["moderada", M.aberta], // Optativa II
+  OP003: ["moderada", M.aberta], // Optativa III
+
+  // Optativas da Computação
+  CO001: ["moderada", M.sistemas], // Avaliação de Desempenho de Sistemas Computacionais
+  CO002: ["moderada", M.tecnica], // Eletrônica Aplicada II
+  CO003: ["moderada", M.tecnica], // Princípios e Aplicações de Robótica
+  CO004: ["moderada", M.sistemas], // Redes Industriais e Segurança
+  CO005: ["moderada", M.programacao], // Computação Científica
+  CO006: ["leve", M.programacao], // Desenvolvimento de Sistemas Web
+  CO007: ["leve", M.humanas], // Governança de Tecnologia da Informação
+  CO008: ["leve", M.humanas], // Engenharia de Software II
+  CO009: ["moderada", M.programacao], // Banco de Dados II
+  CO010: ["moderada", M.programacao], // Mineração de Dados e Aplicações na Engenharia
+  CO011: ["moderada", M.tecnica], // VHDL e Sistemas Digitais Moderno
+  CO012: ["moderada", M.matematica], // Otimização Linear
+  CO013: ["moderada", M.aberta], // Tópicos em Engenharia da Computação I
+  CO014: ["moderada", M.aberta], // Tópicos em Engenharia da Computação II
+};
+
+export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {
+  leve: "Leve",
+  moderada: "Moderada",
+  pesada: "Pesada",
+};
+
+const ORDEM: NivelDificuldade[] = ["leve", "moderada", "pesada"];
+/** Um nível acima (pesada continua pesada). */
+export function subirNivel(n: NivelDificuldade): NivelDificuldade {
+  return ORDEM[Math.min(ORDEM.indexOf(n) + 1, ORDEM.length - 1)]!;
+}

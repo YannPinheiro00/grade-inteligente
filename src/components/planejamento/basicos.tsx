@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import { ROTULO_NIVEL } from "@/lib/dificuldade";
 import {
   avaliarDificuldade,
   type AjusteDificuldade,
@@ -90,7 +91,7 @@ export function SeletorStatus({
   );
 }
 
-/** Ajuste da dificuldade estimada: automática, difícil ou tranquila para o aluno. */
+/** Ajuste da dificuldade: a classificação do app ou o nível (leve, moderada, pesada) que o aluno escolher. */
 export function SeletorDificuldade({
   disciplina,
   ajustes,
@@ -116,21 +117,33 @@ export function SeletorDificuldade({
       }
       className={`w-full rounded-md border bg-background px-2 py-2 text-xs text-foreground ${className}`}
     >
-      <option value="auto">Dificuldade: automática ({auto.pesada ? "pesada" : "leve"})</option>
-      <option value="dificil">Difícil para mim</option>
-      <option value="tranquila">Tranquila para mim</option>
+      <option value="auto">
+        Dificuldade: {ROTULO_NIVEL[auto.nivel].toLowerCase()} (classificação do app)
+      </option>
+      <option value="leve">Leve para mim</option>
+      <option value="moderada">Moderada para mim</option>
+      <option value="pesada">Pesada para mim</option>
     </select>
   );
 }
 
-export function SeloPesada({ dificuldade }: { dificuldade: Dificuldade }) {
-  if (!dificuldade.pesada) return null;
+/** Selo de dificuldade: aparece para moderada e pesada (leve não leva selo). */
+export function SeloDificuldade({ dificuldade }: { dificuldade: Dificuldade }) {
+  if (dificuldade.nivel === "leve") return null;
+  const pesada = dificuldade.nivel === "pesada";
   return (
     <span
-      className="inline-flex items-center rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-[11px] font-medium text-foreground"
+      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+        pesada
+          ? "border-foreground/70 bg-foreground text-background"
+          : "border-foreground/30 bg-muted text-foreground"
+      }`}
       title={dificuldade.motivos.join("; ")}
     >
-      Pesada
+      <span aria-hidden="true" className="tracking-[-0.1em]">
+        {pesada ? "●●●" : "●●○"}
+      </span>
+      {ROTULO_NIVEL[dificuldade.nivel]}
     </span>
   );
 }

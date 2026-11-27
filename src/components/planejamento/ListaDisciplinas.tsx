@@ -13,7 +13,7 @@ import {
 import { descreverTentativas, normalizar, type TentativaResumo } from "@/lib/historico";
 import type { StatusDisciplina } from "@/components/TrilhaComputacao";
 import { CATEGORIA_TRILHA_ROTULO, categoriaTrilha } from "@/lib/trilha-computacao";
-import { SeletorDificuldade, SeletorStatus, SeloPesada } from "./basicos";
+import { SeletorDificuldade, SeletorStatus, SeloDificuldade } from "./basicos";
 
 interface Props {
   disciplinas: Disciplina[];
@@ -238,7 +238,7 @@ export function ListaDisciplinas({
                                 </p>
                               )}
                               <div className="mt-1.5 empty:hidden">
-                                <SeloPesada
+                                <SeloDificuldade
                                   dificuldade={avaliarDificuldade(d, {
                                     ajustes: ajustesDificuldade,
                                   })}

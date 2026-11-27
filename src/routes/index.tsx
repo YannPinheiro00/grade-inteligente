@@ -274,18 +274,21 @@ function Index() {
                 </div>
                 <details className="mt-3 text-xs text-muted-foreground">
                   <summary className="cursor-pointer font-medium text-foreground">
-                    Como o app decide o que é pesado?
+                    Como o app classifica a dificuldade?
                   </summary>
                   <p className="mt-2">
-                    É uma estimativa, não um dado do PPC. Somam pontos: conteúdo matemático ou
-                    teórico denso (cálculos, físicas, álgebra, sinais, controle, linguagens
-                    formais…) +2; carga de 90 h ou mais +1; disciplina avançada na cadeia de bases
-                    aconselhadas +1; reprovação anterior sua +1. Com 2 pontos ou mais, a disciplina
-                    conta como pesada.
+                    Cada disciplina foi classificada em leve, moderada ou pesada. É uma estimativa
+                    do app, não um dado do PPC. Pesadas: bases de cálculo e física com muita
+                    reprovação e teorias avançadas (EDOs, mecânicas, sinais, controle, linguagens
+                    formais, compiladores). Moderadas: conteúdo técnico com cálculo ou programação e
+                    disciplinas de sistemas com projeto. Leves: leitura, escrita, gestão,
+                    laboratórios curtos e atividades. Se você já reprovou numa disciplina, ela sobe
+                    um nível.
                   </p>
                   <p className="mt-2">
-                    Você pode corrigir a estimativa em cada disciplina (na trilha ou na lista
-                    completa), marcando “Difícil para mim” ou “Tranquila para mim”.
+                    Só as pesadas contam no limite acima. Você pode corrigir a classificação em cada
+                    disciplina (na trilha ou na lista completa), escolhendo leve, moderada ou pesada
+                    para você.
                   </p>
                 </details>
               </div>

@@ -128,9 +128,10 @@ function carregar(): Salvo | null {
             ? v.maxPesadas!
             : PADRAO.maxPesadas,
       ajustesDificuldade: Object.fromEntries(
-        Object.entries(v.ajustesDificuldade ?? {}).filter(
-          ([, a]) => a === "dificil" || a === "tranquila",
-        ),
+        Object.entries((v.ajustesDificuldade ?? {}) as Record<string, string>)
+          // Valores da versão anterior: "dificil" → pesada, "tranquila" → leve.
+          .map(([c, a]) => [c, a === "dificil" ? "pesada" : a === "tranquila" ? "leve" : a])
+          .filter(([, a]) => a === "leve" || a === "moderada" || a === "pesada"),
       ),
       status,
       tentativas: validarTentativas(v.tentativas),

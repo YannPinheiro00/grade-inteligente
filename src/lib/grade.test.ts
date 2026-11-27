@@ -519,9 +519,9 @@ describe("limite de disciplinas pesadas", () => {
   it("não passa do limite e explica o que foi adiado", () => {
     const r = calcularGrade({
       ...base,
-      periodo: 1,
+      periodo: 2,
       disponibilidade: "integral",
-      maxCreditos: 30,
+      maxCreditos: 999,
       maxPesadas: 1,
     });
     expect(r.pesadas).toBe(1);
@@ -538,18 +538,42 @@ describe("limite de disciplinas pesadas", () => {
     });
     expect(r.bloqueadas.some((b) => b.motivo.startsWith("Adiada"))).toBe(false);
   });
-  it("o ajuste do aluno prevalece sobre a estimativa", () => {
+  it("o ajuste do aluno prevalece sobre a classificação", () => {
     const calculo = DISCIPLINAS.find((d) => d.nome === "Cálculo Diferencial")!;
     const ctsoc = DISCIPLINAS.find((d) => d.nome === "Ciência, Tecnologia e Sociedade")!;
-    expect(avaliarDificuldade(calculo).pesada).toBe(true);
-    expect(avaliarDificuldade(calculo, { ajustes: { BC001: "tranquila" } }).pesada).toBe(false);
-    expect(avaliarDificuldade(ctsoc).pesada).toBe(false);
-    expect(avaliarDificuldade(ctsoc, { ajustes: { [ctsoc.codigo]: "dificil" } }).pesada).toBe(true);
+    expect(avaliarDificuldade(calculo).nivel).toBe("pesada");
+    expect(avaliarDificuldade(calculo, { ajustes: { BC001: "leve" } }).pesada).toBe(false);
+    expect(avaliarDificuldade(ctsoc).nivel).toBe("leve");
+    expect(avaliarDificuldade(ctsoc, { ajustes: { [ctsoc.codigo]: "pesada" } }).pesada).toBe(true);
+    expect(avaliarDificuldade(ctsoc, { ajustes: { [ctsoc.codigo]: "moderada" } }).nivel).toBe(
+      "moderada",
+    );
   });
-  it("reprovação anterior pesa na estimativa", () => {
+  it("reprovação anterior sobe um nível", () => {
     const es = DISCIPLINAS.find((d) => d.nome === "Engenharia de Software")!;
-    expect(avaliarDificuldade(es).pesada).toBe(false);
-    expect(avaliarDificuldade(es, { reprovadas: new Set([es.codigo]) }).pesada).toBe(true);
+    const bd = DISCIPLINAS.find((d) => d.nome === "Banco de Dados")!;
+    expect(avaliarDificuldade(es).nivel).toBe("leve");
+    expect(avaliarDificuldade(es, { reprovadas: new Set([es.codigo]) }).nivel).toBe("moderada");
+    expect(avaliarDificuldade(bd, { reprovadas: new Set([bd.codigo]) }).nivel).toBe("pesada");
+  });
+  it("revisão: casos que a regra antiga errava", () => {
+    const nivel = (nome: string) =>
+      avaliarDificuldade(DISCIPLINAS.find((d) => d.nome === nome)!).nivel;
+    // eram pesadas só por 90 h ou pelo nome, são moderadas
+    expect(nivel("Banco de Dados")).toBe("moderada");
+    expect(nivel("Paradigmas de Programação")).toBe("moderada");
+    expect(nivel("Vetores e Geometria Analítica")).toBe("moderada");
+    expect(nivel("Comunicação de Dados e Redes de Computadores")).toBe("moderada");
+    // eram leves, mas exigem bastante
+    expect(nivel("Algoritmos e Estruturas de Dados I")).toBe("moderada");
+    expect(nivel("Eletrônica Aplicada")).toBe("pesada");
+    expect(nivel("Sistemas Operacionais")).toBe("moderada");
+    // atividades não contam como pesadas
+    expect(nivel("Atividades Acadêmicas Complementares (BICT)")).toBe("leve");
+  });
+  it("toda disciplina do currículo de Computação tem classificação revisada", () => {
+    for (const d of curriculo("computacao"))
+      expect(avaliarDificuldade(d).motivos.length, d.codigo).toBeGreaterThan(0);
   });
   it("Libras não é confundida com Processamento de Sinais", () => {
     const libras = DISCIPLINAS.find((d) => d.nome === "Linguagem Brasileira de Sinais")!;

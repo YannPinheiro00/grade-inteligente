@@ -1,3 +1,4 @@
+import { DIFICULDADE, ROTULO_NIVEL, subirNivel, type NivelDificuldade } from "./dificuldade";
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 import { CATALOGO_PPC } from "./catalogo-ppc";
 
@@ -271,20 +272,21 @@ export function calcularProgresso(
   return { porCategoria, faltamDisciplinas, faltamCreditos, semestres };
 }
 
-export type AjusteDificuldade = "dificil" | "tranquila";
+/** Nível escolhido pelo próprio aluno para uma disciplina. */
+export type AjusteDificuldade = NivelDificuldade;
 
 export interface Dificuldade {
+  nivel: NivelDificuldade;
+  /** Conta no limite de disciplinas pesadas do semestre. */
   pesada: boolean;
-  /** Pontuação estimada (0–5); 2 ou mais = pesada. */
-  pontos: number;
   motivos: string[];
   /** Verdadeiro quando o aluno marcou a disciplina manualmente. */
   ajustada: boolean;
 }
 
 /**
- * Conteúdos com base matemática ou teórica densa. Lista revisável: não vem dos PPCs,
- * é uma estimativa para equilibrar a carga do semestre.
+ * Estimativa de reserva para componentes sem classificação revisada em `dificuldade.ts`
+ * (ex.: outras engenharias). Não vem dos PPCs.
  */
 const CONTEUDO_DENSO =
   /Cálculo|Equações Diferenciais|Funções de Várias Variáveis|Álgebra Linear|Vetores e Geometria|Fenômenos (Mecânicos|Eletromagnéticos)|Oscilações, Ondas|Probabilidade|Mecânica dos (Sólidos|Fluidos)|Sistemas Lineares|Processamento Digital de Sinais|Engenharia de Controle|Matemática Discreta|Linguagens Formais|Métodos Formais|Compiladores/;
@@ -306,9 +308,8 @@ export function profundidadeBase(codigo: string, visitando = new Set<string>()):
 }
 
 /**
- * Estima o peso de uma disciplina: conteúdo denso (+2), carga de 90 h ou mais (+1),
- * posição avançada na cadeia de bases (+1) e reprovação anterior do aluno (+1).
- * O ajuste do aluno ("difícil" ou "tranquila para mim") prevalece.
+ * Dificuldade da disciplina em três níveis: a classificação revisada de `dificuldade.ts`
+ * (ou a estimativa de reserva), um nível acima se o aluno já reprovou, ou o nível que o aluno marcou.
  */
 export function avaliarDificuldade(
   d: Disciplina,
@@ -318,34 +319,40 @@ export function avaliarDificuldade(
   } = {},
 ): Dificuldade {
   const ajuste = ctx.ajustes?.[d.codigo];
-  if (ajuste === "dificil")
-    return { pesada: true, pontos: 5, motivos: ["marcada por você como difícil"], ajustada: true };
-  if (ajuste === "tranquila")
+  if (ajuste)
     return {
-      pesada: false,
-      pontos: 0,
-      motivos: ["marcada por você como tranquila"],
+      nivel: ajuste,
+      pesada: ajuste === "pesada",
+      motivos: [`marcada por você como ${ROTULO_NIVEL[ajuste].toLowerCase()}`],
       ajustada: true,
     };
+  let nivel: NivelDificuldade;
   const motivos: string[] = [];
-  let pontos = 0;
-  if (CONTEUDO_DENSO.test(d.nome)) {
-    pontos += 2;
-    motivos.push("conteúdo matemático/teórico denso");
-  }
-  if ((d.cargaHoraria ?? 0) >= 90) {
-    pontos += 1;
-    motivos.push(`${d.cargaHoraria} h`);
-  }
-  if (profundidadeBase(d.codigo) >= 3) {
-    pontos += 1;
-    motivos.push("avançada na cadeia de bases");
+  const revisada = DIFICULDADE[d.codigo];
+  if (revisada) {
+    nivel = revisada[0];
+    motivos.push(revisada[1]);
+  } else {
+    let pontos = 0;
+    if (CONTEUDO_DENSO.test(d.nome)) {
+      pontos += 2;
+      motivos.push("conteúdo matemático/teórico denso");
+    }
+    if ((d.cargaHoraria ?? 0) >= 90) {
+      pontos += 1;
+      motivos.push(`${d.cargaHoraria} h`);
+    }
+    if (profundidadeBase(d.codigo) >= 3) {
+      pontos += 1;
+      motivos.push("avançada na cadeia de bases");
+    }
+    nivel = pontos >= 2 ? "pesada" : pontos === 1 ? "moderada" : "leve";
   }
   if (ctx.reprovadas?.has(d.codigo)) {
-    pontos += 1;
+    nivel = subirNivel(nivel);
     motivos.push("você já reprovou");
   }
-  return { pesada: pontos >= 2, pontos, motivos, ajustada: false };
+  return { nivel, pesada: nivel === "pesada", motivos, ajustada: false };
 }
 
 /**

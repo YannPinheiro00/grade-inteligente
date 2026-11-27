@@ -52,7 +52,7 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 5. Limites: créditos escolhidos pelo aluno (26 CR sem pedido à coordenação) e aulas por turno (manhã/tarde 30, noite 20).
 6. TCC e estágio dependem de normas do colegiado; atividades complementares não viram aula.
 7. Período opcional: com "Prefiro não informar", o período de referência é estimado pelo histórico (períodos da matriz com pelo menos metade da carga obrigatória concluída ou em curso, + 1).
-8. Disciplinas pesadas: o aluno escolhe um limite por semestre (padrão: até 3). A dificuldade é uma estimativa, não um dado do PPC: conteúdo matemático/teórico denso +2, 90 h ou mais +1, posição avançada na cadeia de bases +1, reprovação anterior +1; 2 pontos ou mais = pesada. O aluno pode marcar cada disciplina como "difícil" ou "tranquila para mim", e isso prevalece. A lista de conteúdos densos fica em `CONTEUDO_DENSO`, em `src/lib/grade.ts`.
+8. Dificuldade e disciplinas pesadas: cada componente tem uma classificação revisada em três níveis (leve, moderada, pesada) em `src/lib/dificuldade.ts`, com o motivo de cada uma. É uma estimativa, não um dado do PPC. Reprovação anterior do aluno sobe um nível, e o aluno pode escolher o nível de cada disciplina para si, o que prevalece. O aluno escolhe um limite de pesadas por semestre (padrão: até 3); só as pesadas contam nesse limite. Componentes sem classificação revisada (ex.: outras engenharias) usam uma estimativa de reserva em `src/lib/grade.ts`.
 
 ## Pendências que dependem de fonte oficial
 
