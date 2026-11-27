@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   avaliarDificuldade,
+  CAPACIDADE_TURNO,
+  DISPONIBILIDADES,
   calcularGrade,
   calcularProgresso,
   curriculo,
@@ -36,10 +38,13 @@ describe("calcularGrade", () => {
       ),
     ).toBe(false);
   });
-  it("só noite respeita turno", () => {
-    const r = calcularGrade({ ...base, disponibilidade: "noite" });
-    expect(r.grade.length).toBeGreaterThan(0);
-    expect(r.grade.every((s) => s.turno === "noite")).toBe(true);
+  it("só noite: no 1º período respeita o turno; depois, fora da noite só com aviso", () => {
+    const p1 = calcularGrade({ ...base, periodo: 1, disponibilidade: "noite" });
+    expect(p1.grade.length).toBeGreaterThan(0);
+    expect(p1.grade.every((s) => s.turno === "noite")).toBe(true);
+    const p2 = calcularGrade({ ...base, disponibilidade: "noite" });
+    expect(p2.grade.length).toBeGreaterThan(0);
+    expect(p2.grade.every((s) => s.turno === "noite" || s.foraDaDisponibilidade)).toBe(true);
   });
   it("oferta sem turma no turno: refaz a recomendação sem a disciplina", () => {
     const antes = calcularGrade(base);
@@ -57,11 +62,12 @@ describe("calcularGrade", () => {
       ).toMatch(/Sem turma/);
     expect(depois.grade.length).toBeGreaterThan(0);
   });
-  it("oferta sem turma em todos os turnos livres: entra a próxima da fila", () => {
-    const antes = calcularGrade({ ...base, disponibilidade: "noite" });
+  it("oferta sem turma em todos os turnos livres (1º período): entra a próxima da fila", () => {
+    const antes = calcularGrade({ ...base, periodo: 1, disponibilidade: "noite" });
     const primeira = antes.grade[0]!.disciplina.codigo;
     const depois = calcularGrade({
       ...base,
+      periodo: 1,
       disponibilidade: "noite",
       oferta: { [primeira]: { noite: "indisponivel" } },
     });
@@ -81,6 +87,40 @@ describe("calcularGrade", () => {
     expect(depois.grade.find((s) => s.disciplina.codigo === s0.disciplina.codigo)?.oferta).toBe(
       "disponivel",
     );
+  });
+  it("1º período: disponibilidade estrita, nada fora do horário indicado", () => {
+    for (const disp of DISPONIBILIDADES) {
+      const r = calcularGrade({ ...base, periodo: 1, disponibilidade: disp.id });
+      expect(r.grade.every((s) => !s.foraDaDisponibilidade)).toBe(true);
+      expect(r.grade.every((s) => disp.turnos.includes(s.turno))).toBe(true);
+    }
+  });
+  it("a partir do 2º período: sem turma no horário livre, sugere no turno previsto e avisa", () => {
+    const cur = curriculo("computacao");
+    const ate4 = cur
+      .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") <= 4)
+      .map((d) => d.codigo);
+    const r = calcularGrade({
+      ...base,
+      periodo: 5,
+      disponibilidade: "manha-tarde",
+      aprovadas: ate4,
+    });
+    expect(r.grade.length).toBeGreaterThan(0);
+    const fora = r.grade.filter((s) => s.foraDaDisponibilidade);
+    expect(fora.length).toBeGreaterThan(0);
+    for (const s of fora) {
+      expect(s.disciplina.turnos).toContain(s.turno);
+      expect(s.motivo).toMatch(/fora do seu horário livre/);
+    }
+    // Limites de créditos e de horários por turno continuam valendo.
+    expect(r.creditos).toBeLessThanOrEqual(base.maxCreditos);
+    for (const t of ["manha", "tarde", "noite"] as const)
+      expect(r.aulasPorTurno[t]).toBeLessThanOrEqual(CAPACIDADE_TURNO[t]);
+  });
+  it("turno livre tem preferência sobre o turno fora da disponibilidade", () => {
+    const r = calcularGrade({ ...base, periodo: 3, disponibilidade: "integral" });
+    expect(r.grade.some((s) => s.foraDaDisponibilidade)).toBe(false);
   });
   it("respeita limite de créditos", () => {
     const r = calcularGrade({ ...base, maxCreditos: 10 });
@@ -391,17 +431,19 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
     });
     expect(r.grade.some((s) => s.disciplina.nome === "Atividades Complementares")).toBe(false);
   });
-  it("prefere o turno do curso e explica o bloqueio de Computação para quem só pode de dia", () => {
+  it("quem só pode de dia recebe o tecnológico de Computação à noite, com aviso", () => {
     const r = calcularGrade({
       ...base,
       periodo: 5,
       disponibilidade: "manha-tarde",
       aprovadas: obrigatoriasAntes(5, "matutino"),
     });
-    expect(r.grade.every((s) => s.turno === "manha")).toBe(true);
-    expect(r.bloqueadas.find((b) => b.disciplina.grupo === "tecnologico")?.motivo).toContain(
-      "noite",
-    );
+    for (const s of r.grade)
+      if (!s.foraDaDisponibilidade) expect(["manha", "tarde"]).toContain(s.turno);
+    const tec = r.grade.find((s) => s.disciplina.grupo === "tecnologico");
+    expect(tec?.turno).toBe("noite");
+    expect(tec?.foraDaDisponibilidade).toBe(true);
+    expect(tec?.motivo).toContain("noite");
   });
   it("base aconselhada pendente reduz a prioridade, sem bloquear", () => {
     const r = calcularGrade({

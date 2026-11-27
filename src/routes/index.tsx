@@ -226,13 +226,15 @@ function Index() {
                   </Chip>
                 ))}
               </div>
-              {engenharia === "computacao" &&
-                !DISPONIBILIDADES.find((d) => d.id === disp)?.turnos.includes("noite") && (
-                  <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
-                    O PPC de Computação prevê oferta à noite. Sem a noite livre, as disciplinas do
-                    2º ciclo ficam de fora.
-                  </p>
-                )}
+              <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs">
+                No 1º período, as sugestões seguem só os turnos que você marcou. A partir do 2º, a
+                disponibilidade vira preferência: se uma disciplina não tiver turma prevista no seu
+                horário, ela é sugerida no turno em que há turma, com aviso
+                {engenharia === "computacao"
+                  ? " (o PPC de Computação prevê o 2º ciclo à noite)"
+                  : ""}
+                . Os limites de créditos e de horários por turno da UFMA valem sempre.
+              </p>
               <div className="mt-6">
                 <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">
                   Carga máxima <span className="font-mono">{maxCreditos} créditos</span>
