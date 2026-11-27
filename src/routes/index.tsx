@@ -34,7 +34,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function irParaResultado() {
+function rolarParaResultado() {
   document.getElementById("resultado")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -54,6 +54,12 @@ function Index() {
     progresso,
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
+  // Depois de "Limpar tudo" ou da remoção do histórico, nada é sugerido até o aluno pedir de novo.
+  const sugestoes = plano.sugestoesLimpas ? [] : resultado.grade;
+  const irParaResultado = () => {
+    plano.mostrarSugestoes();
+    rolarParaResultado();
+  };
   const seletorOferta = (s: Sugestao) => (
     <SeletorOferta sugestao={s} onChange={plano.marcarOferta} />
   );
@@ -178,6 +184,7 @@ function Index() {
                 disciplinas={cursadas}
                 status={status}
                 onAplicar={plano.aplicarHistorico}
+                onRemover={plano.limparHistorico}
               />
               {engenharia === "computacao" ? (
                 <p className="rounded-md bg-muted px-3 py-2 text-xs">
@@ -324,7 +331,7 @@ function Index() {
               tentativas={plano.tentativas}
               ajustesDificuldade={ajustesDificuldade}
               onAjustarDificuldade={plano.ajustarDificuldade}
-              sugestoes={resultado.grade}
+              sugestoes={sugestoes}
               onAlterarStatus={plano.alterarStatus}
               onMarcarAnteriores={plano.marcarPeriodosAnteriores}
               onLimparTudo={plano.limparHistorico}
@@ -352,7 +359,13 @@ function Index() {
           className="mx-auto max-w-6xl scroll-mt-6 px-4 sm:px-6"
           aria-live="polite"
         >
-          <ResultadoGrade r={resultado} acoes={seletorOferta} rodape={avisoOferta} />
+          <ResultadoGrade
+            r={resultado}
+            limpa={plano.sugestoesLimpas}
+            onMostrar={plano.mostrarSugestoes}
+            acoes={seletorOferta}
+            rodape={avisoOferta}
+          />
         </section>
       </main>
 
@@ -360,7 +373,9 @@ function Index() {
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="min-w-0 flex-1 text-xs leading-tight">
             <span className="block font-semibold">
-              {resultado.grade.length} disciplinas · {resultado.creditos} créditos
+              {plano.sugestoesLimpas
+                ? "Sugestões limpas"
+                : `${resultado.grade.length} disciplinas · ${resultado.creditos} créditos`}
             </span>
             <span className="text-muted-foreground">
               {resultado.periodoReferencia}º período{periodo === null ? " (estimado)" : ""} ·

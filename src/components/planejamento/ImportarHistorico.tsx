@@ -21,6 +21,8 @@ interface Props {
     mudancas: Record<string, StatusDisciplina>,
     tentativas: Record<string, TentativaResumo[]>,
   ) => void;
+  /** Chamado ao remover um histórico que já foi aplicado: apaga o que ele marcou e limpa as sugestões. */
+  onRemover?: () => void;
 }
 
 const PARA_STATUS: Record<SituacaoConsolidada, StatusDisciplina> = {
@@ -69,7 +71,7 @@ function evidencia(item: DisciplinaNoHistorico): string {
  * Anexo do histórico: lê o arquivo só no navegador, consolida todas as tentativas de cada disciplina e
  * mostra a conferência antes de marcar qualquer coisa. Situações "a confirmar" nunca vêm selecionadas.
  */
-export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
+export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<{ nome: string; tamanho: number } | null>(null);
   const [lendo, setLendo] = useState(false);
@@ -118,6 +120,8 @@ export function ImportarHistorico({ disciplinas, status, onAplicar }: Props) {
   };
 
   const remover = () => {
+    // Só desfaz o que o histórico marcou se ele chegou a ser aplicado.
+    if (aplicadas !== null) onRemover?.();
     setArquivo(null);
     setResultado(null);
     setLinhas([]);

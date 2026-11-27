@@ -36,6 +36,11 @@ interface Salvo {
   tentativas: Record<string, TentativaResumo[]>;
   /** Oferta de turma conferida pelo aluno, por disciplina e turno. */
   oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
+  /**
+   * Verdadeiro depois de "Limpar tudo" ou da remoção do histórico: as sugestões ficam escondidas
+   * até o aluno informar algo novo ou pedir a grade de novo.
+   */
+  sugestoesLimpas: boolean;
 }
 
 const TURNOS_VALIDOS = new Set<string>(["manha", "tarde", "noite"]);
@@ -64,6 +69,7 @@ const PADRAO: Salvo = {
   status: {},
   tentativas: {},
   oferta: {},
+  sugestoesLimpas: false,
 };
 
 const STATUS_VALIDOS = new Set<StatusDisciplina>([
@@ -135,6 +141,7 @@ function carregar(): Salvo | null {
       status,
       tentativas: validarTentativas(v.tentativas),
       oferta: validarOferta(v.oferta),
+      sugestoesLimpas: v.sugestoesLimpas === true,
     };
   } catch {
     return null;
@@ -236,7 +243,7 @@ export function usePlanejamento() {
   const set =
     <K extends keyof Salvo>(k: K) =>
     (v: Salvo[K]) =>
-      setEstado((e) => ({ ...e, [k]: v }));
+      setEstado((e) => ({ ...e, [k]: v, sugestoesLimpas: false }));
 
   return {
     ...estado,
@@ -251,11 +258,12 @@ export function usePlanejamento() {
     progresso,
     setPeriodo: (v: number | null) => {
       periodoEscolhido.current = true;
-      setEstado((e) => ({ ...e, periodo: v }));
+      setEstado((e) => ({ ...e, periodo: v, sugestoesLimpas: false }));
     },
     setTurnoCurso: (t: TurnoCurso) =>
       setEstado((e) => ({
         ...e,
+        sugestoesLimpas: false,
         turnoCurso: t,
         // O matutino tem um semestre a menos na trilha: não deixa o período fora da matriz.
         periodo:
@@ -271,12 +279,12 @@ export function usePlanejamento() {
         const ajustes = { ...e.ajustesDificuldade };
         if (ajuste) ajustes[codigo] = ajuste;
         else delete ajustes[codigo];
-        return { ...e, ajustesDificuldade: ajustes };
+        return { ...e, ajustesDificuldade: ajustes, sugestoesLimpas: false };
       }),
     alterarStatus: (codigo: string, novo: StatusDisciplina) =>
-      setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo } })),
+      setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo }, sugestoesLimpas: false })),
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
-      setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas } })),
+      setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas }, sugestoesLimpas: false })),
     /** Aplica o histórico conferido: situações escolhidas e todas as tentativas lidas do arquivo. */
     aplicarHistorico: (
       mudancas: Record<string, StatusDisciplina>,
@@ -288,6 +296,7 @@ export function usePlanejamento() {
         periodo: e.periodo === PADRAO.periodo && !periodoEscolhido.current ? null : e.periodo,
         status: { ...e.status, ...mudancas },
         tentativas: { ...e.tentativas, ...tentativas },
+        sugestoesLimpas: false,
       })),
     /** Marca como aprovadas as obrigatórias de períodos anteriores ainda não marcadas; não mexe em reprovadas nem cursando. */
     marcarPeriodosAnteriores: () =>
@@ -303,7 +312,7 @@ export function usePlanejamento() {
           )
             novo[d.codigo] = "aprovada";
         }
-        return { ...e, status: novo };
+        return { ...e, status: novo, sugestoesLimpas: false };
       }),
     /** Marca a oferta de turma de uma disciplina num turno; `null` volta para "não conferida". */
     marcarOferta: (codigo: string, turno: Turno, valor: OfertaTurno | null) =>
@@ -317,7 +326,16 @@ export function usePlanejamento() {
         return { ...e, oferta };
       }),
     limparOferta: () => setEstado((e) => ({ ...e, oferta: {} })),
-    limparHistorico: () => setEstado((e) => ({ ...e, status: {}, tentativas: {} })),
+    /**
+     * Apaga o histórico (situações, tentativas e marcações de oferta) e limpa as sugestões.
+     * Período, turno, engenharia, disponibilidade e ajustes de dificuldade continuam.
+     */
+    limparHistorico: () => {
+      setRestaurado(false);
+      setEstado((e) => ({ ...e, status: {}, tentativas: {}, oferta: {}, sugestoesLimpas: true }));
+    },
+    /** Volta a mostrar as sugestões depois de uma limpeza. */
+    mostrarSugestoes: () => setEstado((e) => ({ ...e, sugestoesLimpas: false })),
   };
 }
 
