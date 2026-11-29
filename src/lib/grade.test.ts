@@ -950,8 +950,8 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
       expect(h, `${p}º período`).toBeGreaterThanOrEqual(300);
       expect(h, `${p}º período`).toBeLessThanOrEqual(330);
     }
-    // 6º e 7º já têm TCC e atividades do BICT: 5 disciplinas cada.
-    expect(qtd.get(6)).toBe(5);
+    // 6º (com Mecânica Orbital, de 30 h) e 7º já têm TCC e atividades do BICT.
+    expect(qtd.get(6)).toBe(6);
     expect(qtd.get(7)).toBe(5);
     for (const p of [4, 5, 6, 7])
       expect(pesadas.get(p) ?? 0, `${p}º período`).toBeLessThanOrEqual(1);

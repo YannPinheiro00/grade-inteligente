@@ -218,16 +218,16 @@ const BICT_NA_AEROESPACIAL: Record<
 
 /**
  * Noturno da Aeroespacial redistribuído por horas, quantidade e peso das disciplinas. O BICT noturno
- * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, o 6º e o 7º,
- * que já têm TCC e atividades complementares do BICT, ficam com 5 disciplinas de 300 h cada; as
- * disciplinas sem base pendente foram puxadas para o 4º (Governança e Cidadania, a mais leve) e o 5º
- * (Laboratório de Programação e Mecânica Orbital). Cada período do 4º ao 7º tem uma só disciplina pesada,
- * e toda base aconselhada fica num período anterior.
+ * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, Governança e
+ * Cidadania (a mais leve) foi puxada para o 4º e Laboratório de Programação para o 5º; Mecânica
+ * Orbital (30 h) fica no 6º, junto com o TCC do BICT, e o 7º, com as atividades do BICT, tem 5
+ * disciplinas. Cada período do 4º ao 7º tem uma só disciplina pesada, e toda base aconselhada fica
+ * num período anterior.
  */
 const NOTURNO_AEROESPACIAL: Record<string, number> = {
   TR003: 4, // Resistência dos Materiais I
   AE112: 4, // Governança e Cidadania (leve; base: Ciência, Tecnologia e Sociedade)
-  AE104: 5, // Introdução à Mecânica Orbital (30 h, sem base; mais pesada, fica depois)
+  AE104: 6, // Introdução à Mecânica Orbital (30 h, sem base; no 6º, a pedido do autor)
   AE101: 6, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria, no 7º)
   AE103: 6, // Combustíveis Avançados
   AE110: 7, // Circuitos Digitais
