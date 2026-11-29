@@ -198,6 +198,9 @@ export function TrilhaFormativa({
   );
   const curto = curtoDaEngenharia(nomeEngenharia);
   const ehComputacao = curto === "Computação";
+  const generalista = curto === "BICT generalista";
+  // Sem 2º ciclo na trilha: formação generalista ou engenharia sem PPC cadastrado.
+  const soBict = !disciplinas.some((d) => d.grupo === "especifico" && !d.optativa);
   // Ramos de aprofundamento existem só na Computação.
   const ramo = ehComputacao ? trilhaEspecializacao(especializacao) : null;
   const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
@@ -236,6 +239,11 @@ export function TrilhaFormativa({
     return set;
   }, [status]);
 
+  // A legenda mostra só as categorias que aparecem na trilha.
+  const categoriasPresentes = useMemo(
+    () => new Set(obrigatorias.map(categoriaTrilha)),
+    [obrigatorias],
+  );
   const colunas = useMemo(() => {
     const mapa = new Map<number, Disciplina[]>();
     for (const d of obrigatorias) {
@@ -381,7 +389,7 @@ export function TrilhaFormativa({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-            Trilha visual · {nomeEngenharia} (UFMA)
+            Trilha visual · {generalista ? "BICT, formação generalista" : nomeEngenharia} (UFMA)
           </p>
           <h3 className="mt-1 font-display text-lg font-semibold">
             Fluxo de disciplinas cursadas, a cursar e recomendações
@@ -390,6 +398,13 @@ export function TrilhaFormativa({
             Toque numa disciplina para ver a base aconselhada e marcar a situação. Use a animação
             para percorrer as bases do 2º período em diante.
           </p>
+          {soBict && (
+            <p className="mt-1.5 max-w-2xl rounded-md bg-muted px-2.5 py-1.5 text-xs">
+              {generalista
+                ? "Formação generalista: a trilha traz o núcleo comum e as três formativas exigidas por todas as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos). As formativas à escolha, a opção limitada e a livre escolha ficam no painel do passo 3 e na lista abaixo."
+                : `Sem PPC do 2º ciclo de ${curto}: a trilha cobre só o BICT, com o núcleo comum e as três formativas exigidas por todas as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos).`}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -437,15 +452,17 @@ export function TrilhaFormativa({
               "segundo-ciclo",
               "atividade",
             ] as const
-          ).map((c) => (
-            <span key={c} className="inline-flex items-center gap-1.5">
-              <span
-                className="h-1.5 w-4 rounded-full"
-                style={{ background: CATEGORIA_TRILHA_COR[c] }}
-              />
-              {CATEGORIA_TRILHA_ROTULO[c]}
-            </span>
-          ))}
+          )
+            .filter((c) => categoriasPresentes.has(c))
+            .map((c) => (
+              <span key={c} className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-1.5 w-4 rounded-full"
+                  style={{ background: CATEGORIA_TRILHA_COR[c] }}
+                />
+                {CATEGORIA_TRILHA_ROTULO[c]}
+              </span>
+            ))}
         </span>
         <label className="ml-auto inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground">
           <input

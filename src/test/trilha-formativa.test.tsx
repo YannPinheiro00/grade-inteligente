@@ -76,12 +76,35 @@ describe("TrilhaFormativa", () => {
   });
 });
 
+describe("TrilhaFormativa sem 2º ciclo", () => {
+  const casos: [Engenharia, string, RegExp][] = [
+    ["civil", "Engenharia Civil", /Sem PPC do 2º ciclo de Civil/],
+    ["bict", "Só concluir o BICT (formação generalista)", /^Formação generalista: a trilha/],
+  ];
+  for (const [eng, nome, aviso] of casos) {
+    it(`${nome}: só o BICT, com as três formativas comuns`, () => {
+      renderTrilha(eng, nome, "noturno");
+      expect(screen.getByText(aviso)).toBeTruthy();
+      for (let p = 1; p <= 6; p++) expect(cartoes(p).length, `${p}º`).toBeGreaterThan(0);
+      expect(cartoes(7)).toHaveLength(0);
+      for (const n of [
+        "Ciência e Tecnologia dos Materiais",
+        "Mecânica dos Fluidos",
+        "Mecânica dos Sólidos",
+      ])
+        expect(within(fluxograma()).getAllByLabelText(new RegExp(`^${n},`)).length).toBe(1);
+      expect(screen.queryByText("Núcleo específico (2º ciclo)")).toBeNull();
+    });
+  }
+});
+
 describe("RequisitosGeneralista", () => {
   it("mostra as cargas do PPC BICT e soma as aprovadas", () => {
     const disciplinas = curriculo("bict");
     const { rerender } = render(<RequisitosGeneralista disciplinas={disciplinas} status={{}} />);
     for (const linha of [
       "Núcleo comum (obrigatórias)",
+      "Formativas comuns às engenharias",
       "Formativo (formativas à escolha)",
       "Generalista: opção limitada",
       "Generalista: livre escolha",

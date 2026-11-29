@@ -57,9 +57,6 @@ function Index() {
     progresso,
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
-  /** Engenharias com trilha visual (PPC do 2º ciclo cadastrado). */
-  const temTrilha =
-    engenharia === "computacao" || engenharia === "transportes" || engenharia === "aeroespacial";
   // Sem histórico importado nem disciplina marcada, nada é sugerido.
   const sugestoes = plano.semHistorico ? [] : resultado.grade;
   const irParaResultado = rolarParaResultado;
@@ -239,58 +236,16 @@ function Index() {
                 onAplicar={plano.aplicarHistorico}
                 onRemover={plano.limparHistorico}
               />
-              {temTrilha ? (
-                <p className="rounded-md bg-muted px-3 py-2 text-xs">
-                  Depois de importar, confira e ajuste a situação de cada disciplina no{" "}
-                  <a href="#fluxograma" className="font-medium underline underline-offset-2">
-                    fluxograma da trilha
-                  </a>
-                  , logo após o passo 4. A lista completa do currículo fica depois da sugestão de
-                  disciplinas.
-                </p>
-              ) : (
-                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
-                  <span>
-                    {engenharia === "bict"
-                      ? "Formação generalista: a lista abaixo traz todo o BICT e os núcleos tecnológicos, que contam como livre escolha."
-                      : "A trilha visual está disponível para as Engenharias da Computação, de Transportes e Aeroespacial (UFMA)."}
-                  </span>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={periodo === null}
-                      onClick={plano.marcarPeriodosAnteriores}
-                    >
-                      Marcar períodos anteriores
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => plano.setEngenharia("computacao")}
-                    >
-                      Ver trilha da Computação
-                    </Button>
-                  </div>
-                </div>
-              )}
+              <p className="mb-3 rounded-md bg-muted px-3 py-2 text-xs">
+                Depois de importar, confira e ajuste a situação de cada disciplina no{" "}
+                <a href="#fluxograma" className="font-medium underline underline-offset-2">
+                  fluxograma da trilha
+                </a>
+                , logo após o passo 4. A lista completa do currículo fica depois da sugestão de
+                disciplinas.
+              </p>
               {engenharia === "bict" && (
                 <RequisitosGeneralista disciplinas={cursadas} status={status} />
-              )}
-              {!temTrilha && (
-                <ListaDisciplinas
-                  disciplinas={cursadas}
-                  nomeEngenharia={engAtual?.nome}
-                  turnoCurso={turnoCurso}
-                  status={status}
-                  tentativas={plano.tentativas}
-                  observacoes={plano.observacoes}
-                  onAlterarStatus={plano.alterarStatus}
-                  ajustesDificuldade={ajustesDificuldade}
-                  onAjustarDificuldade={plano.ajustarDificuldade}
-                />
               )}
             </Step>
 
@@ -383,7 +338,8 @@ function Index() {
           </aside>
         </div>
 
-        {temTrilha && (
+        {/* Todos os percursos têm trilha visual; sem PPC do 2º ciclo, ela cobre só o BICT. */}
+        {engAtual && (
           <section
             id="fluxograma"
             className="mx-auto max-w-[1800px] scroll-mt-6 px-4 sm:px-6"
