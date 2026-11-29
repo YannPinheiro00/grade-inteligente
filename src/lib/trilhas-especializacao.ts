@@ -1,7 +1,9 @@
 /**
  * Ramos de aprofundamento para as Optativas I, II e III (10º período) da Engenharia da Computação.
  *
- * Cada ramo corresponde a uma das 5 áreas ranqueadas na pesquisa de mercado do projeto e usa
+ * Cada ramo corresponde a um dos 5 grupos em que foram reunidas as áreas de atuação da Pesquisa
+ * Salarial de Programadores 2026 (Código Fonte TV, https://pesquisa.codigofonte.com.br/2026). Os
+ * grupos não têm hierarquia: a ordem da lista é só de identificação. Cada ramo usa
  * exatamente 3 optativas de 60 h do rol oficial do PPC de Computação (seção 7.2, p. 29–30).
  * Ficaram de fora: Tópicos I e II (ementa aberta), Eletrônica Aplicada II (quadro e ementa do PPC
  * divergem: 60 h optativa × 90 h obrigatória) e VHDL (sem relação direta com as 5 áreas).
@@ -33,9 +35,8 @@ export const BASES_OPTATIVAS: Record<string, BasesOptativa> = {
 export interface TrilhaEspecializacao {
   id: string;
   nome: string;
-  /** Área de mercado e posição no ranking da pesquisa. */
+  /** Grupo de áreas de atuação da pesquisa a que o ramo corresponde (sem ordem de importância). */
   area: string;
-  posicao: number;
   /** As 3 optativas, na ordem em que preenchem Optativa I, II e III. */
   optativas: [string, string, string];
   justificativa: string;
@@ -46,7 +47,6 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
     id: "dados",
     nome: "Engenharia de Dados e Analytics",
     area: "Dados, Analytics e Engenharia de Dados",
-    posicao: 1,
     optativas: ["CO009", "CO010", "CO005"],
     justificativa:
       "A passagem de relatórios estáticos para pipelines de dados sustenta alta demanda. Banco de Dados II dá a base dos pipelines (consultas, indexação, concorrência, BD distribuído), Mineração de Dados a camada analítica (classificação, clusters, anomalias) e Computação Científica o processamento paralelo, princípio de frameworks distribuídos como o Spark, que na pesquisa supera a média de nível Pleno/Sênior.",
@@ -55,7 +55,6 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
     id: "devops",
     nome: "DevOps, Cloud e Confiabilidade",
     area: "DevOps, Cloud e Infraestrutura",
-    posicao: 2,
     optativas: ["CO007", "CO001", "CO008"],
     justificativa:
       "A pesquisa liga o salto salarial à automação, resiliência e governança em nuvem (Terraform: R$ 17.558,15 no recorte Python). Governança de TI cobre mudanças, nível de serviço, segurança, recuperação e capacidade; Avaliação de Desempenho, medição, filas e planejamento de capacidade; Engenharia de Software II, gerência de configuração e controle de versões, base de infraestrutura como código.",
@@ -64,7 +63,6 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
     id: "arquitetura",
     nome: "Arquitetura de Sistemas e Back-End",
     area: "Sistemas Distribuídos e Arquitetura (Back-End / Liderança Técnica)",
-    posicao: 3,
     optativas: ["CO006", "CO009", "CO001"],
     justificativa:
       "A maior valorização está na complexidade arquitetural: Pleno R$ 7.840,74, Sênior R$ 15.635,35 e Especialista/Tech Lead R$ 19.290,08. Desenvolvimento Web cobre aplicações cliente/servidor com banco de dados; Banco de Dados II, concorrência, recuperação e BD distribuído; Avaliação de Desempenho, decisões de arquitetura baseadas em medição (latência, vazão, filas).",
@@ -73,7 +71,6 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
     id: "ia",
     nome: "Engenharia de IA",
     area: "Engenharia e Aplicações de IA",
-    posicao: 4,
     optativas: ["CO010", "CO012", "CO006"],
     justificativa:
       "IA em produção exige dados, APIs e engenharia de software (Python e FastAPI em destaque). Mineração de Dados traz os modelos (classificação, clustering, anomalias), Otimização Linear a base matemática do treinamento e Desenvolvimento Web a exposição do modelo como serviço cliente/servidor.",
@@ -82,7 +79,6 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
     id: "qualidade",
     nome: "Automação, Integração e Qualidade",
     area: "Automação, Integração e Qualidade (QA / RPA)",
-    posicao: 5,
     optativas: ["CO008", "CO004", "CO003"],
     justificativa:
       "Empresas buscam reduzir falhas em produção e retrabalho manual em sistemas cada vez mais integrados. Engenharia de Software II cobre testes e garantia da qualidade; Redes Industriais e Segurança, integração por protocolos (Modbus, Profibus, IEC 61850, SCADA) e detecção de anomalias; Robótica, automação física com sensores, atuadores, controle e visão.",

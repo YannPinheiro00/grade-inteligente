@@ -193,9 +193,7 @@ function Index() {
                       onClick={() => plano.setEspecializacao(t.id)}
                     >
                       <span className="block font-medium">{t.nome}</span>
-                      <span className="text-xs opacity-75">
-                        {t.posicao}ª área na pesquisa: {t.area}
-                      </span>
+                      <span className="text-xs opacity-75">Grupo da pesquisa: {t.area}</span>
                     </Chip>
                   ))}
                 </fieldset>

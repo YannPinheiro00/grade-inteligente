@@ -837,7 +837,7 @@ export function TrilhaComputacao({
                 {ramo.nome}
                 <span className="font-normal text-muted-foreground">
                   {" "}
-                  · {ramo.posicao}ª área na pesquisa de mercado: {ramo.area}
+                  · Grupo da Pesquisa Salarial de Programadores 2026 (Código Fonte TV): {ramo.area}
                 </span>
               </p>
               <p className="mt-1 text-muted-foreground">{ramo.justificativa}</p>
