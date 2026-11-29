@@ -211,6 +211,15 @@ describe("catálogo dos PPCs anexados", () => {
       obrig.filter((d) => d.grupo === "formativo").reduce((n, d) => n + (d.cargaHoraria ?? 0), 0),
     ).toBe(420);
   });
+  it("Computação soma 3.940 h: PPC de 3.910 h ajustado ao BICT 2017 (+60 no núcleo comum, −30 nas formativas)", () => {
+    const obrig = curriculo("computacao").filter((d) => !d.optativa);
+    expect(obrig.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(3940);
+    expect(
+      obrig.filter((d) => d.grupo === "formativo").reduce((n, d) => n + (d.cargaHoraria ?? 0), 0),
+    ).toBe(360);
+    // Fundamentos de Química Orgânica e Biotecnologia é eletiva no PPC do BICT (p. 42 e ementa).
+    expect(curriculo("computacao").find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+  });
   it("inclui as 14 opções de optativas do segundo ciclo", () => {
     expect(DISCIPLINAS.filter((d) => d.grupo === "optativa-computacao")).toHaveLength(14);
   });
