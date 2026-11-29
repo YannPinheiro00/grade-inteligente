@@ -662,7 +662,9 @@ describe("sugestão para o período seguinte", () => {
     // Não sugere só disciplinas do 4º: as atrasadas entram primeiro.
     const ordem = r.grade.map((s) => periodoDisciplina(s.disciplina, "matutino"));
     expect(ordem[0]).toBeLessThan(4);
-    expect(r.grade.find((s) => s.disciplina.codigo === "BC010")?.motivo).toMatch(/Reprovada/);
+    expect(r.grade.find((s) => s.disciplina.codigo === "BC010")?.motivo).toMatch(
+      /refazer o quanto antes/,
+    );
     expect(r.grade.find((s) => s.disciplina.codigo === pendente1)?.motivo).toMatch(/Atrasada \(1º/);
     // E o limite de créditos continua valendo só para as sugeridas.
     expect(r.creditos).toBeLessThanOrEqual(20);

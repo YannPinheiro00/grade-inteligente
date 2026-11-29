@@ -59,11 +59,18 @@ interface LinhaSvg {
   tipo: LigacaoBase["tipo"];
 }
 
+/**
+ * Situação como é mostrada: reprovada aparece como "a cursar" (sem destaque). Por dentro ela
+ * continua reprovada, para a sugestão dar prioridade a refazer a disciplina.
+ */
+function visivel(st: StatusDisciplina | undefined): StatusDisciplina {
+  return !st || st === "reprovada" ? "pendente" : st;
+}
+
 const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
   { id: "pendente", nome: "A cursar" },
   { id: "aprovada", nome: "Aprovada" },
   { id: "cursando", nome: "Cursando" },
-  { id: "reprovada", nome: "Reprovada" },
   { id: "indeterminada", nome: "A confirmar" },
 ];
 
@@ -90,7 +97,6 @@ const ICONE_ROTULO: Record<string, Icone | undefined> = {
   Aprovada: Check,
   Cursando: Clock,
   Sugerida: Star,
-  Reprovada: X,
   "A confirmar": CircleHelp,
 };
 
@@ -108,11 +114,6 @@ const LEGENDA_STATUS: { rotulo: string; amostra: string; Icone?: Icone }[] = [
     Icone: Star,
   },
   { rotulo: "A cursar", amostra: "border bg-card" },
-  {
-    rotulo: "Reprovada",
-    amostra: "border border-destructive bg-destructive/15 text-destructive",
-    Icone: X,
-  },
   {
     rotulo: "A confirmar",
     amostra: "border border-dashed border-accent-foreground/60 bg-accent/30 text-accent-foreground",
@@ -451,13 +452,14 @@ export function TrilhaComputacao({
             >
               <span className="mr-1 text-muted-foreground">Situação:</span>
               {STATUS_BOTOES.map((b) => {
-                const atual = (status[discAtiva.codigo] ?? "pendente") === b.id;
+                const atual = visivel(status[discAtiva.codigo]) === b.id;
                 return (
                   <button
                     key={b.id}
                     type="button"
                     aria-pressed={atual}
-                    onClick={() => onAlterarStatus(discAtiva.codigo, b.id)}
+                    // Já selecionada (inclui reprovada mostrada como "a cursar"): não muda nada.
+                    onClick={() => !atual && onAlterarStatus(discAtiva.codigo, b.id)}
                     className={`rounded-md border px-2.5 py-1.5 font-medium transition ${atual ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50"}`}
                   >
                     {b.nome}
@@ -578,7 +580,7 @@ export function TrilhaComputacao({
                 </div>
                 <div className="space-y-2">
                   {col.disciplinas.map((d) => {
-                    const st = status[d.codigo] ?? "pendente";
+                    const st = visivel(status[d.codigo]);
                     const sugerida =
                       (st === "pendente" || st === "indeterminada") && sugeridasSet.has(d.codigo);
                     const semBase =
@@ -595,28 +597,24 @@ export function TrilhaComputacao({
                         ? "border-trilha-cursada bg-trilha-cursada text-trilha-cursada-foreground"
                         : st === "cursando"
                           ? "border-trilha-cursando bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-cursando)_14%,transparent)]"
-                          : st === "reprovada"
-                            ? "border-destructive bg-card text-foreground shadow-[inset_0_0_0_999px_color-mix(in_oklab,var(--destructive)_12%,transparent)]"
-                            : st === "indeterminada"
-                              ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
-                              : sugerida
-                                ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_1px_var(--trilha-sugerida),inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_9%,transparent)]"
-                                : "border-border bg-card text-foreground hover:border-primary/50";
+                          : st === "indeterminada"
+                            ? "border-dashed border-accent-foreground/60 bg-accent/25 text-foreground"
+                            : sugerida
+                              ? "border-trilha-sugerida bg-card text-foreground shadow-[inset_0_0_0_1px_var(--trilha-sugerida),inset_0_0_0_999px_color-mix(in_oklab,var(--trilha-sugerida)_9%,transparent)]"
+                              : "border-border bg-card text-foreground hover:border-primary/50";
 
                     const rotulo =
                       st === "aprovada"
                         ? "Aprovada"
                         : st === "cursando"
                           ? "Cursando"
-                          : st === "reprovada"
-                            ? "Reprovada"
-                            : st === "indeterminada"
-                              ? "A confirmar"
-                              : sugerida
-                                ? "Sugerida"
-                                : semBase
-                                  ? "Falta base"
-                                  : "A cursar";
+                          : st === "indeterminada"
+                            ? "A confirmar"
+                            : sugerida
+                              ? "Sugerida"
+                              : semBase
+                                ? "Falta base"
+                                : "A cursar";
 
                     const IconeRotulo = ICONE_ROTULO[rotulo];
 
@@ -725,7 +723,7 @@ export function TrilhaComputacao({
           </p>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
             {optativas.map((d) => {
-              const st = status[d.codigo] ?? "pendente";
+              const st = visivel(status[d.codigo]);
               const semBase =
                 st === "pendente" && faltaBaseAconselhada(d.codigo, concluidasOuCursando);
               const estilo =
@@ -733,9 +731,7 @@ export function TrilhaComputacao({
                   ? "border-trilha-cursada bg-trilha-cursada/15"
                   : st === "cursando"
                     ? "border-trilha-cursando bg-trilha-cursando/15"
-                    : st === "reprovada"
-                      ? "border-destructive bg-destructive/15"
-                      : "bg-card";
+                    : "bg-card";
               return (
                 <div key={d.codigo} className={`rounded-lg border p-2.5 ${estilo}`}>
                   <div className="flex justify-between font-mono text-[11px] opacity-80">

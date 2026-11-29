@@ -49,18 +49,18 @@ export function Chip({
 }
 
 export const STATUS_LABEL: Record<StatusDisciplina, string> = {
-  pendente: "Não cursada",
+  pendente: "A cursar",
   aprovada: "Aprovada",
   cursando: "Cursando",
   reprovada: "Reprovada",
   indeterminada: "A confirmar",
 };
 
+/** Opções dos seletores. "Reprovada" não aparece: é mostrada como "a cursar". */
 export const STATUS_ORDEM: StatusDisciplina[] = [
   "pendente",
   "aprovada",
   "cursando",
-  "reprovada",
   "indeterminada",
 ];
 
@@ -78,7 +78,7 @@ export function SeletorStatus({
   return (
     <select
       aria-label={rotulo}
-      value={valor}
+      value={valor === "reprovada" ? "pendente" : valor}
       onChange={(e) => onChange(e.target.value as StatusDisciplina)}
       className={`w-full rounded-md border bg-background px-2 py-2 text-xs text-foreground ${className}`}
     >

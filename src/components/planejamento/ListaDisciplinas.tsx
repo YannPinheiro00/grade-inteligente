@@ -28,7 +28,7 @@ interface Props {
 const COR_STATUS: Record<StatusDisciplina, string> = {
   aprovada: "border-success/40 bg-success/10",
   cursando: "border-trilha-cursando/50 bg-trilha-cursando/10",
-  reprovada: "border-destructive/40 bg-destructive/10",
+  reprovada: "bg-card", // aparece como "a cursar"; a sugestão continua priorizando
   pendente: "bg-background",
   indeterminada: "border-dashed border-accent-foreground/50 bg-accent/20",
 };

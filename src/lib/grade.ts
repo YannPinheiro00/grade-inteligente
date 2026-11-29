@@ -527,10 +527,10 @@ export function calcularGrade(p: Perfil): Resultado {
       const faltam = horasFaltando.get(d.grupo ?? "") ?? 0;
       prioridade += 15;
       motivo = `Eletiva ${ROTULO_GRUPO[d.grupo ?? ""] ?? ""} · faltam ${faltam}h no núcleo`;
-      if (reprovadas.has(d.codigo)) motivo += " · reprovada antes (pode trocar por outra)";
+      if (reprovadas.has(d.codigo)) motivo += " · já cursada sem aprovação (pode trocar por outra)";
     } else if (reprovadas.has(d.codigo)) {
       prioridade += 100;
-      motivo = "Reprovada — refazer o quanto antes";
+      motivo = "Já cursada sem aprovação: refazer o quanto antes";
     } else if (periodo < periodoRef) {
       // Quanto mais antiga a pendência, mais cedo ela entra.
       prioridade += 60 + (periodoRef - periodo) * 5;
