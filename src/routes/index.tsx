@@ -168,40 +168,37 @@ function Index() {
               )}
             </Step>
 
-            <Step n="2.1" title="Ramo de aprofundamento (opcional)">
-              <p className="mb-3 text-sm text-muted-foreground">
-                {engenharia === "computacao"
-                  ? "Escolha um ramo para receber sugestões específicas para as Optativas I, II e III do 10º período. Sem ramo, elas continuam genéricas."
-                  : "Disponível só para Engenharia de Computação: selecione-a no passo 2 para escolher um ramo."}
-              </p>
-              <fieldset
-                disabled={engenharia !== "computacao"}
-                className={`grid gap-2 sm:grid-cols-2 ${engenharia !== "computacao" ? "opacity-50" : ""}`}
-              >
-                <legend className="sr-only">Ramo de aprofundamento</legend>
-                <Chip
-                  active={plano.especializacao === null}
-                  disabled={engenharia !== "computacao"}
-                  onClick={() => plano.setEspecializacao(null)}
-                >
-                  <span className="block font-medium">Nenhum</span>
-                  <span className="text-xs opacity-75">Optativas I, II e III genéricas</span>
-                </Chip>
-                {TRILHAS_ESPECIALIZACAO.map((t) => (
+            {/* Só existe para Engenharia de Computação (vagas de Optativa I, II e III). */}
+            {engenharia === "computacao" && (
+              <Step n="2.1" title="Ramo de aprofundamento (opcional)">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  Escolha um ramo para receber sugestões específicas para as Optativas I, II e III
+                  do 10º período. Sem ramo, elas continuam genéricas.
+                </p>
+                <fieldset className="grid gap-2 sm:grid-cols-2">
+                  <legend className="sr-only">Ramo de aprofundamento</legend>
                   <Chip
-                    key={t.id}
-                    active={plano.especializacao === t.id}
-                    disabled={engenharia !== "computacao"}
-                    onClick={() => plano.setEspecializacao(t.id)}
+                    active={plano.especializacao === null}
+                    onClick={() => plano.setEspecializacao(null)}
                   >
-                    <span className="block font-medium">{t.nome}</span>
-                    <span className="text-xs opacity-75">
-                      {t.posicao}ª área na pesquisa: {t.area}
-                    </span>
+                    <span className="block font-medium">Nenhum</span>
+                    <span className="text-xs opacity-75">Optativas I, II e III genéricas</span>
                   </Chip>
-                ))}
-              </fieldset>
-            </Step>
+                  {TRILHAS_ESPECIALIZACAO.map((t) => (
+                    <Chip
+                      key={t.id}
+                      active={plano.especializacao === t.id}
+                      onClick={() => plano.setEspecializacao(t.id)}
+                    >
+                      <span className="block font-medium">{t.nome}</span>
+                      <span className="text-xs opacity-75">
+                        {t.posicao}ª área na pesquisa: {t.area}
+                      </span>
+                    </Chip>
+                  ))}
+                </fieldset>
+              </Step>
+            )}
 
             <Step n={3} title="Seu histórico de disciplinas">
               <p className="mb-3 text-sm text-muted-foreground">
