@@ -102,6 +102,21 @@ describe("situações do SIGAA", () => {
   });
 });
 
+describe("aluno já matriculado na engenharia", () => {
+  it("TCC e atividades complementares do BICT contam como aprovados", () => {
+    const r = consolidar(engenharia as { itens: ItemPdf[] });
+    for (const c of ["BC024", "BC025"]) {
+      const d = r.disciplinas.find((x) => x.codigo === c);
+      expect(d?.situacao, c).toBe("aprovada");
+      expect(d?.motivo).toMatch(/matriculado na engenharia/);
+    }
+  });
+  it("aluno do BICT não recebe esse ajuste", () => {
+    const r = consolidar(bictAtivo as { itens: ItemPdf[] });
+    expect(r.disciplinas.find((x) => x.codigo === "BC024")?.situacao).toBe("em_andamento");
+  });
+});
+
 describe("aproveitamento de estudos (mudança de curso)", () => {
   const lido = (tentativas: Tentativa[]): HistoricoLido => ({
     origem: "sigaa-pdf",
@@ -224,10 +239,11 @@ describe("históricos SIGAA reais (anonimizados)", () => {
       "CT006",
       "BF006",
       "BF007",
-      "BC024", // TCIC I (CCCT0029) = TCC único do BICT
     ]) {
       expect(situacao(eng, c), c).toBe("pendente");
     }
+    // Exceção: TCC do BICT (TCIC I, CCCT0029) conta como cumprido para quem já está na engenharia.
+    expect(situacao(eng, "BC024")).toBe("aprovada");
     for (const c of ["CE009", "CE011", "CE015"]) expect(situacao(eng, c), c).toBe("em_andamento");
   });
 

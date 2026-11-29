@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, CircleHelp } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   avaliarDificuldade,
@@ -20,6 +20,8 @@ interface Props {
   turnoCurso: TurnoCurso;
   status: Record<string, StatusDisciplina>;
   tentativas?: Record<string, TentativaResumo[]>;
+  /** Observações da leitura do histórico, por disciplina. */
+  observacoes?: Record<string, string>;
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
@@ -83,6 +85,7 @@ export function ListaDisciplinas({
   turnoCurso,
   status,
   tentativas = {},
+  observacoes = {},
   onAlterarStatus,
   ajustesDificuldade,
   onAjustarDificuldade,
@@ -227,6 +230,18 @@ export function ListaDisciplinas({
                               {d.exigeNorma && (
                                 <p className="mt-1 text-[11px] text-muted-foreground">
                                   Requisitos definidos pelo colegiado
+                                </p>
+                              )}
+                              {st === "indeterminada" && (
+                                <p className="mt-1 flex gap-1 text-[11px] text-foreground">
+                                  <CircleHelp
+                                    className="mt-px size-3 shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                  <span>
+                                    <span className="font-medium">A confirmar</span>
+                                    {observacoes[d.codigo] ? `: ${observacoes[d.codigo]}` : ""}
+                                  </span>
                                 </p>
                               )}
                               {tents.length > 0 && (

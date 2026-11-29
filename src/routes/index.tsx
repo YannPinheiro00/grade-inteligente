@@ -217,6 +217,7 @@ function Index() {
                   turnoCurso={turnoCurso}
                   status={status}
                   tentativas={plano.tentativas}
+                  observacoes={plano.observacoes}
                   onAlterarStatus={plano.alterarStatus}
                   ajustesDificuldade={ajustesDificuldade}
                   onAjustarDificuldade={plano.ajustarDificuldade}
@@ -327,6 +328,7 @@ function Index() {
               periodoAlvo={resultado.periodoAlvo}
               status={status}
               tentativas={plano.tentativas}
+              observacoes={plano.observacoes}
               ajustesDificuldade={ajustesDificuldade}
               onAjustarDificuldade={plano.ajustarDificuldade}
               sugestoes={sugestoes}
@@ -342,6 +344,7 @@ function Index() {
                     turnoCurso={turnoCurso}
                     status={status}
                     tentativas={plano.tentativas}
+                    observacoes={plano.observacoes}
                     onAlterarStatus={plano.alterarStatus}
                     ajustesDificuldade={ajustesDificuldade}
                     onAjustarDificuldade={plano.ajustarDificuldade}

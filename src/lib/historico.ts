@@ -580,6 +580,27 @@ export function consolidarHistorico(
     }
     resultado.push({ codigo: d.codigo, situacao, tentativas: ts, motivo, pendenteNoSigaa: !!pend });
   }
+  // Quem já está matriculado numa engenharia concluiu o BICT: o TCC e as atividades complementares
+  // do BICT contam como cumpridos, mesmo que o histórico da engenharia não os liste.
+  if (matriculadoNaEngenharia(h.cabecalho)) {
+    for (const codigo of CONCLUSAO_BICT) {
+      if (!noCatalogo.has(codigo)) continue;
+      const motivo =
+        "Aluno já matriculado na engenharia: o BICT foi concluído, então este componente conta como cumprido.";
+      const existente = resultado.find((r) => r.codigo === codigo);
+      if (existente) {
+        if (existente.situacao !== "aprovada")
+          Object.assign(existente, { situacao: "aprovada", motivo, pendenteNoSigaa: false });
+      } else
+        resultado.push({
+          codigo,
+          situacao: "aprovada",
+          tentativas: [],
+          motivo,
+          pendenteNoSigaa: false,
+        });
+    }
+  }
   return {
     origem: h.origem,
     cabecalho: h.cabecalho,
@@ -587,6 +608,14 @@ export function consolidarHistorico(
     foraDoCatalogo,
     avisos: h.avisos,
   };
+}
+
+/** TCC e Atividades Acadêmicas Complementares do BICT. */
+const CONCLUSAO_BICT = ["BC024", "BC025"];
+
+/** O cabeçalho do SIGAA indica um curso de engenharia (2º ciclo), e não o BICT. */
+export function matriculadoNaEngenharia(c: CabecalhoSigaa): boolean {
+  return /\bENGENHARIA\b/i.test(c.curso ?? "");
 }
 
 /** Disciplinas do catálogo citadas no texto com situação conhecida (atalho para texto simples). */

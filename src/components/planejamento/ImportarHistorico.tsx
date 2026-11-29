@@ -20,6 +20,7 @@ interface Props {
   onAplicar: (
     mudancas: Record<string, StatusDisciplina>,
     tentativas: Record<string, TentativaResumo[]>,
+    observacoes: Record<string, string>,
   ) => void;
   /** Chamado ao remover um histórico que já foi aplicado: apaga o que ele marcou e limpa as sugestões. */
   onRemover?: () => void;
@@ -107,7 +108,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
             return {
               item,
               escolha,
-              marcada: item.situacao !== "indeterminada" && atual !== escolha,
+              marcada: atual !== escolha,
             };
           }),
       );
@@ -136,13 +137,17 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
   const aplicar = () => {
     const mudancas: Record<string, StatusDisciplina> = {};
     const tentativas: Record<string, TentativaResumo[]> = {};
+    const observacoes: Record<string, string> = {};
     for (const l of linhas) {
       // As tentativas ficam guardadas para todas as disciplinas lidas (histórico de desempenho).
       if (l.item.tentativas.length)
         tentativas[l.item.codigo] = l.item.tentativas.map(resumirTentativa);
-      if (l.marcada) mudancas[l.item.codigo] = l.escolha;
+      if (l.marcada) {
+        mudancas[l.item.codigo] = l.escolha;
+        if (l.item.motivo) observacoes[l.item.codigo] = l.item.motivo;
+      }
     }
-    onAplicar(mudancas, tentativas);
+    onAplicar(mudancas, tentativas, observacoes);
     setAplicadas(Object.keys(mudancas).length);
     setLinhas((ls) => ls.map((l) => ({ ...l, marcada: false })));
   };
@@ -247,8 +252,9 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
           </div>
           {(contagem.indeterminada ?? 0) > 0 && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Disciplinas “a confirmar” não vêm selecionadas: o histórico não permite concluir a
-              situação. Confira com a coordenação ou marque manualmente.
+              Disciplinas “a confirmar” entram no fluxograma como “A confirmar”, com a observação do
+              motivo: o histórico não permite concluir a situação. Confira com a coordenação e
+              depois marque a situação certa.
             </p>
           )}
           {resultado.avisos.map((a) => (
@@ -348,13 +354,9 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() =>
-                setLinhas((ls) =>
-                  ls.map((l) => ({ ...l, marcada: l.item.situacao !== "indeterminada" })),
-                )
-              }
+              onClick={() => setLinhas((ls) => ls.map((l) => ({ ...l, marcada: true })))}
             >
-              Selecionar todas as confirmadas
+              Selecionar todas
             </Button>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">

@@ -37,6 +37,8 @@ interface Props {
   status: Record<string, StatusDisciplina>;
   /** Tentativas lidas do histórico, por disciplina. */
   tentativas?: Record<string, TentativaResumo[]>;
+  /** Observações da leitura do histórico, por disciplina. */
+  observacoes?: Record<string, string>;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
   sugestoes: Sugestao[];
@@ -129,6 +131,7 @@ export function TrilhaComputacao({
   periodoAlvo = null,
   status,
   tentativas = {},
+  observacoes = {},
   ajustesDificuldade,
   onAjustarDificuldade,
   sugestoes,
@@ -434,6 +437,23 @@ export function TrilhaComputacao({
               </button>
             )}
           </div>
+          {observacoes[discAtiva.codigo] && (
+            <p
+              className={`mt-2 flex gap-1.5 ${status[discAtiva.codigo] === "indeterminada" ? "rounded-md border border-dashed border-accent-foreground/60 bg-accent/25 px-2 py-1.5 text-foreground" : "text-muted-foreground"}`}
+            >
+              {status[discAtiva.codigo] === "indeterminada" && (
+                <CircleHelp className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span>
+                <span className="font-medium text-foreground">
+                  {status[discAtiva.codigo] === "indeterminada"
+                    ? "A confirmar: "
+                    : "Observação do histórico: "}
+                </span>
+                {observacoes[discAtiva.codigo]}
+              </span>
+            </p>
+          )}
           {(tentativas[discAtiva.codigo]?.length ?? 0) > 0 && (
             <p className="mt-2 text-muted-foreground">
               <span className="font-medium text-foreground">

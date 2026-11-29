@@ -34,6 +34,8 @@ interface Salvo {
   status: Record<string, StatusDisciplina>;
   /** Todas as tentativas lidas do histórico, por disciplina do catálogo. */
   tentativas: Record<string, TentativaResumo[]>;
+  /** Observação da leitura do histórico por disciplina (ex.: por que ficou "a confirmar"). */
+  observacoes: Record<string, string>;
   /** Oferta de turma conferida pelo aluno, por disciplina e turno. */
   oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
 }
@@ -63,6 +65,7 @@ const PADRAO: Salvo = {
   ajustesDificuldade: {},
   status: {},
   tentativas: {},
+  observacoes: {},
   oferta: {},
 };
 
@@ -135,6 +138,11 @@ function carregar(): Salvo | null {
       ),
       status,
       tentativas: validarTentativas(v.tentativas),
+      observacoes: Object.fromEntries(
+        Object.entries((v.observacoes ?? {}) as Record<string, unknown>).filter(
+          (x): x is [string, string] => typeof x[1] === "string",
+        ),
+      ),
       oferta: validarOferta(v.oferta),
     };
   } catch {
@@ -290,13 +298,20 @@ export function usePlanejamento() {
         return { ...e, ajustesDificuldade: ajustes };
       }),
     alterarStatus: (codigo: string, novo: StatusDisciplina) =>
-      setEstado((e) => ({ ...e, status: { ...e.status, [codigo]: novo } })),
+      setEstado((e) => {
+        // Ao decidir a situação de uma disciplina "a confirmar", a observação da leitura sai.
+        const observacoes = { ...e.observacoes };
+        if (e.status[codigo] === "indeterminada" && novo !== "indeterminada")
+          delete observacoes[codigo];
+        return { ...e, status: { ...e.status, [codigo]: novo }, observacoes };
+      }),
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
       setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas } })),
     /** Aplica o histórico conferido: situações escolhidas e todas as tentativas lidas do arquivo. */
     aplicarHistorico: (
       mudancas: Record<string, StatusDisciplina>,
       tentativas: Record<string, TentativaResumo[]>,
+      observacoes: Record<string, string> = {},
     ) =>
       setEstado((e) => ({
         ...e,
@@ -304,6 +319,7 @@ export function usePlanejamento() {
         periodo: e.periodo === PADRAO.periodo && !periodoEscolhido.current ? null : e.periodo,
         status: { ...e.status, ...mudancas },
         tentativas: { ...e.tentativas, ...tentativas },
+        observacoes: { ...e.observacoes, ...observacoes },
       })),
     /** Marca como aprovadas as obrigatórias de períodos anteriores ainda não marcadas; não mexe em reprovadas nem cursando. */
     marcarPeriodosAnteriores: () =>
