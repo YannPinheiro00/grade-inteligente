@@ -114,10 +114,28 @@ export const GRUPO_LABEL = {
   comum: "BICT · Núcleo comum",
   formativo: "BICT · Núcleo formativo",
   generalista: "BICT · Eletivas generalistas",
-  tecnologico: "BICT · Tecnológico de Computação",
+  tecnologico: "BICT · Núcleo Tecnológico (subnúcleo Computação)",
   especifico: "Computação · Núcleo específico",
   "optativa-computacao": "Computação · Optativas",
 };
+
+/** Nome curto da engenharia a partir do nome completo (padrão: Computação). */
+export function curtoDaEngenharia(nome?: string): string {
+  return ENGENHARIAS.find((e) => e.nome === nome)?.curto ?? "Computação";
+}
+
+/**
+ * Rótulos dos núcleos para a engenharia escolhida. O 5º–6º período segue o termo do PPC da
+ * Computação (p. 23): "Núcleo Tecnológico (subnúcleo …)".
+ */
+export function rotulosGrupo(nomeEngenharia?: string): Record<string, string> {
+  const curto = curtoDaEngenharia(nomeEngenharia);
+  return {
+    ...GRUPO_LABEL,
+    tecnologico: `BICT · Núcleo Tecnológico (subnúcleo ${curto})`,
+    especifico: `${curto} · Núcleo específico`,
+  };
+}
 
 export function periodoDisciplina(d: Disciplina, turnoCurso: TurnoCurso): number {
   return turnoCurso === "noturno" ? (d.periodoNoturno ?? d.periodo) : d.periodo;

@@ -3,7 +3,7 @@ import { ChevronDown, CircleHelp } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   avaliarDificuldade,
-  GRUPO_LABEL,
+  rotulosGrupo,
   ordenarPorPeriodo,
   periodoDisciplina,
   type AjusteDificuldade,
@@ -173,7 +173,7 @@ export function ListaDisciplinas({
             className="min-w-0 rounded-md border bg-background px-3 py-2 text-sm"
           >
             <option value="todos">Todos os núcleos</option>
-            {Object.entries(GRUPO_LABEL)
+            {Object.entries(rotulosGrupo(nomeEngenharia))
               .filter(([id]) => disciplinas.some((d) => d.grupo === id))
               .map(([id, label]) => (
                 <option key={id} value={id}>

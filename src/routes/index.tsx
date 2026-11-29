@@ -252,6 +252,7 @@ function Index() {
               {!temTrilha && (
                 <ListaDisciplinas
                   disciplinas={cursadas}
+                  nomeEngenharia={engAtual?.nome}
                   turnoCurso={turnoCurso}
                   status={status}
                   tentativas={plano.tentativas}

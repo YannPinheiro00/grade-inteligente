@@ -16,6 +16,7 @@ import {
   type Disciplina,
   type Sugestao,
   type TurnoCurso,
+  curtoDaEngenharia,
 } from "@/lib/grade";
 import {
   BASE_ACONSELHADA,
@@ -356,8 +357,8 @@ export function TrilhaComputacao({
   }, [colunas]);
   const faixaLabel = {
     comum: "Núcleo comum (BICT)",
-    tecnologico: "Tecnológico (BICT)",
-    misto: "BICT + tecnológico",
+    tecnologico: `Núcleo Tecnológico (subnúcleo ${curtoDaEngenharia(nomeEngenharia)})`,
+    misto: "BICT + Núcleo Tecnológico",
     especifico: "Núcleo específico (2º ciclo)",
   };
 
@@ -618,7 +619,7 @@ export function TrilhaComputacao({
               style={{ gridColumn: `${f.inicio + 1} / span ${f.colunas}`, gridRow: 1 }}
             >
               <span
-                className="block truncate border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary"
+                className="flex h-full items-end text-balance leading-tight border-b border-primary/30 pb-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-primary"
                 title={faixaLabel[f.faixa]}
               >
                 {faixaLabel[f.faixa]}
