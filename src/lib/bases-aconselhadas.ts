@@ -246,4 +246,47 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   TR214: [{ codigo: "TR205", tipo: "complementar" }],
   TR222: [{ codigo: "TR221", tipo: "complementar" }],
+  // ── Engenharia Aeroespacial: conhecimentos prévios aconselhados das ementas do PPC (p. 37 em diante).
+  // Formativas exigidas pela Aeroespacial, com as bases da ementa do PPC (Tab. 01).
+  BF016: [{ codigo: "BC011", tipo: "ppc" }],
+  TR003: [
+    { codigo: "BC011", tipo: "ppc" },
+    { codigo: "BC010", tipo: "ppc" },
+  ],
+  AE105: [{ codigo: "BF009", tipo: "ppc" }],
+  AE106: [{ codigo: "BF011", tipo: "ppc" }],
+  AE107: [{ codigo: "AE101", tipo: "ppc" }],
+  AE108: [{ codigo: "BC012", tipo: "ppc" }],
+  AE109: [{ codigo: "AE106", tipo: "ppc" }],
+  AE111: [{ codigo: "AE101", tipo: "ppc" }],
+  AE112: [{ codigo: "BC002", tipo: "ppc" }],
+  AE202: [{ codigo: "AE110", tipo: "ppc" }],
+  // A ementa cita "Resistência dos Materiais II", que não existe na matriz: usa-se a I.
+  AE204: [
+    { codigo: "BF008", tipo: "ppc" },
+    { codigo: "TR003", tipo: "ppc" },
+  ],
+  AE205: [{ codigo: "AE110", tipo: "ppc" }],
+  AE206: [
+    { codigo: "AE107", tipo: "ppc" },
+    { codigo: "AE109", tipo: "ppc" },
+  ],
+  AE207: [
+    { codigo: "AE107", tipo: "ppc" },
+    { codigo: "AE109", tipo: "ppc" },
+  ],
+  AE212: [{ codigo: "AE105", tipo: "ppc" }],
+  AE213: [{ codigo: "BC012", tipo: "ppc" }],
+  AE214: [
+    { codigo: "AE107", tipo: "ppc" },
+    { codigo: "AE207", tipo: "ppc" },
+  ],
+  AE216: [
+    { codigo: "BF009", tipo: "ppc" },
+    { codigo: "AE105", tipo: "ppc" },
+  ],
+  AE217: [
+    { codigo: "AE103", tipo: "ppc" },
+    { codigo: "AE105", tipo: "ppc" },
+  ],
 };

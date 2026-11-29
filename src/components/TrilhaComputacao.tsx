@@ -196,8 +196,10 @@ export function TrilhaComputacao({
       ),
     [sugestoes],
   );
-  const ehTransportes = curtoDaEngenharia(nomeEngenharia) === "Transportes";
-  const ramo = ehTransportes ? null : trilhaEspecializacao(especializacao);
+  const curto = curtoDaEngenharia(nomeEngenharia);
+  const ehComputacao = curto === "Computação";
+  // Ramos de aprofundamento existem só na Computação.
+  const ramo = ehComputacao ? trilhaEspecializacao(especializacao) : null;
   const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
   // Com um ramo escolhido, os cards Optativa I, II e III mostram a optativa do ramo.
   const vagaParaOptativa = useMemo(
@@ -247,8 +249,8 @@ export function TrilhaComputacao({
       .map(([p, ds]) => ({
         periodo: p,
         faixa: ((f) =>
-          // Em Transportes, 5º e 6º períodos formam uma só faixa: BICT + Núcleo Tecnológico.
-          f === "tecnologico" && curtoDaEngenharia(nomeEngenharia) === "Transportes" ? "misto" : f)(
+          // Fora da Computação, 5º e 6º períodos formam uma só faixa: BICT + Núcleo Tecnológico.
+          f === "tecnologico" && curtoDaEngenharia(nomeEngenharia) !== "Computação" ? "misto" : f)(
           faixaColuna(ds),
         ),
         // Só disciplinas com aula; TCC, estágio e atividades complementares não ocupam horário.
@@ -368,9 +370,9 @@ export function TrilhaComputacao({
     comum: "Núcleo comum (BICT)",
     tecnologico: `Núcleo Tecnológico (subnúcleo ${curtoDaEngenharia(nomeEngenharia)})`,
     misto:
-      curtoDaEngenharia(nomeEngenharia) === "Transportes"
-        ? "BICT + Núcleo Tecnológico (subnúcleo Transportes)"
-        : "BICT + Núcleo Tecnológico",
+      curtoDaEngenharia(nomeEngenharia) === "Computação"
+        ? "BICT + Núcleo Tecnológico"
+        : `BICT + Núcleo Tecnológico (subnúcleo ${curtoDaEngenharia(nomeEngenharia)})`,
     especifico: "Núcleo específico (2º ciclo)",
   };
 
@@ -799,12 +801,14 @@ export function TrilhaComputacao({
             </span>
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {ehTransportes
+            {curto === "Transportes"
               ? "Optativas sugeridas pelo PPC de Transportes (Tab. 08), por área de concentração. O PPC não informa carga horária: cada uma conta 60 h, a carga de uma vaga. A oferta depende de professores, e o PPC aceita optativas de outros cursos."
-              : "Optativas do PPC de Computação."}{" "}
+              : curto === "Aeroespacial"
+                ? "Optativas sugeridas pelo PPC da Aeroespacial (Tab. 06), com a carga indicada no PPC. A coordenação indica as ofertadas a cada semestre, e o PPC aceita optativas de outras engenharias ou da pós-graduação, com aprovação do colegiado."
+                : "Optativas do PPC de Computação."}{" "}
             Cada optativa aprovada ou em curso preenche uma das vagas genéricas Optativa I, II e
             III.{" "}
-            {ehTransportes
+            {!ehComputacao
               ? ""
               : ramo
                 ? "As 3 optativas do ramo escolhido no passo 2.1 aparecem primeiro e são sugeridas no lugar das vagas genéricas."

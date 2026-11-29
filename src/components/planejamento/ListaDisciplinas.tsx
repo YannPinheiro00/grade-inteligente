@@ -42,6 +42,7 @@ const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>([
   "especifico",
   "optativa-computacao",
   "optativa-transportes",
+  "optativa-aeroespacial",
 ]);
 
 type Secao = "bict" | "engenharia";

@@ -56,7 +56,8 @@ function Index() {
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
   /** Engenharias com trilha visual (PPC do 2º ciclo cadastrado). */
-  const temTrilha = engenharia === "computacao" || engenharia === "transportes";
+  const temTrilha =
+    engenharia === "computacao" || engenharia === "transportes" || engenharia === "aeroespacial";
   // Sem histórico importado nem disciplina marcada, nada é sugerido.
   const sugestoes = plano.semHistorico ? [] : resultado.grade;
   const irParaResultado = rolarParaResultado;
@@ -202,8 +203,8 @@ function Index() {
 
             <Step n={3} title="Seu histórico de disciplinas">
               <p className="mb-3 text-sm text-muted-foreground">
-                PPC BICT 2017{engAtual?.temPPC ? " e PPC de Computação" : ""} · {cursadas.length}{" "}
-                componentes
+                PPC BICT 2017{engAtual?.temPPC ? ` e PPC de ${engAtual.curto}` : ""} ·{" "}
+                {cursadas.length} componentes
               </p>
               <ImportarHistorico
                 disciplinas={cursadas}
@@ -223,8 +224,8 @@ function Index() {
               ) : (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
                   <span>
-                    A trilha visual está disponível para Engenharia de Computação e Engenharia de
-                    Transportes (UFMA).
+                    A trilha visual está disponível para as Engenharias de Computação, de
+                    Transportes e Aeroespacial (UFMA).
                   </span>
                   <div className="flex flex-wrap gap-2">
                     <Button

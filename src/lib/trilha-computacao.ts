@@ -98,6 +98,8 @@ export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
     ELETIVAS_COMPUTACAO.has(d.codigo) ||
     // Formativa própria de uma engenharia (ex.: Geologia e Ecologia em Transportes).
     (d.grupo === "formativo" && d.engenharias !== "bict") ||
+    // Formativa do BICT exigida pela engenharia escolhida (ex.: Fenômenos Térmicos na Aeroespacial).
+    (d.grupo === "formativo" && !d.optativa) ||
     d.trilhaEm?.includes("computacao")
   ) {
     return "computacao-no-bict";

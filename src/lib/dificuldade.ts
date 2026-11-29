@@ -197,6 +197,42 @@ export const DIFICULDADE: Record<string, Entrada> = {
   TR301: ["moderada", M.aberta], // Optativa I (Transportes)
   TR302: ["moderada", M.aberta], // Optativa II (Transportes)
   TR303: ["moderada", M.aberta], // Optativa III (Transportes)
+  // ── Engenharia Aeroespacial (mesmo critério: matemática pesada, física moderada).
+  AE101: ["pesada", M.teoriaAvancada], // Introdução a Sinais e Sistemas Lineares
+  AE102: ["moderada", M.tecnica], // Instrumentação
+  AE103: ["moderada", M.quimica], // Combustíveis Avançados
+  AE104: ["moderada", M.fisica], // Introdução à Mecânica Orbital
+  AE105: ["moderada", M.fisica], // Mecânica dos Fluidos II
+  AE106: ["moderada", M.tecnica], // Eletrônica Aplicada
+  AE107: ["pesada", M.teoriaAvancada], // Engenharia de Controle
+  AE108: ["moderada", M.programacao], // Inteligência Artificial
+  AE109: ["moderada", M.laboratorio], // Laboratório de Eletrônica Aplicada
+  AE110: ["moderada", M.tecnica], // Circuitos Digitais
+  AE111: ["moderada", M.tecnica], // Introdução à Telemetria Aeroespacial
+  AE112: ["leve", M.humanas], // Governança e Cidadania
+  AE201: ["leve", M.humanas], // Tópicos de Operações em Centros Espaciais
+  AE202: ["moderada", M.sistemas], // Arquitetura de Computadores
+  AE203: ["pesada", M.teoriaAvancada], // Processamento Digital de Sinais
+  AE204: ["moderada", M.tecnica], // Materiais de Uso Aeroespacial
+  AE205: ["leve", M.laboratorio], // Laboratório de Circuitos Digitais
+  AE206: ["leve", M.laboratorio], // Laboratório de Controle
+  AE207: ["moderada", M.sistemas], // Sistemas Embarcados
+  AE208: ["moderada", M.tecnica], // Introdução à Tecnologia de Foguetes
+  AE209: ["moderada", M.tecnica], // Automação de Sistemas
+  AE210: ["leve", M.humanas], // Planejamento Estratégico
+  AE211: ["leve", M.humanas], // Logística
+  AE212: ["moderada", M.fisica], // Princípios de Aerodinâmica
+  AE213: ["leve", M.humanas], // Governança de Tecnologia da Informação
+  AE214: ["moderada", M.sistemas], // Projeto de Satélite
+  AE215: ["leve", M.humanas], // Negociação e Processo Decisório
+  AE216: ["pesada", M.matematica], // Fluidodinâmica Computacional
+  AE217: ["moderada", M.fisica], // Introdução a Sistemas Propulsivos
+  AE221: ["leve", M.atividade], // Trabalho de Conclusão de Curso (Aeroespacial)
+  AE222: ["leve", M.atividade], // Estágio Supervisionado (Aeroespacial)
+  AE223: ["leve", M.atividade], // Atividades Complementares (Aeroespacial)
+  AE301: ["moderada", M.aberta], // Optativa I (Aeroespacial)
+  AE302: ["moderada", M.aberta], // Optativa II (Aeroespacial)
+  AE303: ["moderada", M.aberta], // Optativa III (Aeroespacial)
 };
 
 export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {

@@ -871,3 +871,59 @@ describe("Engenharia de Transportes (PPC Transportes)", () => {
     expect(r.grade.every((s) => s.disciplina.codigo.startsWith("TR"))).toBe(true);
   });
 });
+
+describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
+  const cur = curriculo("aeroespacial");
+  const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  const obrig = cur.filter((d) => !d.optativa);
+
+  it("soma as 3.880 h do PPC (Tab. 04): 2.400 h de BICT + 1.480 h de 2º ciclo", () => {
+    expect(ch(obrig)).toBe(3880);
+    const bict = obrig.filter((d) => d.grupo !== "especifico");
+    expect(ch(bict)).toBe(2400);
+  });
+  it("formativo de 330 h com as seis disciplinas da Tab. 01", () => {
+    const f = obrig.filter((d) => d.grupo === "formativo");
+    expect(ch(f)).toBe(330);
+    expect(f.map((d) => d.codigo).sort()).toEqual(
+      ["BF008", "BF009", "BF010", "BF011", "BF016", "TR003"].sort(),
+    );
+    // Demais formativas viram eletivas (ex.: AED I, Físico-química).
+    expect(cur.find((d) => d.codigo === "BF013")?.optativa).toBe(true);
+    expect(cur.find((d) => d.codigo === "BF007")?.optativa).toBe(true);
+    // Na trilha, as formativas exigidas aparecem como obrigatórias da engenharia cursadas no BICT.
+    const ft = cur.find((d) => d.codigo === "BF016");
+    expect(ft && categoriaTrilha(ft)).toBe("computacao-no-bict");
+  });
+  it("núcleo tecnológico de 720 h (Tab. 02), com Laboratório de Programação do BICT no 5º", () => {
+    const t = obrig.filter((d) => d.grupo === "tecnologico");
+    expect(ch(t)).toBe(720);
+    const lab = cur.find((d) => d.codigo === "BF012");
+    expect(lab?.grupo).toBe("tecnologico");
+    expect(lab && periodoDisciplina(lab, "matutino")).toBe(5);
+  });
+  it("2º ciclo: 1.020 h de disciplinas + 180 h de optativas + estágio, TCC e atividades", () => {
+    const ciclo2 = obrig.filter((d) => d.grupo === "especifico");
+    expect(ch(ciclo2)).toBe(1480);
+    const disciplinas = ciclo2.filter((d) => d.creditos > 0 && !d.vagaOptativa);
+    expect(ch(disciplinas)).toBe(1020);
+    expect(ch(ciclo2.filter((d) => d.vagaOptativa))).toBe(180);
+    // Direito Administrativo, formativa eletiva do BICT, é obrigatória no 7º período.
+    const dir = cur.find((d) => d.codigo === "BF003");
+    expect(dir?.optativa).toBe(false);
+    expect(dir && periodoDisciplina(dir, "matutino")).toBe(7);
+  });
+  it("as 23 optativas sugeridas (Tab. 06) preenchem as vagas", () => {
+    expect(cur.filter(ehOpcaoDeOptativa)).toHaveLength(23);
+    const st = preencherVagasOptativas({ AE403: "aprovada" }, "aeroespacial", {
+      aprovada: "aprovada",
+      cursando: "cursando",
+      pendente: "pendente",
+    });
+    expect(st["AE301"]).toBe("aprovada");
+  });
+  it("não traz disciplinas próprias da Computação nem de Transportes, exceto Resistência dos Materiais", () => {
+    expect(cur.some((d) => /^(CT|CE|CO)\d/.test(d.codigo))).toBe(false);
+    expect(cur.filter((d) => d.codigo.startsWith("TR")).map((d) => d.codigo)).toEqual(["TR003"]);
+  });
+});
