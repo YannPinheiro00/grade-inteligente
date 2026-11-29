@@ -9,7 +9,8 @@
  *  - moderada: físicas (inclusive mecânicas e eletromagnetismo), químicas, conteúdo técnico com
  *    cálculo ou programação e disciplinas de sistemas com projeto;
  *  - leve: leitura, escrita, gestão, humanidades, laboratórios curtos e atividades.
- * Reprovação anterior do aluno sobe um nível, e o aluno pode corrigir cada uma manualmente.
+ * Reprovação anterior faz uma leve virar moderada (nunca pesada), e o aluno pode corrigir cada uma
+ * manualmente.
  */
 
 export type NivelDificuldade = "leve" | "moderada" | "pesada";
@@ -169,7 +170,11 @@ export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {
 };
 
 const ORDEM: NivelDificuldade[] = ["leve", "moderada", "pesada"];
-/** Um nível acima (pesada continua pesada). */
-export function subirNivel(n: NivelDificuldade): NivelDificuldade {
-  return ORDEM[Math.min(ORDEM.indexOf(n) + 1, ORDEM.length - 1)]!;
+/**
+ * Ajuste por reprovação anterior: sobe um nível, mas no máximo até moderada. Assim a reprovação
+ * não transforma uma disciplina em pesada, nem a tira da sugestão pelo limite de pesadas.
+ */
+export function subirNivelPorReprovacao(n: NivelDificuldade): NivelDificuldade {
+  const max = ORDEM.indexOf("moderada");
+  return ORDEM[Math.max(ORDEM.indexOf(n), Math.min(ORDEM.indexOf(n) + 1, max))]!;
 }

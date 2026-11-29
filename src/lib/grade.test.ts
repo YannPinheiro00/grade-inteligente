@@ -549,12 +549,33 @@ describe("limite de disciplinas pesadas", () => {
       "moderada",
     );
   });
-  it("reprovação anterior sobe um nível", () => {
+  it("reprovação anterior sobe um nível, mas só até moderada", () => {
     const es = DISCIPLINAS.find((d) => d.nome === "Engenharia de Software")!;
     const bd = DISCIPLINAS.find((d) => d.nome === "Banco de Dados")!;
     expect(avaliarDificuldade(es).nivel).toBe("leve");
     expect(avaliarDificuldade(es, { reprovadas: new Set([es.codigo]) }).nivel).toBe("moderada");
-    expect(avaliarDificuldade(bd, { reprovadas: new Set([bd.codigo]) }).nivel).toBe("pesada");
+    expect(avaliarDificuldade(bd, { reprovadas: new Set([bd.codigo]) }).nivel).toBe("moderada");
+    const calc = DISCIPLINAS.find((d) => d.nome === "Cálculo Diferencial")!;
+    expect(avaliarDificuldade(calc, { reprovadas: new Set([calc.codigo]) }).nivel).toBe("pesada");
+  });
+  it("reprovada moderada não vira pesada nem sai da sugestão pelo limite de pesadas", () => {
+    const cur = curriculo("computacao");
+    const ate3 = cur
+      .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") <= 3)
+      .map((d) => d.codigo)
+      .filter((c) => !["BF007", "BC018", "CT001"].includes(c));
+    const r = calcularGrade({
+      ...base,
+      periodo: null,
+      aprovadas: ate3,
+      reprovadas: ["BF007", "BC018"],
+      maxPesadas: 2,
+      maxCreditos: 26,
+    });
+    const fq = r.grade.find((s) => s.disciplina.codigo === "BF007");
+    expect(fq).toBeDefined();
+    expect(fq?.dificuldade.nivel).toBe("moderada");
+    expect(fq?.dificuldade.motivos).toContain("você já reprovou");
   });
   it("revisão: casos que a regra antiga errava", () => {
     const nivel = (nome: string) =>

@@ -290,7 +290,8 @@ function Index() {
                     controle, linguagens formais, compiladores). Moderadas: físicas, químicas,
                     conteúdo técnico com cálculo ou programação e disciplinas de sistemas com
                     projeto. Leves: leitura, escrita, gestão, laboratórios curtos e atividades. Se
-                    você já reprovou numa disciplina, ela sobe um nível.
+                    você já reprovou numa disciplina leve, ela passa a moderada; a reprovação
+                    sozinha nunca torna uma disciplina pesada.
                   </p>
                   <p className="mt-2">
                     Só as pesadas contam no limite acima. Você pode corrigir a classificação em cada

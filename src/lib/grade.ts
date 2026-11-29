@@ -1,4 +1,9 @@
-import { DIFICULDADE, ROTULO_NIVEL, subirNivel, type NivelDificuldade } from "./dificuldade";
+import {
+  DIFICULDADE,
+  ROTULO_NIVEL,
+  subirNivelPorReprovacao,
+  type NivelDificuldade,
+} from "./dificuldade";
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 import { CATALOGO_PPC } from "./catalogo-ppc";
 
@@ -309,7 +314,8 @@ export function profundidadeBase(codigo: string, visitando = new Set<string>()):
 
 /**
  * Dificuldade da disciplina em três níveis: a classificação revisada de `dificuldade.ts`
- * (ou a estimativa de reserva), um nível acima se o aluno já reprovou, ou o nível que o aluno marcou.
+ * (ou a estimativa de reserva), subindo de leve para moderada se o aluno já reprovou (nunca para
+ * pesada), ou o nível que o aluno marcou.
  */
 export function avaliarDificuldade(
   d: Disciplina,
@@ -349,7 +355,7 @@ export function avaliarDificuldade(
     nivel = pontos >= 2 ? "pesada" : pontos === 1 ? "moderada" : "leve";
   }
   if (ctx.reprovadas?.has(d.codigo)) {
-    nivel = subirNivel(nivel);
+    nivel = subirNivelPorReprovacao(nivel);
     motivos.push("você já reprovou");
   }
   return { nivel, pesada: nivel === "pesada", motivos, ajustada: false };
