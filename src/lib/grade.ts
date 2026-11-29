@@ -221,8 +221,8 @@ const BICT_NA_AEROESPACIAL: Record<
  * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, Governança e
  * Cidadania (a mais leve) foi puxada para o 4º e Laboratório de Programação para o 5º; Mecânica
  * Orbital (30 h) fica no 6º, junto com o TCC do BICT, e o 7º, com as atividades do BICT, tem 5
- * disciplinas. Cada período do 4º ao 7º tem uma só disciplina pesada, e toda base aconselhada fica
- * num período anterior.
+ * disciplinas. Do 4º ao 7º há uma disciplina pesada por período, exceto o 6º (Sinais e Sistemas e
+ * Mecânica Orbital), e toda base aconselhada fica num período anterior.
  */
 const NOTURNO_AEROESPACIAL: Record<string, number> = {
   TR003: 4, // Resistência dos Materiais I

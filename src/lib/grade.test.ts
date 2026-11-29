@@ -953,8 +953,9 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
     // 6º (com Mecânica Orbital, de 30 h) e 7º já têm TCC e atividades do BICT.
     expect(qtd.get(6)).toBe(6);
     expect(qtd.get(7)).toBe(5);
-    for (const p of [4, 5, 6, 7])
-      expect(pesadas.get(p) ?? 0, `${p}º período`).toBeLessThanOrEqual(1);
+    // Uma pesada por período; o 6º tem duas (Sinais e Sistemas e Mecânica Orbital, mantida no 6º).
+    for (const p of [4, 5, 7]) expect(pesadas.get(p) ?? 0, `${p}º período`).toBeLessThanOrEqual(1);
+    expect(pesadas.get(6)).toBe(2);
   });
   it("não traz disciplinas próprias da Computação nem de Transportes, exceto Resistência dos Materiais", () => {
     expect(cur.some((d) => /^(CT|CE|CO)\d/.test(d.codigo))).toBe(false);
