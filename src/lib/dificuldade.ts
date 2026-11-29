@@ -201,7 +201,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   AE101: ["pesada", M.teoriaAvancada], // Introdução a Sinais e Sistemas Lineares
   AE102: ["moderada", M.tecnica], // Instrumentação
   AE103: ["moderada", M.quimica], // Combustíveis Avançados
-  AE104: ["moderada", M.fisica], // Introdução à Mecânica Orbital
+  AE104: ["pesada", M.teoriaAvancada], // Introdução à Mecânica Orbital (pesada, a pedido do autor)
   AE105: ["moderada", M.fisica], // Mecânica dos Fluidos II
   AE106: ["moderada", M.tecnica], // Eletrônica Aplicada
   AE107: ["pesada", M.teoriaAvancada], // Engenharia de Controle
