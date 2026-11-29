@@ -59,8 +59,8 @@ export function ResultadoGrade({
           {r.grade.length} disciplinas · {r.creditos} créditos
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          {r.pesadas} {r.pesadas === 1 ? "pesada" : "pesadas"} · referência: {r.periodoReferencia}º
-          período{r.periodoEstimado ? " (estimado pelo histórico)" : ""}
+          {r.pesadas} {r.pesadas === 1 ? "pesada" : "pesadas"} ·{" "}
+          {r.periodoAlvo ? `para o ${r.periodoAlvo}º período` : "para o próximo semestre"}
         </p>
         {r.grade.length > 0 && (
           <p className="mt-2 rounded-md border bg-muted/50 px-3 py-2 text-sm">

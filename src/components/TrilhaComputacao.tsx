@@ -32,6 +32,8 @@ interface Props {
   periodoAtual: number;
   /** O período não foi informado: `periodoAtual` é a estimativa pelo histórico. */
   periodoEstimado?: boolean;
+  /** Período para o qual a sugestão é feita (o seguinte ao atual); `null` se não informado. */
+  periodoAlvo?: number | null;
   status: Record<string, StatusDisciplina>;
   /** Tentativas lidas do histórico, por disciplina. */
   tentativas?: Record<string, TentativaResumo[]>;
@@ -123,6 +125,7 @@ export function TrilhaComputacao({
   turnoCurso,
   periodoAtual,
   periodoEstimado = false,
+  periodoAlvo = null,
   status,
   tentativas = {},
   ajustesDificuldade,
@@ -673,7 +676,7 @@ export function TrilhaComputacao({
       {(sugestoes.length > 0 || rodapeSugestao) && (
         <div className="mt-4 rounded-lg border bg-card p-3.5">
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-trilha-sugerida">
-            Sugestão para o {periodoAtual}º período{periodoEstimado ? " (estimado)" : ""} ·{" "}
+            Sugestão para {periodoAlvo ? `o ${periodoAlvo}º período` : "o próximo semestre"} ·{" "}
             {sugestoes.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0)} h
           </p>
           <ol className="mt-2.5 grid gap-2 sm:grid-cols-2">

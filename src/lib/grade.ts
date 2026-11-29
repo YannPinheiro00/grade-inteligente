@@ -428,8 +428,14 @@ export interface Resultado {
   aulasPorTurno: Record<Turno, number>;
   precisaCoordenacao: boolean;
   /** Período usado como referência (o informado ou o estimado pelo histórico). */
+  /**
+   * Âncora interna da prioridade: o período para o qual a sugestão é feita. Com o período informado
+   * é o seguinte ao atual; sem ele, é uma referência pelo histórico que não é mostrada como número.
+   */
   periodoReferencia: number;
   periodoEstimado: boolean;
+  /** Período da sugestão (o seguinte ao atual); `null` quando o aluno não informou o período. */
+  periodoAlvo: number | null;
   pesadas: number;
 }
 
@@ -463,7 +469,10 @@ export function calcularGrade(p: Perfil): Resultado {
   const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
   const horasFaltando = horasEletivasFaltando(p.engenharia, concluidas);
   const periodoEstimado = p.periodo == null;
-  const periodoRef = p.periodo ?? estimarPeriodo(p.engenharia, turnoCurso, concluidas);
+  // A sugestão é sempre para o semestre seguinte: período atual + 1. Sem o período informado, usa
+  // só uma referência interna pelo histórico; as pendências mais antigas vêm primeiro de todo modo.
+  const periodoAlvo = p.periodo == null ? null : p.periodo + 1;
+  const periodoRef = periodoAlvo ?? estimarPeriodo(p.engenharia, turnoCurso, concluidas);
   // Sugestões só nos turnos livres do aluno. O turno previsto no PPC não bloqueia: aluno do noturno
   // pode cursar de dia e vice-versa, e a oferta real só se conhece na matrícula. O aluno informa a
   // oferta em cada disciplina; o turno previsto no PPC só serve de preferência.
@@ -523,13 +532,16 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade += 100;
       motivo = "Reprovada — refazer o quanto antes";
     } else if (periodo < periodoRef) {
-      prioridade += 60;
+      // Quanto mais antiga a pendência, mais cedo ela entra.
+      prioridade += 60 + (periodoRef - periodo) * 5;
       motivo = periodoEstimado
         ? `Pendente do ${periodo}º período`
         : `Atrasada (${periodo}º período)`;
     } else if (periodo === periodoRef) {
       prioridade += 40;
-      motivo = periodoEstimado ? `Próxima etapa (${periodo}º período)` : "Do seu período atual";
+      motivo = periodoEstimado
+        ? `Próxima etapa (${periodo}º período)`
+        : `Do ${periodo}º período, o seguinte ao seu`;
     } else {
       prioridade += 10;
       motivo = "Adiantamento do próximo período";
@@ -611,6 +623,7 @@ export function calcularGrade(p: Perfil): Resultado {
     precisaCoordenacao: creditos > LIMITE_CR_UFMA,
     periodoReferencia: periodoRef,
     periodoEstimado,
+    periodoAlvo,
     pesadas,
   };
 }

@@ -87,8 +87,8 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
           k="Período"
           v={
             plano.periodo === null
-              ? `${plano.resultado.periodoReferencia}º (estimado)`
-              : `${plano.periodo}º`
+              ? "Não informado"
+              : `${plano.periodo}º (sugestão para o ${plano.periodo + 1}º)`
           }
         />
         <Row

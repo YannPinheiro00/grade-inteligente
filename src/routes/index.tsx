@@ -105,11 +105,17 @@ function Index() {
                   Prefiro não informar
                 </Chip>
               </div>
+              {periodo !== null && (
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Marque o período que você está cursando agora. As sugestões são para o seguinte (
+                  {periodo + 1}º), começando pelas reprovadas e pendências mais antigas.
+                </p>
+              )}
               {periodo === null && (
                 <p className="mt-3 rounded-md bg-muted px-3 py-2 text-xs" role="status">
-                  Pelo histórico marcado no passo 3, você está por volta do{" "}
-                  <strong>{resultado.periodoReferencia}º período</strong>. A grade parte das
-                  disciplinas que você já cursou e respeita seus horários e créditos.
+                  Sem o período informado, a sugestão parte do que falta no seu histórico: primeiro
+                  as reprovadas e as pendências mais antigas, depois as seguintes, respeitando seus
+                  horários e créditos.
                   {plano.aprovadas.length + plano.cursando.length === 0 &&
                     " Sem histórico marcado, a sugestão começa pelo 1º período."}
                 </p>
@@ -315,8 +321,9 @@ function Index() {
             <TrilhaComputacao
               disciplinas={cursadas}
               turnoCurso={turnoCurso}
-              periodoAtual={resultado.periodoReferencia}
+              periodoAtual={periodo ?? Math.max(1, resultado.periodoReferencia - 1)}
               periodoEstimado={resultado.periodoEstimado}
+              periodoAlvo={resultado.periodoAlvo}
               status={status}
               tentativas={plano.tentativas}
               ajustesDificuldade={ajustesDificuldade}
@@ -367,8 +374,10 @@ function Index() {
                 : `${resultado.grade.length} disciplinas · ${resultado.creditos} créditos`}
             </span>
             <span className="text-muted-foreground">
-              {resultado.periodoReferencia}º período{periodo === null ? " (estimado)" : ""} ·
-              previsão: {progresso.semestres} sem.
+              {resultado.periodoAlvo
+                ? `para o ${resultado.periodoAlvo}º período`
+                : "próximo semestre"}{" "}
+              · previsão: {progresso.semestres} sem.
             </span>
           </p>
           <BotaoGerar onClick={irParaResultado} className="w-auto shrink-0 px-5" />
