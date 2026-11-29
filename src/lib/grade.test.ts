@@ -173,10 +173,9 @@ describe("catálogo dos PPCs anexados", () => {
     expect(cat("CE001")).toBe("engenharia-computacao");
     expect(cat("OP001")).toBe("engenharia-computacao");
     for (const c of ["BC024", "BC025", "CE016", "CE018"]) expect(cat(c), c).toBe("atividade");
-    // Química Orgânica e Biotecnologia é obrigatória para a Computação (núcleo comum do PPC de 2015).
-    expect(cat("BF006")).toBe("computacao-no-bict");
-    expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(false);
-    expect(curriculo("transportes").find((d) => d.codigo === "BF006")?.optativa).toBe(true);
+    // Química Orgânica e Biotecnologia é apenas optativa e fica fora da trilha.
+    expect(cat("BF006")).toBe("optativa");
+    expect(cur.find((d) => d.codigo === "BF006")?.optativa).toBe(true);
     // As eletivas da trilha entram no percurso da Computação, mas não em outras engenharias.
     expect(cur.find((d) => d.codigo === "BF007")?.optativa).toBe(false);
     expect(curriculo("civil").find((d) => d.codigo === "BF007")?.optativa).toBe(true);
@@ -203,13 +202,6 @@ describe("catálogo dos PPCs anexados", () => {
     );
     expect(ds).toHaveLength(11);
     expect(ds.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(720);
-  });
-  it("Computação soma 4.000 h: PPC de 3.910 h ajustado ao BICT 2017 (+60 no núcleo comum, +30 de Lab. de Programação)", () => {
-    const obrig = curriculo("computacao").filter((d) => !d.optativa);
-    expect(obrig.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(4000);
-    expect(
-      obrig.filter((d) => d.grupo === "formativo").reduce((n, d) => n + (d.cargaHoraria ?? 0), 0),
-    ).toBe(420);
   });
   it("Computação soma 3.940 h: PPC de 3.910 h ajustado ao BICT 2017 (+60 no núcleo comum, −30 nas formativas)", () => {
     const obrig = curriculo("computacao").filter((d) => !d.optativa);
