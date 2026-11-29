@@ -765,8 +765,10 @@ export function TrilhaComputacao({
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Optativas do PPC de Computação. Cada optativa aprovada ou em curso preenche uma das
-            vagas genéricas do 10º período. Se quiser, escolha um ramo de aprofundamento: as 3
-            optativas dele passam a ser sugeridas no lugar das vagas genéricas.
+            vagas genéricas do 10º período.{" "}
+            {ramo
+              ? "As 3 optativas do ramo escolhido no passo 2.1 aparecem primeiro e são sugeridas no lugar das vagas genéricas."
+              : "Escolha um ramo de aprofundamento no passo 2.1 para receber sugestões específicas."}
           </p>
           {onEscolherEspecializacao && (
             <div className="mt-3">

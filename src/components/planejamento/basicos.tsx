@@ -12,7 +12,15 @@ import {
   type Turno,
 } from "@/lib/grade";
 
-export function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+export function Step({
+  n,
+  title,
+  children,
+}: {
+  n: number | string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <section className="min-w-0 rounded-xl border bg-card p-4 shadow-card sm:p-6">
       <div className="mb-4 flex items-center gap-3">
@@ -30,16 +38,19 @@ export function Chip({
   active,
   onClick,
   children,
+  disabled = false,
 }: {
   active: boolean;
   onClick: () => void;
   children: ReactNode;
+  disabled?: boolean;
 }) {
   return (
     <Button
       variant="outline"
       type="button"
       aria-pressed={active}
+      disabled={disabled}
       onClick={onClick}
       className={`h-auto flex-col items-start justify-start gap-0.5 whitespace-normal rounded-lg border px-4 py-2.5 text-left text-sm transition ${active ? "border-primary bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground" : "bg-background hover:border-primary/50"}`}
     >

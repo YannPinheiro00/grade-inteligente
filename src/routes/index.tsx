@@ -1,3 +1,4 @@
+import { TRILHAS_ESPECIALIZACAO } from "@/lib/trilhas-especializacao";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   DISPONIBILIDADES,
@@ -167,6 +168,41 @@ function Index() {
               )}
             </Step>
 
+            <Step n="2.1" title="Ramo de aprofundamento (opcional)">
+              <p className="mb-3 text-sm text-muted-foreground">
+                {engenharia === "computacao"
+                  ? "Escolha um ramo para receber sugestões específicas para as Optativas I, II e III do 10º período. Sem ramo, elas continuam genéricas."
+                  : "Disponível só para Engenharia de Computação: selecione-a no passo 2 para escolher um ramo."}
+              </p>
+              <fieldset
+                disabled={engenharia !== "computacao"}
+                className={`grid gap-2 sm:grid-cols-2 ${engenharia !== "computacao" ? "opacity-50" : ""}`}
+              >
+                <legend className="sr-only">Ramo de aprofundamento</legend>
+                <Chip
+                  active={plano.especializacao === null}
+                  disabled={engenharia !== "computacao"}
+                  onClick={() => plano.setEspecializacao(null)}
+                >
+                  <span className="block font-medium">Nenhum</span>
+                  <span className="text-xs opacity-75">Optativas I, II e III genéricas</span>
+                </Chip>
+                {TRILHAS_ESPECIALIZACAO.map((t) => (
+                  <Chip
+                    key={t.id}
+                    active={plano.especializacao === t.id}
+                    disabled={engenharia !== "computacao"}
+                    onClick={() => plano.setEspecializacao(t.id)}
+                  >
+                    <span className="block font-medium">{t.nome}</span>
+                    <span className="text-xs opacity-75">
+                      {t.posicao}ª área na pesquisa: {t.area}
+                    </span>
+                  </Chip>
+                ))}
+              </fieldset>
+            </Step>
+
             <Step n={3} title="Seu histórico de disciplinas">
               <p className="mb-3 text-sm text-muted-foreground">
                 PPC BICT 2017{engAtual?.temPPC ? " e PPC de Computação" : ""} · {cursadas.length}{" "}
@@ -327,7 +363,6 @@ function Index() {
               periodoEstimado={resultado.periodoEstimado}
               periodoAlvo={resultado.periodoAlvo}
               especializacao={plano.especializacao}
-              onEscolherEspecializacao={plano.setEspecializacao}
               status={status}
               tentativas={plano.tentativas}
               observacoes={plano.observacoes}
