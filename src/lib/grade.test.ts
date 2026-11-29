@@ -1,3 +1,4 @@
+/** Testes do motor do planejamento (grade.ts), do catálogo e das regras de cada percurso. */
 import {
   BASES_OPTATIVAS,
   TRILHAS_ESPECIALIZACAO,
@@ -26,6 +27,7 @@ import {
 import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-formativa";
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 
+/** Perfil básico usado como ponto de partida nos testes. */
 const base = {
   periodo: 2,
   engenharia: "computacao" as const,
@@ -35,6 +37,7 @@ const base = {
   maxCreditos: 30,
 };
 
+// Motor de sugestão: prioridades, turnos, créditos e eletivas.
 describe("calcularGrade", () => {
   it("prioriza disciplinas reprovadas", () => {
     const r = calcularGrade({ ...base, reprovadas: ["BC001"] });
@@ -153,6 +156,7 @@ describe("calcularGrade", () => {
   });
 });
 
+// Catálogo: cargas horárias e totais conferidos com os PPCs, e matriz do noturno.
 describe("catálogo dos PPCs anexados", () => {
   it("inclui os 23 componentes comuns e as 1200 horas do BICT", () => {
     const comum = DISCIPLINAS.filter(
@@ -291,6 +295,7 @@ describe("catálogo dos PPCs anexados", () => {
   });
 });
 
+// Previsão de formatura com parte do curso concluída.
 describe("progresso parcial", () => {
   it("contabiliza os cinco cálculos obrigatórios do BICT", () => {
     expect(
@@ -341,6 +346,7 @@ describe("progresso parcial", () => {
   });
 });
 
+// Limites da UFMA (créditos por semestre e aulas por turno).
 describe("regras UFMA", () => {
   it("limite padrão de 26 CR e aviso acima disso", async () => {
     const { LIMITE_CR_UFMA } = await import("./grade");
@@ -353,6 +359,7 @@ describe("regras UFMA", () => {
   });
 });
 
+// Ordem da lista de disciplinas por período e nome.
 describe("ordenação do hall por período", () => {
   it("lista do 1º ao último período, não em ordem alfabética", () => {
     const cur = curriculo("computacao");
@@ -381,6 +388,7 @@ describe("ordenação do hall por período", () => {
   });
 });
 
+// Categorias e ligações do fluxograma da Computação.
 describe("trilha visual de Engenharia da Computação", () => {
   it("gera ligações de base aconselhada apenas a partir do 2º período", () => {
     const cur = curriculo("computacao");
@@ -397,6 +405,7 @@ describe("trilha visual de Engenharia da Computação", () => {
   });
 });
 
+// Casos que motivaram correções no motor (regressões).
 describe("cenários do diagnóstico (motor corrigido)", () => {
   const obrigatoriasAntes = (p: number, turno: "matutino" | "noturno") =>
     curriculo("computacao")
@@ -518,6 +527,7 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
   });
 });
 
+// Previsão de formatura com TCC, estágio e atividades pendentes.
 describe("previsão de formatura (corrigida)", () => {
   it("TCC, estágio e atividades complementares pendentes mantêm o curso em aberto", () => {
     const tudoMenosZeroCredito = curriculo("computacao")
@@ -529,6 +539,7 @@ describe("previsão de formatura (corrigida)", () => {
   });
 });
 
+// Sugestão quando o aluno não informa o período (estimado pelo histórico).
 describe("período não informado", () => {
   const obrigatoriasAntes = (p: number) =>
     curriculo("computacao")
@@ -567,6 +578,7 @@ describe("período não informado", () => {
   });
 });
 
+// Limite de pesadas por semestre, ajustes do aluno e efeito das reprovações.
 describe("limite de disciplinas pesadas", () => {
   it("não passa do limite e explica o que foi adiado", () => {
     const r = calcularGrade({
@@ -666,6 +678,7 @@ describe("limite de disciplinas pesadas", () => {
   });
 });
 
+// Situações vindas do histórico (a confirmar, reprovações anteriores).
 describe("histórico importado no motor", () => {
   it("disciplina a confirmar continua elegível e vem sinalizada", () => {
     const r = calcularGrade({
@@ -701,6 +714,7 @@ describe("histórico importado no motor", () => {
   });
 });
 
+// A sugestão é sempre para o período seguinte ao informado.
 describe("sugestão para o período seguinte", () => {
   const cur = curriculo("computacao");
   const obrigDe = (n: number) =>
@@ -744,6 +758,7 @@ describe("sugestão para o período seguinte", () => {
   });
 });
 
+// Ramos de aprofundamento: optativas do ramo no lugar das vagas genéricas.
 describe("ramos de aprofundamento (Optativas I, II e III)", () => {
   const cur = curriculo("computacao");
   const ate9 = cur
@@ -807,6 +822,7 @@ describe("ramos de aprofundamento (Optativas I, II e III)", () => {
   });
 });
 
+// Qual optativa do ramo aparece em cada vaga do fluxograma.
 describe("nomes das vagas no fluxograma com ramo escolhido", () => {
   const vagas = ["OP001", "OP002", "OP003"];
   it("sem ramo, nenhuma vaga muda de nome", () => {
@@ -831,6 +847,7 @@ describe("nomes das vagas no fluxograma com ramo escolhido", () => {
   });
 });
 
+// Transportes: catálogo, cargas, optativas e noturno.
 describe("Engenharia de Transportes (PPC Transportes)", () => {
   const cur = curriculo("transportes");
   const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
@@ -915,6 +932,7 @@ describe("Engenharia de Transportes (PPC Transportes)", () => {
   });
 });
 
+// Aeroespacial: catálogo, cargas, optativas e noturno balanceado.
 describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
   const cur = curriculo("aeroespacial");
   const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
@@ -1005,6 +1023,7 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
   });
 });
 
+// Formação generalista: exigências do PPC do BICT e livre escolha.
 describe("formação generalista (só concluir o BICT)", () => {
   const cur = curriculo("bict");
   const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
@@ -1065,6 +1084,7 @@ describe("formação generalista (só concluir o BICT)", () => {
   });
 });
 
+// Civil, Mecânica e Ambiental e Sanitária: só o BICT com as formativas comuns.
 describe("engenharias sem PPC do 2º ciclo", () => {
   for (const eng of ["civil", "mecanica", "ambiental"] as const) {
     it(`${eng}: trilha com o núcleo comum e só as três formativas comuns, tudo no BICT`, () => {

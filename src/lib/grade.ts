@@ -1,3 +1,8 @@
+/**
+ * Motor do planejamento: tipos do domínio (disciplina, turno, percurso), currículo de cada
+ * percurso, exigências de horas, previsão de formatura, dificuldade e a grade sugerida para o
+ * próximo semestre. Os dados dos PPCs ficam em catalogo-ppc.ts; aqui ficam só as regras.
+ */
 import {
   DIFICULDADE,
   ROTULO_NIVEL,
@@ -7,23 +12,36 @@ import {
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 import { CATALOGO_PPC, REGRAS_ENGENHARIAS } from "./catalogo-ppc";
 
+/** Turno de uma aula. */
 export type Turno = "manha" | "tarde" | "noite";
+/** Turno de matrícula no BICT; define a matriz de períodos e a duração. */
 export type TurnoCurso = "matutino" | "noturno";
+/** Horários em que o aluno pode estudar (opções do passo 4). */
 export type Disponibilidade =
   "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
 /** "bict" = concluir só o BICT, na formação generalista (Núcleo Eletivo Generalista, PPC BICT p. 34). */
 export type Engenharia =
   "bict" | "civil" | "computacao" | "transportes" | "aeroespacial" | "ambiental" | "mecanica";
 
+/** Um componente curricular do catálogo. */
 export interface Disciplina {
+  /** Código local do projeto (ex.: BC001), não o código do SIGAA. */
   codigo: string;
+  /** Nome como está no PPC. */
   nome: string;
+  /** Período sugerido na matriz do matutino (e do noturno, se não houver periodoNoturno). */
   periodo: number;
+  /** Créditos pela matriz curricular (0 para TCC, estágio e atividades). */
   creditos: number;
+  /** Pré-requisitos formais (só quando o PPC define; o resto são bases aconselhadas). */
   preReq: string[];
+  /** Turnos em que o PPC prevê oferta. */
   turnos: Turno[];
+  /** "bict" = do BICT, comum a todos; senão, as engenharias a que a disciplina pertence. */
   engenharias: Engenharia[] | "bict";
+  /** Eletiva/optativa: não é obrigatória no percurso (curriculo() ajusta por percurso). */
   optativa?: boolean;
+  /** Núcleo do PPC a que a disciplina pertence. */
   grupo?:
     | "comum"
     | "formativo"
@@ -33,12 +51,18 @@ export interface Disciplina {
     | "optativa-computacao"
     | "optativa-transportes"
     | "optativa-aeroespacial";
+  /** Carga horária total, em horas. */
   cargaHoraria?: number;
+  /** Divisão dos créditos entre teoria e prática. */
   creditosTeoricos?: number;
   creditosPraticos?: number;
+  /** Período na matriz do noturno, quando difere do matutino. */
   periodoNoturno?: number;
+  /** Documento e página de onde o dado foi tirado. */
   fonte?: string;
+  /** Observação mostrada no noturno (ex.: oferta só em outro turno). */
   notaTurno?: string;
+  /** Requisitos definidos por norma do colegiado (ex.: TCC, estágio). */
   exigeNorma?: boolean;
   /** Códigos do componente no SIGAA/UFMA (observados em históricos). */
   codigosSigaa?: string[];
@@ -58,14 +82,17 @@ export interface Disciplina {
 /** Duração regular prevista para o BICT por turno de matrícula. */
 export const DURACAO_BICT: Record<TurnoCurso, number> = { matutino: 6, noturno: 7 };
 
-/** Semestres da trilha BICT + Engenharia da Computação (4 semestres de 2º ciclo após o BICT). */
+/** Semestres da trilha BICT + engenharia (4 semestres de 2º ciclo após o BICT). */
 export const DURACAO_TRILHA: Record<TurnoCurso, number> = { matutino: 10, noturno: 11 };
 /** Semestres da matriz para o percurso escolhido: só o BICT ou a trilha até a engenharia. */
 export function duracaoPercurso(eng: Engenharia, turno: TurnoCurso): number {
   return eng === "bict" ? DURACAO_BICT[turno] : DURACAO_TRILHA[turno];
 }
 
-/** `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT. */
+/**
+ * Percursos oferecidos no passo 2, na ordem da tela. `curto` é o nome abreviado usado em rótulos.
+ * `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT.
+ */
 export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC: boolean }[] = [
   { id: "computacao", nome: "Engenharia da Computação", curto: "Computação", temPPC: true },
   { id: "transportes", nome: "Engenharia de Transportes", curto: "Transportes", temPPC: true },
@@ -86,6 +113,7 @@ export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC:
   },
 ];
 
+/** Opções de disponibilidade, com os turnos livres de cada uma. */
 export const DISPONIBILIDADES: {
   id: Disponibilidade;
   nome: string;
@@ -118,7 +146,9 @@ export const DISPONIBILIDADES: {
 export const LIMITE_CR_UFMA = 26;
 /** Horários de 50 min por dia (Guia do Estudante UFMA), seg–sex. */
 export const HORARIOS_POR_DIA: Record<Turno, number> = { manha: 6, tarde: 6, noite: 4 };
+/** Dias de aula por semana (segunda a sexta). */
 export const DIAS_LETIVOS = 5;
+/** Aulas que cabem por semana em cada turno. */
 export const CAPACIDADE_TURNO: Record<Turno, number> = {
   manha: HORARIOS_POR_DIA.manha * DIAS_LETIVOS,
   tarde: HORARIOS_POR_DIA.tarde * DIAS_LETIVOS,
@@ -129,8 +159,10 @@ export function aulasSemanais(d: { cargaHoraria?: number; creditos: number }): n
   return d.cargaHoraria ? Math.ceil(d.cargaHoraria / 15) : d.creditos;
 }
 
+/** Todas as disciplinas do catálogo, de todos os percursos. */
 export const DISCIPLINAS: Disciplina[] = CATALOGO_PPC;
 
+/** Nome padrão de cada núcleo (rotulosGrupo adapta à engenharia escolhida). */
 export const GRUPO_LABEL = {
   comum: "BICT · Núcleo comum",
   formativo: "BICT · Núcleo formativo",
@@ -160,6 +192,7 @@ export function rotulosGrupo(nomeEngenharia?: string): Record<string, string> {
   };
 }
 
+/** Período da disciplina na matriz do turno de matrícula (o noturno tem matriz própria). */
 export function periodoDisciplina(d: Disciplina, turnoCurso: TurnoCurso): number {
   return turnoCurso === "noturno" ? (d.periodoNoturno ?? d.periodo) : d.periodo;
 }
@@ -174,7 +207,9 @@ export function ordenarPorPeriodo(lista: Disciplina[], turnoCurso: TurnoCurso): 
   });
 }
 
+/** Categorias das barras de progresso da previsão de formatura. */
 export type Categoria = "calculo" | "fisica" | "quimica" | "obrigatoria" | "optativa";
+/** Nome de cada categoria de progresso. */
 export const CATEGORIA_LABEL: Record<Categoria, string> = {
   calculo: "Cálculo",
   fisica: "Física",
@@ -183,6 +218,7 @@ export const CATEGORIA_LABEL: Record<Categoria, string> = {
   optativa: "Optativas",
 };
 
+/** Categoria de progresso de uma disciplina, pelo nome (cálculo, física, química…). */
 export function categoria(d: Disciplina): Categoria {
   if (d.optativa) return "optativa";
   if (/Cálculo|Equações Diferenciais|Funções de Várias Variáveis/.test(d.nome)) return "calculo";
@@ -206,8 +242,10 @@ export function ehOpcaoDeOptativa(d: Disciplina): boolean {
  * `REGRAS_ENGENHARIAS` (catálogo). Sem regra própria, vale a trilha formativa (`trilhaEm`).
  */
 export function curriculo(eng: Engenharia): Disciplina[] {
+  // Regras do percurso e, se houver, a lista de formativas exigidas.
   const r = REGRAS_ENGENHARIAS[eng];
   const exigidas = r?.formativasExigidas ? new Set(r.formativasExigidas) : null;
+  // Entram: tudo do BICT, o que é da engenharia e, se a regra pedir, os núcleos tecnológicos.
   return DISCIPLINAS.filter(
     (d) =>
       d.engenharias === "bict" ||
@@ -215,9 +253,12 @@ export function curriculo(eng: Engenharia): Disciplina[] {
       (!!r?.tecnologicosComoEletivas && d.grupo === "tecnologico"),
   ).map((d0) => {
     let d = d0;
+    // Formativas: obrigatórias se exigidas pelo percurso; senão, eletivas.
+    // Sem lista de exigidas, vale a marcação da trilha formativa (trilhaEm).
     if (exigidas && d.grupo === "formativo") d = { ...d, optativa: !exigidas.has(d.codigo) };
     else if (!exigidas && d.optativa && d.trilhaEm?.includes(eng)) d = { ...d, optativa: false };
     if (r?.tecnologicosComoEletivas && d.grupo === "tecnologico") d = { ...d, optativa: true };
+    // Ajustes do percurso (período, núcleo, obrigatoriedade) têm a palavra final.
     const ajuste = r?.ajustes?.[d.codigo];
     return ajuste ? { ...d, ...ajuste } : d;
   });
@@ -232,6 +273,7 @@ export interface ExigenciaEletiva {
   aceita?: NonNullable<Disciplina["grupo"]>[];
 }
 
+/** Horas eletivas exigidas pelo percurso: as da regra própria ou a regra geral do BICT. */
 export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
   const proprias = REGRAS_ENGENHARIAS[eng]?.exigencias;
   if (proprias) return proprias;
@@ -258,10 +300,12 @@ export function horasEletivasFaltando(
   const faltam = new Map<string, number>();
   const excedente = new Map<string, number>();
   const exigencias = exigenciasEletivas(eng);
+  // Horas de eletivas concluídas num núcleo.
   const feitasNo = (grupo: string) =>
     cur
       .filter((d) => d.optativa && d.grupo === grupo && concluidas.has(d.codigo))
       .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  // Para cada núcleo com mínimo: quanto falta e quanto passou do mínimo.
   for (const ex of exigencias) {
     if (ex.grupo === "livre") continue;
     const feitas = feitasNo(ex.grupo);
@@ -298,10 +342,14 @@ function semTurma(d: Disciplina): boolean {
   return d.creditos === 0 && !d.exigeNorma;
 }
 
+/** Resultado da previsão de formatura. */
 export interface Progresso {
+  /** Andamento por categoria (cálculo, física, química, demais, optativas). */
   porCategoria: { categoria: Categoria; feitas: number; total: number; faltam: number }[];
+  /** Componentes e créditos que ainda faltam. */
   faltamDisciplinas: number;
   faltamCreditos: number;
+  /** Semestres estimados até concluir o percurso. */
   semestres: number;
 }
 
@@ -318,12 +366,15 @@ export function calcularProgresso(
   const aprovadas = new Set(aprovadasLista);
   const cur = curriculo(eng);
   const obrig = cur.filter((d) => !d.optativa);
+  // Obrigatórias: quantas feitas e quantas faltam em cada categoria.
   const ordem: Categoria[] = ["calculo", "fisica", "quimica", "obrigatoria"];
   const porCategoria: Progresso["porCategoria"] = ordem.map((c) => {
     const ds = obrig.filter((d) => categoria(d) === c);
     const feitas = ds.filter((d) => aprovadas.has(d.codigo)).length;
     return { categoria: c, feitas, total: ds.length, faltam: ds.length - feitas };
   });
+  // Eletivas: para cada exigência, conta as já feitas e estima quantas faltam, escolhendo as de
+  // maior carga até cobrir as horas restantes (estimativa otimista do número de disciplinas).
   let faltamOpt = 0,
     faltaCredOpt = 0,
     optFeitas = 0;
@@ -353,11 +404,14 @@ export function calcularProgresso(
     faltam: faltamOpt,
   });
 
+  // Obrigatórias pendentes e créditos que faltam no total.
   const pendObrig = obrig.filter((d) => !aprovadas.has(d.codigo));
   const faltamCreditos = pendObrig.reduce((a, d) => a + d.creditos, 0) + faltaCredOpt;
   // Profundidade da cadeia de bases aconselhadas pendentes (orienta a ordem; não bloqueia matrícula).
   const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
   const memo = new Map<string, number>();
+  // Profundidade de uma disciplina: 1 + a maior profundidade entre suas bases pendentes
+  // (visitando evita laços; memo evita recalcular).
   const prof = (c: string, visitando = new Set<string>()): number => {
     if (aprovadas.has(c) || visitando.has(c)) return 0;
     const cached = memo.get(c);
@@ -370,6 +424,7 @@ export function calcularProgresso(
     memo.set(c, v);
     return v;
   };
+  // Semestres: o maior entre a cadeia de bases e os créditos restantes divididos pela carga por semestre.
   const cadeia = Math.max(0, ...pendObrig.map((d) => prof(d.codigo)));
   const pendente = pendObrig.length > 0 || faltamOpt > 0;
   const semestres = pendente
@@ -382,10 +437,12 @@ export function calcularProgresso(
 /** Nível escolhido pelo próprio aluno para uma disciplina. */
 export type AjusteDificuldade = NivelDificuldade;
 
+/** Dificuldade calculada de uma disciplina para o aluno. */
 export interface Dificuldade {
   nivel: NivelDificuldade;
   /** Conta no limite de disciplinas pesadas do semestre. */
   pesada: boolean;
+  /** Por que a disciplina recebeu esse nível (texto para o aluno). */
   motivos: string[];
   /** Verdadeiro quando o aluno marcou a disciplina manualmente. */
   ajustada: boolean;
@@ -398,6 +455,7 @@ export interface Dificuldade {
 const CONTEUDO_DENSO =
   /Cálculo|Equações Diferenciais|Funções de Várias Variáveis|Álgebra Linear|Vetores e Geometria|Fenômenos (Mecânicos|Eletromagnéticos)|Oscilações, Ondas|Probabilidade|Mecânica dos (Sólidos|Fluidos)|Sistemas Lineares|Processamento Digital de Sinais|Engenharia de Controle|Matemática Discreta|Linguagens Formais|Métodos Formais|Compiladores/;
 
+// Guarda as profundidades já calculadas (as bases não mudam durante o uso).
 const memoProfundidade = new Map<string, number>();
 /** Quantos níveis de bases aconselhadas há antes desta disciplina (0 = nenhuma base). */
 export function profundidadeBase(codigo: string, visitando = new Set<string>()): number {
@@ -437,6 +495,7 @@ export function avaliarDificuldade(
   let nivel: NivelDificuldade;
   const motivos: string[] = [];
   const revisada = DIFICULDADE[d.codigo];
+  // Classificação revisada de dificuldade.ts; sem ela, pontua pelo conteúdo, carga e posição na cadeia.
   if (revisada) {
     nivel = revisada[0];
     motivos.push(revisada[1]);
@@ -472,6 +531,7 @@ export function estimarPeriodo(
   turnoCurso: TurnoCurso,
   concluidas: Set<string>,
 ): number {
+  // Soma, por período da matriz, a carga obrigatória total e a já cumprida.
   const obrig = curriculo(eng).filter((d) => !d.optativa);
   const porPeriodo = new Map<number, { total: number; feitas: number }>();
   for (const d of obrig) {
@@ -488,15 +548,21 @@ export function estimarPeriodo(
   return Math.min(ultimo, cumpridos + 1);
 }
 
+/** Tudo o que o motor precisa saber do aluno para sugerir a grade. */
 export interface Perfil {
   /** Período informado pelo aluno; `null` = não informado (estimado pelo histórico). */
   periodo: number | null;
+  /** Turno de matrícula no BICT (padrão: matutino). */
   turnoCurso?: TurnoCurso;
+  /** Percurso escolhido. */
   engenharia: Engenharia;
+  /** Turnos livres para estudar. */
   disponibilidade: Disponibilidade;
+  /** Códigos das disciplinas aprovadas, em curso e reprovadas (situação atual). */
   aprovadas: string[];
   cursando?: string[];
   reprovadas: string[];
+  /** Máximo de créditos no semestre. */
   maxCreditos: number;
   /** Máximo de disciplinas pesadas no semestre; `null` ou ausente = sem limite. */
   maxPesadas?: number | null;
@@ -522,10 +588,14 @@ export interface Perfil {
 /** Oferta de turma conferida pelo aluno (ex.: na lista de ofertas do SIGAA). */
 export type OfertaTurno = "disponivel" | "indisponivel";
 
+/** Uma disciplina sugerida para o próximo semestre. */
 export interface Sugestao {
   disciplina: Disciplina;
+  /** Turno em que foi encaixada. */
   turno: Turno;
+  /** Pontuação usada para ordenar a fila (maior = mais urgente). */
   prioridade: number;
+  /** Por que foi sugerida (texto para o aluno). */
   motivo: string;
   dificuldade: Dificuldade;
   /** Oferta conferida pelo aluno para o turno sugerido; ausente = ainda não conferida. */
@@ -536,24 +606,32 @@ export interface Sugestao {
   vaga?: string;
 }
 
+/** Resultado do motor: a grade sugerida e o que ficou de fora. */
 export interface Resultado {
+  /** Disciplinas sugeridas, em ordem de prioridade. */
   grade: Sugestao[];
+  /** Pendentes que não entraram, com o motivo. */
   bloqueadas: { disciplina: Disciplina; motivo: string }[];
+  /** Créditos somados da grade. */
   creditos: number;
+  /** Aulas semanais ocupadas em cada turno. */
   aulasPorTurno: Record<Turno, number>;
+  /** A grade passa do limite de créditos da UFMA. */
   precisaCoordenacao: boolean;
-  /** Período usado como referência (o informado ou o estimado pelo histórico). */
   /**
    * Âncora interna da prioridade: o período para o qual a sugestão é feita. Com o período informado
    * é o seguinte ao atual; sem ele, é uma referência pelo histórico que não é mostrada como número.
    */
   periodoReferencia: number;
+  /** O período de referência foi estimado pelo histórico (o aluno não informou). */
   periodoEstimado: boolean;
   /** Período da sugestão (o seguinte ao atual); `null` quando o aluno não informou o período. */
   periodoAlvo: number | null;
+  /** Quantas disciplinas pesadas a grade tem. */
   pesadas: number;
 }
 
+/** Nome do turno em minúsculas, para frases. */
 export const TURNO_NOME: Record<Turno, string> = { manha: "manhã", tarde: "tarde", noite: "noite" };
 
 /** Turno natural do curso: o BICT matutino tem turmas de manhã; o noturno, à noite. */
@@ -562,6 +640,7 @@ const ORDEM_TURNOS: Record<TurnoCurso, Turno[]> = {
   noturno: ["noite", "manha", "tarde"],
 };
 
+/** Nome do núcleo nas frases de motivo das eletivas. */
 const ROTULO_GRUPO: Record<string, string> = {
   formativo: "formativa",
   generalista: "generalista (opção limitada)",
@@ -578,6 +657,8 @@ const ROTULO_GRUPO: Record<string, string> = {
  * Bases aconselhadas pendentes reduzem a prioridade (não bloqueiam). Respeita turnos, aulas por turno e créditos.
  */
 export function calcularGrade(p: Perfil): Resultado {
+  // Preparação: turnos livres, conjuntos por situação, currículo e horas eletivas que faltam.
+  // Disciplinas em curso contam como concluídas (não são sugeridas de novo).
   const turnoCurso: TurnoCurso = p.turnoCurso ?? "matutino";
   const turnosLivres = DISPONIBILIDADES.find((d) => d.id === p.disponibilidade)?.turnos ?? [];
   const concluidas = new Set([...p.aprovadas, ...(p.cursando ?? [])]);
@@ -616,11 +697,14 @@ export function calcularGrade(p: Perfil): Resultado {
     }
   }
 
+  // 1ª etapa: monta a fila de candidatas, com prioridade e motivo, e registra as que ficam de fora.
   for (const original of cur) {
     if (concluidas.has(original.codigo)) continue;
     const d = substitutas.get(original.codigo) ?? original;
     const periodo = periodoDisciplina(d, turnoCurso);
+    // Não sugere disciplinas a mais de um período à frente da referência.
     if (periodo > periodoRef + 1) continue;
+    // Eletiva só entra se ainda faltar hora no núcleo dela (ou na livre escolha).
     if (d.optativa && !nucleoQueConta(horasFaltando, d.grupo ?? "")) continue;
     if (d.exigeNorma) {
       bloqueadas.push({
@@ -641,6 +725,7 @@ export function calcularGrade(p: Perfil): Resultado {
       bloqueadas.push({ disciplina: d, motivo: `Falta pré-requisito: ${faltando.join(", ")}` });
       continue;
     }
+    // Turnos possíveis: livres para o aluno e não marcados como sem turma.
     const ofertaD = p.oferta?.[d.codigo] ?? {};
     const livres = ORDEM_TURNOS[turnoCurso].filter((t) => turnosLivres.includes(t));
     // Ordem: turma confirmada pelo aluno › turno previsto no PPC › turno do curso.
@@ -657,6 +742,7 @@ export function calcularGrade(p: Perfil): Resultado {
       });
       continue;
     }
+    // Prioridade: quantas disciplinas adiante dependem desta, mais o peso da situação (abaixo).
     const destrava = cur.filter((x) => basesDe(x).includes(d.codigo)).length;
     const basesPendentes = basesDe(d).filter((b) => !concluidas.has(b));
     let prioridade = destrava * 5;
@@ -689,6 +775,7 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade += 10;
       motivo = "Adiantamento do próximo período";
     }
+    // Base aconselhada pendente reduz a prioridade, sem impedir a sugestão.
     if (destrava > 0) motivo += ` · base de ${destrava} adiante`;
     if (basesPendentes.length) {
       prioridade -= 30;
@@ -699,6 +786,7 @@ export function calcularGrade(p: Perfil): Resultado {
       reprovadas: jaReprovou,
       ajustes: p.ajustesDificuldade,
     });
+    // Optativa do ramo no lugar de uma vaga genérica: o motivo cita a vaga.
     const ehSubstituta = d !== original;
     if (ehSubstituta)
       motivo = `${original.nome} do ramo ${p.optativasPreferidas?.rotulo ?? ""} · ${motivo}`;
@@ -713,6 +801,8 @@ export function calcularGrade(p: Perfil): Resultado {
     });
   }
 
+  // 2ª etapa: ordena a fila (prioridade, depois período e nome) e encaixa uma a uma, respeitando
+  // créditos, limite de pesadas, horas eletivas que faltam e aulas que cabem em cada turno.
   candidatas.sort(
     (a, b) =>
       b.prioridade - a.prioridade ||
@@ -737,6 +827,7 @@ export function calcularGrade(p: Perfil): Resultado {
     }
     const nucleoEletiva = d.optativa ? nucleoQueConta(horasEletivas, d.grupo ?? "") : null;
     if (d.optativa && !nucleoEletiva) continue;
+    // Primeiro turno, na ordem de preferência, onde as aulas ainda cabem.
     const aulas = aulasSemanais(d);
     const turno = c.turnos.find((t) => aulasPorTurno[t] + aulas <= CAPACIDADE_TURNO[t]);
     if (!turno) continue;
@@ -746,6 +837,7 @@ export function calcularGrade(p: Perfil): Resultado {
         nucleoEletiva,
         (horasEletivas.get(nucleoEletiva) ?? 0) - (d.cargaHoraria ?? 0),
       );
+    // Avisa quando o turno escolhido não é o previsto no PPC e o aluno não confirmou a turma.
     let motivo = c.motivo;
     const ofertaTurno = p.oferta?.[d.codigo]?.[turno];
     const foraDoPrevisto = !d.turnos.includes(turno) && ofertaTurno !== "disponivel";
@@ -786,6 +878,7 @@ export function preencherVagasOptativas<S extends string>(
   eng: Engenharia,
   rotulos: { aprovada: S; cursando: S; pendente: S },
 ): Record<string, S | undefined> {
+  // Conta as optativas aprovadas e em curso e distribui pelas vagas ainda pendentes, em ordem.
   const cur = curriculo(eng);
   const vagas = cur.filter((d) => d.vagaOptativa);
   if (!vagas.length) return status;

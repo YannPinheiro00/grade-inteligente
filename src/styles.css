@@ -1,32 +1,34 @@
 /*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
+ * Folha de estilos principal (Tailwind v4): a configuração fica aqui, sem tailwind.config.js
+ * nem plugin do PostCSS.
+ * - Mantenha todos os @import neste bloco inicial, acima de @theme e do restante do arquivo.
+ *   Instale o pacote npm antes de importar o CSS dele. Nunca importe uma URL remota (fontes da
+ *   web, CSS de CDN): o build resolve @import pelo sistema de arquivos. Carregue essas fontes com
+ *   um <link> no head() de src/routes/__root.tsx e dê o nome da família num token --font-* do
+ *   bloco @theme inline abaixo.
  */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
 
+/* Variante dark: aplica estilos quando um ancestral tem a classe .dark. */
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Design system definition.
+ * Sistema visual do site.
  *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
+ * O visual fica neste arquivo: cores em oklch nas variáveis do shadcn (--background,
+ * --foreground, --primary, --secondary, --muted, --accent, ...), mais as variáveis próprias do
+ * projeto (turnos, situação das disciplinas na trilha), fontes, estilos e animações.
  *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
+ * O bloco @theme inline liga as variáveis CSS às classes do Tailwind
+ * (ex.: --color-primary → bg-primary, text-primary).
  *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
+ * O bloco :root define os valores das cores, sempre em oklch.
  *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ * Para criar uma cor nova:
+ * 1. Defina a variável em :root (e em .dark, se houver tema escuro).
+ * 2. Registre-a em @theme inline como --color-<nome>: var(--<nome>).
  */
 
 @theme inline {
@@ -84,6 +86,7 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Valores das cores, do raio dos cantos, do gradiente do topo e da sombra dos cartões. */
 :root {
   --radius: 0.75rem;
   --background: oklch(0.975 0.012 95);
@@ -105,6 +108,7 @@
   --border: oklch(0.88 0.018 110);
   --input: oklch(0.88 0.018 110);
   --ring: oklch(0.38 0.08 165);
+  /* Cores próprias: aprovação, turnos (manhã, tarde, noite) e situações na trilha. */
   --success: oklch(0.6 0.13 155);
   --turno-manha: oklch(0.88 0.1 85);
   --turno-tarde: oklch(0.83 0.09 40);
@@ -118,6 +122,7 @@
   --trilha-base: oklch(0.4 0.025 250);
   --gradient-hero: linear-gradient(135deg, oklch(0.3 0.07 165), oklch(0.42 0.09 160));
   --shadow-card: 0 1px 2px oklch(0.3 0.05 160 / 6%), 0 12px 32px -16px oklch(0.3 0.05 160 / 25%);
+  /* Cores de gráficos e da barra lateral, herdadas do shadcn. */
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -133,6 +138,7 @@
   --sidebar-ring: var(--ring);
 }
 
+/* Estilos base: cor das bordas, fundo e texto da página. */
 @layer base {
   * {
     border-color: var(--color-border);
@@ -144,12 +150,14 @@
   }
 }
 
+/* Classes utilitárias próprias: fundo do topo e sombra dos cartões. */
 @utility bg-hero {
   background-image: var(--gradient-hero);
 }
 @utility shadow-card {
   box-shadow: var(--shadow-card);
 }
+/* Animação de entrada: o elemento sobe 8 px enquanto aparece. */
 @keyframes rise {
   from {
     opacity: 0;
@@ -163,6 +171,7 @@
 @utility animate-rise {
   animation: rise 0.45s ease-out both;
 }
+/* Animações do fluxograma: fluxo nas ligações de base, desenho da ligação e pulso no cartão em foco. */
 @keyframes trilha-flow {
   from {
     stroke-dashoffset: 28;
@@ -200,6 +209,7 @@
   animation: trilha-pulse 1.6s ease-in-out infinite;
 }
 
+/* Quem pediu menos movimento ao sistema operacional não vê animações (acessibilidade). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

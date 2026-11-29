@@ -1,3 +1,11 @@
+/**
+ * Leitura do histórico escolar do SIGAA (UFMA).
+ *
+ * Etapas: (1) extrai o conteúdo do arquivo anexado (PDF, texto ou CSV), sempre no navegador;
+ * (2) lê a tabela de componentes, os pendentes e as equivalências; (3) liga cada tentativa a uma
+ * disciplina do catálogo (por código, nome ou equivalência oficial); (4) consolida todas as
+ * tentativas de cada disciplina numa única situação, marcando "a confirmar" quando há dúvida.
+ */
 import { EQUIVALENCIAS } from "./catalogo-ppc";
 import type { Disciplina } from "./grade";
 
@@ -26,6 +34,7 @@ export interface ItemPdf {
   s: string;
 }
 
+/** Conteúdo extraído do arquivo: trechos com posição (PDF), texto corrido e número de páginas. */
 export interface ConteudoArquivo {
   /** Presente para PDFs: permite ler a tabela do SIGAA pela posição das colunas. */
   itens: ItemPdf[] | null;
@@ -81,6 +90,7 @@ export type SituacaoSigaa =
   | "trancado"
   | "desconhecida";
 
+/** Nome de cada situação do SIGAA, para a tela. */
 export const SITUACAO_SIGAA_ROTULO: Record<SituacaoSigaa, string> = {
   aprovado: "Aprovado",
   cumpriu: "Cumpriu",
@@ -97,6 +107,7 @@ export const SITUACAO_SIGAA_ROTULO: Record<SituacaoSigaa, string> = {
   desconhecida: "Situação não reconhecida",
 };
 
+/** Uma linha da tabela do histórico: uma tentativa de cursar um componente num período letivo. */
 export interface Tentativa {
   periodoLetivo: string | null;
   /** Código SIGAA; `null` quando o arquivo não traz código (texto colado). */
@@ -110,6 +121,7 @@ export interface Tentativa {
   simbolo?: string | undefined;
 }
 
+/** Componente obrigatório que o SIGAA lista como pendente (e se o aluno está matriculado nele). */
 export interface PendenteSigaa {
   codigo: string;
   nome: string;
@@ -117,12 +129,14 @@ export interface PendenteSigaa {
   matriculado: boolean;
 }
 
+/** Equivalência registrada no SIGAA: o componente cumprido e os componentes usados para cumpri-lo. */
 export interface EquivalenciaSigaa {
   cumpriu: string;
   nome: string;
   via: { codigo: string; nome: string }[];
 }
 
+/** Dados do curso no cabeçalho do histórico. */
 export interface CabecalhoSigaa {
   curso?: string | undefined;
   curriculo?: string | undefined;
@@ -130,6 +144,7 @@ export interface CabecalhoSigaa {
   periodoLetivoAtual?: string | undefined;
 }
 
+/** Tudo o que foi lido do arquivo, antes de ligar ao catálogo. */
 export interface HistoricoLido {
   origem: "sigaa-pdf" | "texto";
   cabecalho: CabecalhoSigaa;
@@ -139,6 +154,7 @@ export interface HistoricoLido {
   avisos: string[];
 }
 
+// Todas as formas (por extenso e siglas) em que o SIGAA escreve a situação de um componente.
 const RE_SITUACAO =
   /REPROVADO POR M[ÉE]DIA E POR FALTAS?|REPROVADO POR NOTA E FALTAS?|REPROVADO POR FALTAS?|REPROVADO POR NOTA|REPROVADO|REPMF|REPNF|REPF|REPN|\bREP\b|APROVADO POR NOTA|APROVADO|APRN|\bAPR\b|CUMPRIU|\bCUMP\b|DISPENSADO|\bDISP\b|APROVEITAMENTO EXTRAORDIN[ÁA]RIO|APROVEITAMENTO DE ESTUDOS?|APROVEITAMENTO|APROVEITADO|APROV\.? ?ESTUDOS?|\bAPROV\b|\bAPRV\b|INCORPORADO|INCORP|TRANCADO|TRANC|CANCELADO|\bCANC\b|MATRICULADO|\bMATR\b|EM CURSO|--/g;
 
@@ -162,10 +178,14 @@ export function classificarSituacao(texto: string): SituacaoSigaa {
   return "desconhecida";
 }
 
+// Titulação do docente entre parênteses, que aparece na linha e não faz parte do nome.
 const TITULACAO = /\((DOUTORADO|MESTRADO|ESPECIALIZA\w*|GRADUA\w*)\)/;
+// Início de uma linha da tabela: código SIGAA (4 letras + 4 dígitos) ou ENADE.
 const ANCORA = /^([A-Z]{4}\d{4}|ENADE)(.*)$/;
+// Símbolos da legenda do SIGAA que podem acompanhar a linha.
 const SIMBOLOS = new Set(["*", "e", "&", "#", "@", "§"]);
 
+/** Uma linha do PDF reconstruída: página, altura e os trechos que a compõem. */
 interface Linha {
   p: number;
   y: number;
@@ -173,6 +193,7 @@ interface Linha {
   texto: string;
 }
 
+/** Agrupa trechos do PDF que estão na mesma altura (com tolerância) e os ordena da esquerda para a direita. */
 function agruparLinhas(itens: ItemPdf[], tolerancia = 2): Linha[] {
   const linhas: Linha[] = [];
   for (const it of [...itens].sort((a, b) => a.p - b.p || a.y - b.y || a.x - b.x)) {
@@ -195,6 +216,7 @@ export function linhasDoPdf(itens: ItemPdf[]): string[] {
   return agruparLinhas(itens).map((l) => l.texto);
 }
 
+/** Converte "7,5" ou "60" em número; devolve null se não for número. */
 function numero(v: string | undefined): number | null {
   if (!v) return null;
   const n = Number(v.replace(",", "."));
@@ -207,6 +229,7 @@ function lerSecoes(
 ): Pick<HistoricoLido, "cabecalho" | "pendentes" | "equivalencias"> {
   const texto = linhas.join("\n");
   const cabecalho: CabecalhoSigaa = {};
+  // Primeiro grupo capturado pela expressão, sem espaços nas pontas.
   const campo = (re: RegExp) => texto.match(re)?.[1]?.trim();
   cabecalho.curso = campo(/Curso:\s+(.+)/);
   cabecalho.curriculo = campo(/Currículo:\s+(\S+ - \S+)/);
@@ -260,6 +283,7 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
   const avisos: string[] = [];
   const paginas = [...new Set(itens.map((i) => i.p))].sort((a, b) => a - b);
   for (const p of paginas) {
+    // Localiza a tabela na página e a posição (x) das colunas CH, Nota e Situação pelo cabeçalho.
     const doc = itens.filter((i) => i.p === p);
     const ini = doc.find((i) => i.s.startsWith("Componentes Curriculares Cursados"));
     if (!ini) continue;
@@ -271,6 +295,7 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
       continue;
     }
     const xSit = hdr.x - 12;
+    // A tabela termina na legenda (ou no aviso de verificação) do rodapé.
     const fim = Math.min(
       ...doc
         .filter((i) => i.y > hdr.y && /^(Legenda:|Para verificar)/.test(i.s.trim()))
@@ -278,9 +303,12 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
       Infinity,
     );
     const corpo = doc.filter((i) => i.y > hdr.y + 4 && i.y < fim - 1);
+    // Cada componente começa numa linha com o código na coluna de códigos.
     const ancoras = corpo
       .filter((i) => ANCORA.test(i.s.trim()) && i.x > 75 && i.x < 125)
       .sort((a, b) => a.y - b.y);
+    // Lê todas as situações da coluna em sequência; se a contagem bater com a de componentes,
+    // a k-ésima situação pertence ao k-ésimo componente.
     const fluxo = agruparLinhas(corpo.filter((i) => i.x >= xSit))
       .map((l) => l.texto)
       .join(" ");
@@ -290,13 +318,16 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
       avisos.push(
         `Página ${p}: ${situacoes.length} situações para ${ancoras.length} componentes; usei a leitura por linha.`,
       );
+    // Períodos letivos (ex.: 2024.1), na coluna da esquerda.
     const anos = corpo.filter((i) => /^\d{4}\.\d$/.test(i.s.trim()) && i.x < 70);
+    // Para cada componente: a faixa vertical entre o anterior e o seguinte forma a sua linha.
     ancoras.forEach((a, k) => {
       const [, codigo, resto] = a.s.trim().match(ANCORA)!;
       if (codigo === "ENADE") return;
       const lo = k ? (ancoras[k - 1]!.y + a.y) / 2 : hdr.y + 4;
       const hi = k + 1 < ancoras.length ? (a.y + ancoras[k + 1]!.y) / 2 : fim;
       const linha = corpo.filter((i) => i.y >= lo && i.y < hi);
+      // Nome: colunas entre o código e a CH, sem a lista de docentes e suas titulações.
       const nome = agruparLinhas(linha.filter((i) => i.x >= 120 && i.x < xCh - 5))
         .map((l) => l.texto.split("Docente(s):")[0]!.trim())
         .filter((t) => t && !TITULACAO.test(t))
@@ -306,6 +337,7 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
         : agruparLinhas(linha.filter((i) => i.x >= xSit))
             .map((l) => l.texto)
             .join(" ");
+      // Período letivo mais próximo na vertical (até 20 unidades de distância).
       const ano = anos.length
         ? anos.reduce((m, i) => (Math.abs(i.y - a.y) < Math.abs(m.y - a.y) ? i : m))
         : null;
@@ -329,6 +361,7 @@ export function lerHistoricoSigaa(itens: ItemPdf[]): HistoricoLido {
       });
     });
   }
+  // Depois da tabela: cabeçalho do curso, pendentes e equivalências.
   const secoes = lerSecoes(linhasDoPdf(itens));
   return { origem: "sigaa-pdf", ...secoes, tentativas, avisos };
 }
@@ -404,10 +437,12 @@ export type SituacaoConsolidada =
 /** Como a tentativa foi ligada à disciplina: código SIGAA, nome (ou nome alternativo) e equivalência oficial. */
 export type Evidencia = "codigo" | "nome" | "equivalencia";
 
+/** Tentativa já ligada a uma disciplina do catálogo, com as evidências da ligação. */
 export interface TentativaIdentificada extends Tentativa {
   evidencias: Evidencia[];
 }
 
+/** Uma disciplina do catálogo encontrada no histórico, com a situação consolidada e o motivo de dúvida. */
 export interface DisciplinaNoHistorico {
   codigo: string;
   situacao: SituacaoConsolidada;
@@ -417,6 +452,7 @@ export interface DisciplinaNoHistorico {
   pendenteNoSigaa: boolean;
 }
 
+/** Resultado final da leitura, entregue à conferência do passo 3. */
 export interface ResultadoHistorico {
   origem: HistoricoLido["origem"];
   cabecalho: CabecalhoSigaa;
@@ -426,6 +462,7 @@ export interface ResultadoHistorico {
   avisos: string[];
 }
 
+// Situações que cumprem a disciplina.
 const APROVACAO: SituacaoSigaa[] = [
   "aprovado",
   "cumpriu",
@@ -438,6 +475,7 @@ const APROVACAO: SituacaoSigaa[] = [
  * quando o componente de origem tem outro código, porque a própria universidade já fez a equivalência.
  */
 const APROVEITAMENTO: SituacaoSigaa[] = ["aproveitado", "incorporado", "dispensado"];
+// Situações de reprovação (por nota, por falta ou ambas).
 const REPROVACAO: SituacaoSigaa[] = [
   "reprovado",
   "reprovado_nota",
@@ -454,6 +492,7 @@ export function nomeComparavel(nome: string): string {
   );
 }
 
+/** Acrescenta um valor à lista de uma chave do mapa, sem repetir. */
 function adicionar<K, V>(m: Map<K, V[]>, k: K, v: V) {
   const atual = m.get(k) ?? [];
   if (!atual.includes(v)) m.set(k, [...atual, v]);
@@ -471,6 +510,7 @@ export function consolidarHistorico(
   h: HistoricoLido,
   disciplinas: Disciplina[],
 ): ResultadoHistorico {
+  // Índices de busca: código SIGAA e nome → disciplina do catálogo; e o mesmo para as equivalências.
   const noCatalogo = new Set(disciplinas.map((d) => d.codigo));
   const porCodigo = new Map<string, string[]>();
   const porNome = new Map<string, string[]>();
@@ -506,6 +546,7 @@ export function consolidarHistorico(
     }
   }
 
+  // Liga cada tentativa às disciplinas do catálogo, anotando por quais evidências foi ligada.
   const porDisciplina = new Map<string, TentativaIdentificada[]>();
   const foraDoCatalogo: Tentativa[] = [];
   for (const t of h.tentativas) {
@@ -532,12 +573,14 @@ export function consolidarHistorico(
     for (const [c, e] of ev) adicionar(porDisciplina, c, { ...t, evidencias: [...e] });
   }
 
+  // Disciplinas que o próprio SIGAA lista como pendentes.
   const pendentesSigaa = new Map<string, PendenteSigaa>();
   for (const p of h.pendentes) {
     for (const c of [...(porCodigo.get(p.codigo) ?? []), ...(eqPorCodigo.get(p.codigo) ?? [])])
       pendentesSigaa.set(c, p);
   }
 
+  // Consolida a situação de cada disciplina, da regra mais forte para a mais fraca.
   const resultado: DisciplinaNoHistorico[] = [];
   for (const d of disciplinas) {
     const ts = (porDisciplina.get(d.codigo) ?? []).sort((a, b) =>
@@ -545,6 +588,8 @@ export function consolidarHistorico(
     );
     const pend = pendentesSigaa.get(d.codigo);
     if (!ts.length && !pend) continue;
+    // Tentativa confirmada: ligada por código ou equivalência (ou sem código para comparar).
+    // Ligada só pelo nome, a tentativa precisa de mais cuidado.
     const confirmada = (t: TentativaIdentificada) =>
       t.evidencias.includes("codigo") ||
       t.evidencias.includes("equivalencia") ||
@@ -571,6 +616,7 @@ export function consolidarHistorico(
       motivo = "O arquivo cita a disciplina, mas a situação não foi reconhecida.";
     } else if (tem(conf, REPROVACAO)) situacao = "reprovada";
     else situacao = "pendente";
+    // O que o SIGAA diz sobre pendência e matrícula ajusta o resultado.
     if (pend && situacao === "aprovada") {
       situacao = "indeterminada";
       motivo = "Há aprovação no histórico, mas o SIGAA ainda lista a disciplina como pendente.";
@@ -633,6 +679,7 @@ export interface TentativaResumo {
   nota: number | null;
 }
 
+/** Versão curta da tentativa, guardada no planejamento. */
 export function resumirTentativa(t: Tentativa): TentativaResumo {
   return { periodoLetivo: t.periodoLetivo, codigo: t.codigo, situacao: t.situacao, nota: t.nota };
 }
@@ -644,6 +691,7 @@ export function descreverTentativas(ts: TentativaResumo[]): string {
     .join(" → ");
 }
 
+/** Nome de cada situação consolidada, para a conferência. */
 export const SITUACAO_CONSOLIDADA_ROTULO: Record<SituacaoConsolidada, string> = {
   aprovada: "Aprovada",
   em_andamento: "Em andamento",

@@ -12,6 +12,7 @@
  * recomendação do projeto a partir da ementa. Nada aqui é pré-requisito obrigatório.
  */
 
+/** Disciplinas que servem de base para uma optativa, separadas pela origem da indicação. */
 export interface BasesOptativa {
   /** Citadas pelo PPC na ementa da optativa (vazio quando o PPC deixa o campo em branco). */
   ppc: string[];
@@ -19,6 +20,7 @@ export interface BasesOptativa {
   recomendadas: string[];
 }
 
+/** Bases de cada optativa usada nos ramos, por código local (CO…). */
 export const BASES_OPTATIVAS: Record<string, BasesOptativa> = {
   CO001: { ppc: [], recomendadas: ["BC016", "CT009", "CT010", "CE005"] }, // Avaliação de Desempenho
   CO003: { ppc: [], recomendadas: ["CE006", "CE012", "CE001", "CE013"] }, // Robótica
@@ -32,16 +34,21 @@ export const BASES_OPTATIVAS: Record<string, BasesOptativa> = {
   CO012: { ppc: ["BC012"], recomendadas: ["BC009", "BC020", "CE004"] }, // Otimização Linear
 };
 
+/** Um ramo de aprofundamento: três optativas escolhidas para uma área de atuação. */
 export interface TrilhaEspecializacao {
+  /** Identificador do ramo, salvo no planejamento do aluno. */
   id: string;
+  /** Nome mostrado na tela. */
   nome: string;
   /** Grupo de áreas de atuação da pesquisa a que o ramo corresponde (sem ordem de importância). */
   area: string;
   /** As 3 optativas, na ordem em que preenchem Optativa I, II e III. */
   optativas: [string, string, string];
+  /** Por que essas três optativas atendem à área (texto mostrado ao aluno). */
   justificativa: string;
 }
 
+/** Os cinco ramos, um por grupo da pesquisa salarial (a ordem não indica importância). */
 export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
   {
     id: "dados",
@@ -85,6 +92,7 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
   },
 ];
 
+/** Procura um ramo pelo identificador; devolve null quando nenhum foi escolhido. */
 export function trilhaEspecializacao(id: string | null | undefined) {
   return TRILHAS_ESPECIALIZACAO.find((t) => t.id === id) ?? null;
 }
@@ -102,9 +110,11 @@ export function optativasDasVagas(
 ): Map<string, string> {
   const out = new Map<string, string>();
   if (!ramo) return out;
+  // Optativa já aprovada ou em curso.
   const feita = (c: string) => status[c] === "aprovada" || status[c] === "cursando";
   const cursadas = ramo.optativas.filter(feita);
   const restantes = ramo.optativas.filter((c) => !feita(c));
+  // Vaga já preenchida recebe uma optativa do ramo já cursada; vaga pendente, a próxima a cursar.
   for (const vaga of vagas) {
     const co = feita(vaga) ? cursadas.shift() : restantes.shift();
     if (co) out.set(vaga, co);

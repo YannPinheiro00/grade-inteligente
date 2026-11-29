@@ -1,3 +1,7 @@
+/**
+ * Página principal (/): o formulário em passos (período e turno, percurso, ramo, histórico e
+ * disponibilidade), o painel lateral, o fluxograma da trilha e a grade recomendada.
+ */
 import { TRILHAS_ESPECIALIZACAO } from "@/lib/trilhas-especializacao";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -19,6 +23,7 @@ import { BotaoGerar, PrevisaoFormatura, Resumo } from "@/components/planejamento
 import { ResultadoGrade } from "@/components/planejamento/ResultadoGrade";
 import { Button } from "@/components/ui/button";
 
+// Registro da rota "/" com título e descrição da página (aparecem no navegador e ao compartilhar).
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -37,11 +42,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** Rola a página suavemente até a grade recomendada. */
 function rolarParaResultado() {
   document.getElementById("resultado")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+/** Conteúdo da página principal. */
 function Index() {
+  // Todo o estado do planejamento vem do hook; a página só exibe e repassa as ações.
   const plano = usePlanejamento();
   const {
     periodo,
@@ -56,14 +64,17 @@ function Index() {
     resultado,
     progresso,
   } = plano;
+  // Dados do percurso escolhido (nome, sigla curta, se tem PPC).
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
   // Sem histórico importado nem disciplina marcada, nada é sugerido.
   const sugestoes = plano.semHistorico ? [] : resultado.grade;
   const irParaResultado = rolarParaResultado;
+  // Turnos em que o aluno pode estudar e o seletor de oferta de turma usado em cada sugestão.
   const turnosLivres = DISPONIBILIDADES.find((d) => d.id === disp)?.turnos ?? [];
   const seletorOferta = (s: Sugestao) => (
     <SeletorOferta sugestao={s} turnosLivres={turnosLivres} onChange={plano.marcarOferta} />
   );
+  // Se alguma disciplina foi marcada como sem turma, mostra a lista para desfazer.
   const temSemTurma = Object.values(plano.oferta).some((t) =>
     Object.values(t).includes("indisponivel"),
   );
@@ -78,6 +89,7 @@ function Index() {
 
   return (
     <div className="min-h-screen font-sans">
+      {/* Topo com o título e a explicação do site. */}
       <header className="bg-hero text-primary-foreground">
         <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">
@@ -95,8 +107,10 @@ function Index() {
       </header>
 
       <main className="space-y-8 pb-28 pt-8 lg:pb-10 lg:pt-10">
+        {/* Coluna dos passos e, em telas largas, o painel lateral à direita. */}
         <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_380px]">
           <div className="min-w-0 space-y-6">
+            {/* Passo 1: período atual (ou não informar) e turno de matrícula no BICT. */}
             <Step n={1} title="Seu período atual e turno no BICT">
               <div className="flex flex-wrap gap-2">
                 {Array.from(
@@ -148,6 +162,7 @@ function Index() {
               </div>
             </Step>
 
+            {/* Passo 2: percurso. Sem PPC do 2º ciclo, aparece a etiqueta "Parcial" e um aviso. */}
             <Step n={2} title="Engenharia pretendida ou só o BICT">
               <div className="grid gap-2 sm:grid-cols-2">
                 {ENGENHARIAS.map((e) => (
@@ -223,6 +238,7 @@ function Index() {
               </Step>
             )}
 
+            {/* Passo 3: importação do histórico; no percurso generalista, também o painel de horas. */}
             <Step n={3} title="Seu histórico de disciplinas">
               <p className="mb-3 text-sm text-muted-foreground">
                 PPC BICT 2017
@@ -249,6 +265,7 @@ function Index() {
               )}
             </Step>
 
+            {/* Passo 4: turnos livres, limite de créditos e de disciplinas pesadas por semestre. */}
             <Step n={4} title="Sua disponibilidade">
               <div className="grid gap-2 sm:grid-cols-2">
                 {DISPONIBILIDADES.map((d) => (
@@ -328,6 +345,7 @@ function Index() {
             </Step>
           </div>
 
+          {/* Painel lateral: previsão de formatura e resumo; fica fixo ao rolar em telas largas. */}
           <aside className="lg:sticky lg:top-6 lg:self-start">
             <PrevisaoFormatura
               progresso={progresso}
@@ -383,6 +401,7 @@ function Index() {
           </section>
         )}
 
+        {/* Grade recomendada para o próximo semestre. */}
         <section
           id="resultado"
           className="mx-auto max-w-6xl scroll-mt-6 px-4 sm:px-6"
@@ -397,6 +416,7 @@ function Index() {
         </section>
       </main>
 
+      {/* Barra fixa no rodapé do celular, com o resumo e o botão "Ver minha grade". */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 px-4 py-3 shadow-card backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-6xl items-center gap-3">
           <p className="min-w-0 flex-1 text-xs leading-tight">

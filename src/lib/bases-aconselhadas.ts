@@ -1,4 +1,9 @@
 /**
+ * Bases aconselhadas: para cada disciplina, quais outras convém cursar antes. Alimentam as setas
+ * do fluxograma, a prioridade da sugestão e a previsão de formatura.
+ */
+
+/**
  * Origem de cada ligação: "ppc" = conhecimento prévio citado no PPC; "trilha" = seta da trilha formativa
  * oficial do curso (docs/trilha/trilha-formativa-bict-computacao.jpg); "complementar" = sugestão do app,
  * sem fonte documental. Nenhuma é pré-requisito obrigatório de matrícula.
@@ -6,10 +11,12 @@
 export type TipoLigacao = "ppc" | "trilha" | "complementar";
 
 /**
- * Conhecimentos prévios aconselhados (não são pré-requisitos mandatórios de matrícula).
- * Usados para orientar a trilha visual de Engenharia da Computação UFMA do 2º período em diante.
+ * Conhecimentos prévios aconselhados (não são pré-requisitos mandatórios de matrícula), por código
+ * local da disciplina. Cobrem o BICT e as engenharias com PPC (Computação, Transportes e
+ * Aeroespacial) e orientam a trilha visual do 2º período em diante.
  */
 export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigacao }[]> = {
+  // ── BICT e Engenharia da Computação, pelo período da trilha formativa.
   // 2º período
   BC009: [{ codigo: "BC007", tipo: "ppc" }],
   BC010: [{ codigo: "BC001", tipo: "ppc" }],

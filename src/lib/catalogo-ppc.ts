@@ -1,3 +1,8 @@
+/**
+ * Dados curriculares tirados dos PPCs (BICT 2017, Computação, Transportes 2022 e Aeroespacial
+ * 2020): o catálogo de disciplinas, as equivalências oficiais e as regras de cada percurso.
+ * Só dados ficam aqui; a lógica que os usa está em grade.ts (regra do AGENTS.md).
+ */
 import type { Disciplina, Engenharia, ExigenciaEletiva } from "./grade";
 
 /**
@@ -6,6 +11,7 @@ import type { Disciplina, Engenharia, ExigenciaEletiva } from "./grade";
  * Engenharia da Computação 10 – 2016.2), anonimizados em `src/lib/__fixtures__/`.
  */
 export const CATALOGO_PPC: Disciplina[] = [
+  // ── BICT · Núcleo comum (PPC BICT 2017): obrigatório para todos os percursos. Códigos BC…
   {
     codigo: "BC001",
     nome: "Cálculo Diferencial",
@@ -438,6 +444,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     exigeNorma: false,
     codigosSigaa: ["CCCT0089"],
   },
+  // ── BICT · Núcleo formativo (códigos BF…): eletivas do BICT; cada percurso define quais exige.
   {
     codigo: "BF001",
     nome: "Empreendedorismo e Inovação",
@@ -839,6 +846,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
   },
+  // ── BICT · Núcleo eletivo generalista (códigos BG…): opção limitada e livre escolha.
   {
     codigo: "BG001",
     nome: "Introdução ao Desenvolvimento de Sistemas Web",
@@ -1144,6 +1152,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     fonte: "BICT 2017 · p. 45",
     codigosSigaa: ["CCCT0127"],
   },
+  // ── Engenharia da Computação · Núcleo Tecnológico (subnúcleo Computação), cursado no BICT. Códigos CT…
   {
     codigo: "CT001",
     nome: "Eletrônica Aplicada",
@@ -1342,6 +1351,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     exigeNorma: false,
     codigosSigaa: ["EECP0011"],
   },
+  // ── Engenharia da Computação · Núcleo específico (2º ciclo). Códigos CE…
   {
     codigo: "CE001",
     nome: "Instrumentação",
@@ -1686,6 +1696,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     exigeNorma: false,
     codigosSigaa: ["EECP0029"],
   },
+  // ── Engenharia da Computação · vagas genéricas Optativa I, II e III (códigos OP…).
   {
     codigo: "OP001",
     nome: "Optativa I",
@@ -1743,6 +1754,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     exigeNorma: false,
     vagaOptativa: true,
   },
+  // ── Engenharia da Computação · optativas do PPC (códigos CO…), que preenchem as vagas OP.
   {
     codigo: "CO001",
     nome: "Avaliação de Desempenho de Sistemas Computacionais",
@@ -2037,6 +2049,7 @@ export const CATALOGO_PPC: Disciplina[] = [
       "Transportes · p. 48 (Tab. 05) e p. 77 (ementa, ENGT0401); Aeroespacial · p. 31 (Tab. 01, Resistência dos Materiais I)",
     nomesAlternativos: ["Resistência dos Materiais I"],
   },
+  // Transportes · Núcleo Tecnológico (subnúcleo Transportes), no 5º e 6º períodos.
   {
     codigo: "TR101",
     nome: "Geotecnia",
@@ -2217,6 +2230,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     notaTurno:
       "Oferta do curso de Transportes no 5º–6º período; o PPC prevê o curso em turno integral (p. 26).",
   },
+  // Transportes · 2º ciclo (núcleo específico), TCC, atividades e estágio.
   {
     codigo: "TR201",
     nome: "Pavimentação Rodoviária, Ferroviária e Portuária",
@@ -3222,6 +3236,7 @@ export const CATALOGO_PPC: Disciplina[] = [
     notaTurno:
       "Núcleo tecnológico da Aeroespacial, oferecido no BICT; o curso de Engenharia Aeroespacial funciona no turno noturno (PPC Aeroespacial p. 9).",
   },
+  // Aeroespacial · 2º ciclo (núcleo específico), TCC, atividades e estágio.
   {
     codigo: "AE201",
     nome: "Tópicos de Operações em Centros Espaciais",
@@ -4036,14 +4051,20 @@ export const CATALOGO_PPC: Disciplina[] = [
  * de históricos SIGAA (currículo de Engenharia da Computação 10 – 2016.2 usa códigos do BICT 2013).
  */
 export interface EquivalenciaCurricular {
+  /** Nomes do componente cursado, como aparecem no histórico. */
   nomes?: string[];
+  /** Códigos SIGAA do componente cursado. */
   codigosSigaa?: string[];
+  /** Códigos locais das disciplinas que ele cumpre. */
   cumpre: string[];
+  /** Documento de onde vem a equivalência. */
   fonte: string;
 }
 
+// Fontes citadas nas equivalências.
 const AP_B = "PPC BICT 2017 · Apêndice B (p. 110–112)";
 const SIGAA_EQ = "Histórico SIGAA · seção Equivalências";
+/** Lista das equivalências usadas na leitura do histórico. */
 export const EQUIVALENCIAS: EquivalenciaCurricular[] = [
   {
     nomes: ["Cálculo Diferencial e Geometria Analítica"],
@@ -4126,13 +4147,10 @@ export const EQUIVALENCIAS: EquivalenciaCurricular[] = [
   },
 ];
 
-/**
- * Regras de cada percurso, tiradas dos PPCs. O motor (`curriculo` em grade.ts) só aplica estes dados:
- * acrescentar uma engenharia é preencher uma entrada aqui, sem mudar a lógica.
- */
 /** Formativas exigidas por todas as engenharias: Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos. */
 export const FORMATIVAS_COMUNS_AS_ENGENHARIAS = ["BF008", "BF009", "BF010"] as const;
 
+/** O que pode variar de um percurso para outro. */
 export interface RegrasEngenharia {
   /**
    * Formativas do BICT exigidas pelo percurso. As demais formativas viram eletivas. Sem esta lista,
@@ -4150,6 +4168,10 @@ export interface RegrasEngenharia {
   exigencias?: ExigenciaEletiva[];
 }
 
+/**
+ * Regras de cada percurso, tiradas dos PPCs. O motor (`curriculo` em grade.ts) só aplica estes dados:
+ * acrescentar uma engenharia é preencher uma entrada aqui, sem mudar a lógica.
+ */
 export const REGRAS_ENGENHARIAS: Partial<Record<Engenharia, RegrasEngenharia>> = {
   // Formação generalista (PPC BICT p. 32–34 e 45–46). O PPC classifica todas as formativas como
   // eletivas, mas o fluxograma segue o das engenharias sem PPC, por escolha do autor: as três

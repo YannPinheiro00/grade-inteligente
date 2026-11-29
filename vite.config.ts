@@ -1,18 +1,20 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
-// or the app will break with duplicate plugins:
-//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
-//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
-//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
-// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
-// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
-// hosting already compresses at the edge.
-// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+// Configuração do Vite (servidor de desenvolvimento e build), fornecida pelo Lovable.
+// O @lovable.dev/vite-tanstack-config já inclui os itens abaixo; NÃO os adicione à mão, ou a
+// aplicação quebra com plugins duplicados:
+//   - TanStack devtools (só em desenvolvimento, primeiro), tanstackStart, viteReact, tailwindcss,
+//     tsConfigPaths, nitro (só no build, com Cloudflare como destino padrão), injeção das
+//     variáveis VITE_*, o atalho @, deduplicação de React/TanStack, plugins de log de erros e
+//     detecção do ambiente de sandbox (porta/host/strictPort).
+// Nunca defina ssr.external ou resolve.external: o Worker não resolve módulos em execução, e o
+// build falha. Nunca adicione compressão (compressPublicAssets, vite-plugin-compression): a
+// hospedagem já comprime na borda.
+// Configurações extras podem ser passadas em defineConfig({ vite: { ... }, etc... }), se preciso.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
   tanstackStart: {
-    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
-    // nitro/vite builds from this
+    // Usa src/server.ts (o tratamento de erros do SSR) como entrada do servidor do TanStack Start.
+    // O nitro/vite faz o build a partir daqui.
     server: { entry: "server" },
   },
 });

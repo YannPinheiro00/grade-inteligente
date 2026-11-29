@@ -1,3 +1,7 @@
+/**
+ * Estado central do planejamento: escolhas do aluno, situação das disciplinas, histórico lido,
+ * grade sugerida e previsão de formatura. Também salva e recupera tudo na aba do navegador.
+ */
 import { trilhaEspecializacao } from "@/lib/trilhas-especializacao";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -20,18 +24,26 @@ import {
 import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { SITUACAO_SIGAA_ROTULO, type SituacaoSigaa, type TentativaResumo } from "@/lib/historico";
 
+/** Chave usada para guardar o planejamento no armazenamento da aba. */
 const CHAVE = "degree-path-compass:planejamento:v1";
 
+/** Tudo o que é salvo do planejamento. */
 interface Salvo {
   /** `null` = o aluno preferiu não informar; o período é estimado pelo histórico. */
   periodo: number | null;
+  /** Turno de matrícula no BICT (define os períodos da matriz). */
   turnoCurso: TurnoCurso;
+  /** Percurso escolhido: uma engenharia ou só o BICT. */
   engenharia: Engenharia;
+  /** Turnos em que o aluno pode estudar. */
   disp: Disponibilidade;
+  /** Máximo de créditos por semestre. */
   maxCreditos: number;
   /** Máximo de disciplinas pesadas por semestre; `null` = sem limite. */
   maxPesadas: number | null;
+  /** Dificuldades corrigidas pelo aluno, por disciplina. */
   ajustesDificuldade: Record<string, AjusteDificuldade>;
+  /** Situação de cada disciplina (aprovada, cursando, reprovada, a confirmar…). */
   status: Record<string, StatusDisciplina>;
   /** Todas as tentativas lidas do histórico, por disciplina do catálogo. */
   tentativas: Record<string, TentativaResumo[]>;
@@ -43,8 +55,10 @@ interface Salvo {
   especializacao: string | null;
 }
 
+// Valores aceitos ao ler a oferta salva.
 const TURNOS_VALIDOS = new Set<string>(["manha", "tarde", "noite"]);
 
+/** Lê a oferta de turmas salva, descartando turnos ou valores desconhecidos. */
 function validarOferta(v: unknown): Salvo["oferta"] {
   const out: Salvo["oferta"] = {};
   if (!v || typeof v !== "object") return out;
@@ -58,6 +72,7 @@ function validarOferta(v: unknown): Salvo["oferta"] {
   return out;
 }
 
+/** Planejamento inicial: 1º período, matutino, Computação, horário integral, sem histórico. */
 const PADRAO: Salvo = {
   periodo: 1,
   turnoCurso: "matutino",
@@ -73,6 +88,7 @@ const PADRAO: Salvo = {
   especializacao: null,
 };
 
+// Situações aceitas ao ler o planejamento salvo.
 const STATUS_VALIDOS = new Set<StatusDisciplina>([
   "pendente",
   "aprovada",
@@ -81,6 +97,7 @@ const STATUS_VALIDOS = new Set<StatusDisciplina>([
   "indeterminada",
 ]);
 
+/** Lê as tentativas salvas do histórico, descartando registros malformados. */
 function validarTentativas(v: unknown): Record<string, TentativaResumo[]> {
   const out: Record<string, TentativaResumo[]> = {};
   if (!v || typeof v !== "object") return out;
@@ -161,6 +178,7 @@ function carregar(): Salvo | null {
  */
 export function usePlanejamento() {
   const [estado, setEstado] = useState<Salvo>(PADRAO);
+  // Só começa a salvar depois de ler o que já estava salvo, para não sobrescrever com o padrão.
   const carregou = useRef(false);
   /** O aluno clicou em algum período (inclusive "prefiro não informar") nesta visita ou em uma anterior. */
   const periodoEscolhido = useRef(false);
@@ -180,6 +198,7 @@ export function usePlanejamento() {
     carregou.current = true;
   }, []);
 
+  // Salva o estado a cada mudança.
   useEffect(() => {
     if (!carregou.current) return;
     try {
@@ -201,6 +220,7 @@ export function usePlanejamento() {
       }) as Record<string, StatusDisciplina>,
     [estado.status, engenharia],
   );
+  // Currículo do percurso e listas de códigos por situação, usadas pelo motor de sugestão.
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
   const comStatus = (s: StatusDisciplina) =>
     cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
@@ -208,6 +228,7 @@ export function usePlanejamento() {
   const cursando = useMemo(() => comStatus("cursando"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const reprovadas = useMemo(() => comStatus("reprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
   const indeterminadas = useMemo(() => comStatus("indeterminada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Disciplinas com alguma reprovação no histórico (sobem um nível de dificuldade).
   const reprovacoesAnteriores = useMemo(
     () =>
       Object.entries(estado.tentativas)
@@ -216,6 +237,7 @@ export function usePlanejamento() {
     [estado.tentativas],
   );
 
+  // Ramo de aprofundamento escolhido (ou null).
   const ramo = trilhaEspecializacao(estado.especializacao);
 
   /** Nenhuma disciplina marcada nem histórico importado: ainda não há base para sugerir nada. */
@@ -226,6 +248,7 @@ export function usePlanejamento() {
     [estado.status, estado.tentativas],
   );
 
+  // Grade sugerida para o próximo semestre, recalculada a cada mudança.
   const resultado = useMemo(
     () =>
       calcularGrade({
@@ -265,16 +288,19 @@ export function usePlanejamento() {
       ramo,
     ],
   );
+  // Previsão de formatura e andamento por categoria.
   const progresso = useMemo(
     () => calcularProgresso(engenharia, aprovadas, maxCreditos),
     [engenharia, aprovadas, maxCreditos],
   );
 
+  // Cria uma função que altera um único campo do estado.
   const set =
     <K extends keyof Salvo>(k: K) =>
     (v: Salvo[K]) =>
       setEstado((e) => ({ ...e, [k]: v }));
 
+  // Valores e ações disponíveis para a página.
   return {
     ...estado,
     status,
@@ -286,10 +312,12 @@ export function usePlanejamento() {
     resultado,
     semHistorico,
     progresso,
+    /** Muda o período atual; `null` = prefiro não informar. */
     setPeriodo: (v: number | null) => {
       periodoEscolhido.current = true;
       setEstado((e) => ({ ...e, periodo: v }));
     },
+    /** Muda o turno de matrícula no BICT. */
     setTurnoCurso: (t: TurnoCurso) =>
       setEstado((e) => ({
         ...e,
@@ -310,6 +338,7 @@ export function usePlanejamento() {
           periodo: e.periodo !== null && e.periodo > max ? max : e.periodo,
         };
       }),
+    // Disponibilidade, limite de créditos e limite de pesadas.
     setDisp: set("disp"),
     setMaxCreditos: set("maxCreditos"),
     setMaxPesadas: set("maxPesadas"),
@@ -321,6 +350,7 @@ export function usePlanejamento() {
         else delete ajustes[codigo];
         return { ...e, ajustesDificuldade: ajustes };
       }),
+    /** Muda a situação de uma disciplina. */
     alterarStatus: (codigo: string, novo: StatusDisciplina) =>
       setEstado((e) => {
         // Ao decidir a situação de uma disciplina "a confirmar", a observação da leitura sai.
@@ -329,6 +359,7 @@ export function usePlanejamento() {
           delete observacoes[codigo];
         return { ...e, status: { ...e.status, [codigo]: novo }, observacoes };
       }),
+    /** Aplica várias situações de uma vez. */
     aplicarStatus: (mudancas: Record<string, StatusDisciplina>) =>
       setEstado((e) => ({ ...e, status: { ...e.status, ...mudancas } })),
     /** Aplica o histórico conferido: situações escolhidas e todas as tentativas lidas do arquivo. */
@@ -372,6 +403,7 @@ export function usePlanejamento() {
         else delete oferta[codigo];
         return { ...e, oferta };
       }),
+    /** Esquece toda a oferta de turmas informada. */
     limparOferta: () => setEstado((e) => ({ ...e, oferta: {} })),
     /** Escolhe (ou tira, com `null`) o ramo de aprofundamento das Optativas I, II e III. */
     setEspecializacao: (id: string | null) =>
@@ -384,4 +416,5 @@ export function usePlanejamento() {
   };
 }
 
+/** Tipo do objeto devolvido por usePlanejamento, usado pelos componentes. */
 export type Planejamento = ReturnType<typeof usePlanejamento>;

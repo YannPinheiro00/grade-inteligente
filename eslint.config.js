@@ -1,3 +1,4 @@
+/** Configuração do ESLint (verificação de estilo e de erros comuns no código). */
 import js from "@eslint/js";
 import eslintPluginPrettier from "eslint-plugin-prettier/recommended";
 import globals from "globals";
@@ -6,6 +7,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
+  // Pastas geradas pelo build, que não são verificadas.
   { ignores: ["dist", ".output", ".vinxi"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
@@ -19,7 +21,9 @@ export default tseslint.config(
       "react-refresh": reactRefresh,
     },
     rules: {
+      // Regras dos hooks do React (ex.: dependências de useMemo e useEffect).
       ...reactHooks.configs.recommended.rules,
+      // Impede importar o pacote "server-only" do Next.js, que o TanStack Start não usa.
       "no-restricted-imports": [
         "error",
         {
@@ -32,9 +36,11 @@ export default tseslint.config(
           ],
         },
       ],
+      // Avisa quando um arquivo de componente exporta outras coisas (atrapalha o recarregamento rápido).
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Formatação conferida pelo Prettier.
   eslintPluginPrettier,
 );

@@ -1,3 +1,7 @@
+/**
+ * Testes de interface: o fluxograma de cada percurso (colunas, faixas de núcleo, avisos) e o
+ * painel da formação generalista, renderizados no navegador simulado (jsdom).
+ */
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -5,6 +9,7 @@ import { RequisitosGeneralista } from "@/components/planejamento/RequisitosGener
 import { TrilhaFormativa } from "@/components/TrilhaFormativa";
 import { curriculo, type Engenharia, type TurnoCurso } from "@/lib/grade";
 
+// Desmonta o que cada teste renderizou.
 afterEach(cleanup);
 
 // O jsdom não tem ResizeObserver; a trilha só o usa para redesenhar as ligações.
@@ -14,8 +19,10 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 
+// Função vazia para as ações que os testes não usam.
 const nada = () => {};
 
+/** Renderiza o fluxograma de um percurso num turno. */
 function renderTrilha(eng: Engenharia, nome: string, turno: TurnoCurso) {
   return render(
     <TrilhaFormativa
@@ -34,10 +41,12 @@ function renderTrilha(eng: Engenharia, nome: string, turno: TurnoCurso) {
   );
 }
 
+// Área do fluxograma e cartões de um período.
 const fluxograma = () => screen.getByLabelText("Fluxograma de disciplinas por período");
 const cartoes = (periodo: number) =>
   within(fluxograma()).queryAllByLabelText(new RegExp(`, ${periodo}º período, `));
 
+// Percursos com 2º ciclo: colunas por turno, faixas e ramo.
 describe("TrilhaFormativa", () => {
   const casos: [Engenharia, string, string][] = [
     ["computacao", "Engenharia da Computação", "BICT + Núcleo Tecnológico"],
@@ -76,6 +85,7 @@ describe("TrilhaFormativa", () => {
   });
 });
 
+// Percursos que cobrem só o BICT.
 describe("TrilhaFormativa sem 2º ciclo", () => {
   const casos: [Engenharia, string, RegExp][] = [
     ["civil", "Engenharia Civil", /Sem PPC do 2º ciclo de Civil/],
@@ -98,6 +108,7 @@ describe("TrilhaFormativa sem 2º ciclo", () => {
   }
 });
 
+// Painel de horas da formação generalista.
 describe("RequisitosGeneralista", () => {
   it("mostra as cargas do PPC BICT e soma as aprovadas", () => {
     const disciplinas = curriculo("bict");

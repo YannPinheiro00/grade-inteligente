@@ -1,3 +1,7 @@
+/**
+ * Peças básicas da interface do planejamento: passos numerados, botões de escolha, seletores de
+ * situação, dificuldade e oferta de turma.
+ */
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import type { StatusDisciplina } from "@/components/TrilhaFormativa";
@@ -12,6 +16,7 @@ import {
   type Turno,
 } from "@/lib/grade";
 
+/** Cartão de um passo do formulário, com número e título. */
 export function Step({
   n,
   title,
@@ -34,6 +39,7 @@ export function Step({
   );
 }
 
+/** Botão de escolha que fica destacado quando selecionado (ex.: turno, engenharia). */
 export function Chip({
   active,
   onClick,
@@ -59,6 +65,7 @@ export function Chip({
   );
 }
 
+/** Texto mostrado para cada situação da disciplina. */
 export const STATUS_LABEL: Record<StatusDisciplina, string> = {
   pendente: "A cursar",
   aprovada: "Aprovada",
@@ -75,6 +82,7 @@ export const STATUS_ORDEM: StatusDisciplina[] = [
   "indeterminada",
 ];
 
+/** Lista suspensa para mudar a situação de uma disciplina (a cursar, cursando, aprovada…). */
 export function SeletorStatus({
   valor,
   onChange,
@@ -159,6 +167,7 @@ export function SeloDificuldade({ dificuldade }: { dificuldade: Dificuldade }) {
   );
 }
 
+// Turno por extenso, para frases como "turma da manhã".
 const TURNO_DA: Record<Turno, string> = { manha: "da manhã", tarde: "da tarde", noite: "da noite" };
 
 /**

@@ -1,5 +1,7 @@
+/** Painel de andamento de quem quer concluir só o BICT (formação generalista). */
 import { exigenciasEletivas, horasEletivasFaltando, type Disciplina } from "@/lib/grade";
 
+// Situação de uma disciplina (aprovada, cursando…), ou undefined se não marcada.
 type Status = string | undefined;
 
 /**
@@ -13,19 +15,25 @@ export function RequisitosGeneralista({
   disciplinas: Disciplina[];
   status: Record<string, Status>;
 }) {
+  // Códigos das disciplinas aprovadas (só aprovação conta horas; em curso ainda não).
   const aprovadas = new Set(
     disciplinas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
   );
+  // Ajudantes: soma de horas, horas aprovadas e filtro das obrigatórias do percurso.
   const horas = (ds: Disciplina[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
   const feitas = (ds: Disciplina[]) => horas(ds.filter((d) => aprovadas.has(d.codigo)));
   const obrig = (f: (d: Disciplina) => boolean) => disciplinas.filter((d) => !d.optativa && f(d));
   const atividade = (c: string) => obrig((d) => d.codigo === c);
+  // Núcleo comum sem TCC (BC024) e atividades complementares (BC025), que têm linha própria.
   const comum = obrig((d) => d.grupo === "comum" && d.codigo !== "BC024" && d.codigo !== "BC025");
+  // Formativas obrigatórias neste percurso: as três comuns às engenharias.
   const formativasComuns = obrig((d) => d.grupo === "formativo");
+  // Horas eletivas que faltam por núcleo e quanto cada núcleo exige, pelas regras do motor.
   const faltam = horasEletivasFaltando("bict", aprovadas);
   const exig = (g: string) => exigenciasEletivas("bict").find((e) => e.grupo === g)?.horas ?? 0;
   const eletiva = (g: string) => ({ total: exig(g), feitas: exig(g) - (faltam.get(g) ?? 0) });
 
+  // Uma linha por exigência do PPC, com o total exigido e o que já foi cumprido.
   const linhas = [
     { nome: "Núcleo comum (obrigatórias)", total: horas(comum), feitas: feitas(comum) },
     {
@@ -43,6 +51,7 @@ export function RequisitosGeneralista({
     },
     { nome: "TCC", total: horas(atividade("BC024")), feitas: feitas(atividade("BC024")) },
   ];
+  // Totais do cabeçalho; horas acima do exigido numa linha não compensam outra.
   const total = linhas.reduce((a, l) => a + l.total, 0);
   const cumpridas = linhas.reduce((a, l) => a + Math.min(l.feitas, l.total), 0);
 

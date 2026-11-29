@@ -1,3 +1,7 @@
+/**
+ * Lista completa do currículo do percurso, com busca, filtro por núcleo e, em cada disciplina, a
+ * situação, a dificuldade e o que foi lido do histórico. Fica abaixo da sugestão de disciplinas.
+ */
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, CircleHelp } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -16,19 +20,26 @@ import { CATEGORIA_TRILHA_ROTULO, categoriaTrilha } from "@/lib/trilha-formativa
 import { SeletorDificuldade, SeletorStatus, SeloDificuldade } from "./basicos";
 
 interface Props {
+  /** Currículo completo do percurso (obrigatórias, eletivas e optativas). */
   disciplinas: Disciplina[];
   /** Nome do curso do 2º ciclo, para a sublista da engenharia. */
   nomeEngenharia?: string | undefined;
+  /** Turno de matrícula no BICT, que define o período de cada disciplina. */
   turnoCurso: TurnoCurso;
+  /** Situação de cada disciplina, por código. */
   status: Record<string, StatusDisciplina>;
+  /** Tentativas lidas do histórico, por disciplina. */
   tentativas?: Record<string, TentativaResumo[]>;
   /** Observações da leitura do histórico, por disciplina. */
   observacoes?: Record<string, string>;
+  /** Chamado quando o aluno muda a situação de uma disciplina. */
   onAlterarStatus: (codigo: string, novo: StatusDisciplina) => void;
+  /** Dificuldades corrigidas pelo aluno e a função que registra uma correção. */
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
 }
 
+/** Cor do cartão conforme a situação da disciplina. */
 const COR_STATUS: Record<StatusDisciplina, string> = {
   aprovada: "border-success/40 bg-success/10",
   cursando: "border-trilha-cursando/50 bg-trilha-cursando/10",
@@ -45,8 +56,10 @@ const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>([
   "optativa-aeroespacial",
 ]);
 
+/** As duas sublistas: disciplinas do BICT e da engenharia. */
 type Secao = "bict" | "engenharia";
 
+/** Seta que gira quando a lista abre ou fecha. */
 function Seta({ aberto, className = "" }: { aberto: boolean; className?: string }) {
   return (
     <ChevronDown
@@ -56,6 +69,7 @@ function Seta({ aberto, className = "" }: { aberto: boolean; className?: string 
   );
 }
 
+/** Bloco recolhível com título, resumo e conteúdo. */
 function Sublista({
   titulo,
   resumo,
@@ -85,7 +99,7 @@ function Sublista({
 
 /**
  * Lista completa do currículo em listas suspensas: a lista principal se divide nas
- * sublistas do BICT e da Engenharia da Computação, cada uma recolhível.
+ * sublistas do BICT e da engenharia escolhida, cada uma recolhível.
  */
 export function ListaDisciplinas({
   disciplinas,
@@ -98,8 +112,10 @@ export function ListaDisciplinas({
   ajustesDificuldade,
   onAjustarDificuldade,
 }: Props) {
+  // Texto da busca e núcleo escolhido no filtro.
   const [busca, setBusca] = useState("");
   const [nucleo, setNucleo] = useState("todos");
+  // Disciplinas que passam pela busca (nome ou código, sem acento) e pelo filtro de núcleo.
   const filtradas = useMemo(
     () =>
       disciplinas.filter(
@@ -109,6 +125,7 @@ export function ListaDisciplinas({
       ),
     [disciplinas, nucleo, busca],
   );
+  // Separa BICT e engenharia e agrupa cada uma por período, no turno de matrícula.
   const secoes = useMemo(() => {
     const agrupar = (ds: Disciplina[]) => {
       const grupos = new Map<number, Disciplina[]>();
@@ -135,6 +152,7 @@ export function ListaDisciplinas({
       },
     ];
   }, [filtradas, turnoCurso, nomeEngenharia]);
+  // Lista principal começa fechada; as sublistas, abertas.
   const [listaAberta, setListaAberta] = useState(false);
   const [abertas, setAbertas] = useState<Record<Secao, boolean>>({ bict: true, engenharia: true });
   // Ao buscar, abre as listas para mostrar o que foi encontrado.
@@ -144,6 +162,7 @@ export function ListaDisciplinas({
       setAbertas({ bict: true, engenharia: true });
     }
   }, [busca]);
+  // Total de aprovadas, para o resumo do cabeçalho.
   const aprovadas = disciplinas.filter((d) => status[d.codigo] === "aprovada").length;
 
   return (
@@ -162,6 +181,7 @@ export function ListaDisciplinas({
         <p className="text-xs text-muted-foreground">
           Inclui as eletivas e optativas do BICT. A situação marcada aqui é a mesma do fluxograma.
         </p>
+        {/* Busca e filtro por núcleo. */}
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           <input
             aria-label="Buscar disciplina"
@@ -201,6 +221,7 @@ export function ListaDisciplinas({
                 onAbrir={(v) => setAbertas((a) => ({ ...a, [sec.id]: v }))}
               >
                 <div className="space-y-4">
+                  {/* Um grupo por período, com um cartão por disciplina. */}
                   {sec.porPeriodo.map(([p, ds]) => (
                     <div key={p}>
                       <p className="mb-2 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground">
@@ -273,6 +294,7 @@ export function ListaDisciplinas({
                                 onChange={(s) => onAlterarStatus(d.codigo, s)}
                                 rotulo={`Situação de ${d.nome} (${d.codigo})`}
                               />
+                              {/* Dificuldade só pode ser ajustada em disciplinas ainda não aprovadas. */}
                               {st !== "aprovada" && (
                                 <SeletorDificuldade
                                   className="mt-1.5 py-1.5"

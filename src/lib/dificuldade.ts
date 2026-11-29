@@ -13,6 +13,7 @@
  * manualmente.
  */
 
+/** Os três níveis de dificuldade usados na sugestão e no limite de pesadas por semestre. */
 export type NivelDificuldade = "leve" | "moderada" | "pesada";
 
 /** Motivos curtos exibidos ao aluno. */
@@ -32,8 +33,10 @@ const M = {
   aberta: "conteúdo varia conforme a oferta",
 } as const;
 
+/** Nível e motivo de uma disciplina. */
 type Entrada = [NivelDificuldade, string];
 
+/** Classificação de cada disciplina, pelo código local, agrupada por núcleo e por curso. */
 export const DIFICULDADE: Record<string, Entrada> = {
   // Núcleo comum do BICT
   BC001: ["pesada", M.baseExatas], // Cálculo Diferencial
@@ -235,12 +238,14 @@ export const DIFICULDADE: Record<string, Entrada> = {
   AE303: ["moderada", M.aberta], // Optativa III (Aeroespacial)
 };
 
+/** Nome de cada nível para a tela. */
 export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {
   leve: "Leve",
   moderada: "Moderada",
   pesada: "Pesada",
 };
 
+// Níveis do mais leve ao mais pesado, para subir ou comparar níveis.
 const ORDEM: NivelDificuldade[] = ["leve", "moderada", "pesada"];
 /**
  * Ajuste por reprovação anterior: sobe um nível, mas no máximo até moderada. Assim a reprovação

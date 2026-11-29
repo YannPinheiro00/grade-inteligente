@@ -1,3 +1,7 @@
+/**
+ * Grade recomendada para o próximo semestre: disciplinas sugeridas agrupadas por turno, avisos de
+ * créditos e a lista das que ficaram de fora, com o motivo.
+ */
 import type { ReactNode } from "react";
 import { SeloDificuldade } from "./basicos";
 import {
@@ -8,6 +12,7 @@ import {
   type Turno,
 } from "@/lib/grade";
 
+// Nome, cores e ordem de exibição dos turnos.
 const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
 const TURNO_CLASS: Record<Turno, string> = {
   manha: "bg-turno-manha text-accent-foreground",
@@ -28,8 +33,10 @@ export function ResultadoGrade({
   semHistorico?: boolean;
   /** Controles extras em cada disciplina da grade (ex.: oferta de turma no turno). */
   acoes?: (s: Sugestao) => ReactNode;
+  /** Conteúdo exibido abaixo das colunas de turno (ex.: aviso sobre a oferta). */
   rodape?: ReactNode;
 }) {
+  // Sem histórico: mostra só a orientação para começar.
   if (semHistorico)
     return (
       <div className="space-y-3">
@@ -71,6 +78,7 @@ export function ResultadoGrade({
               " As marcadas com aviso têm turma prevista em outro turno no PPC."}
           </p>
         )}
+        {/* Mais créditos que o limite da UFMA exige pedido à coordenação. */}
         {r.precisaCoordenacao && (
           <p className="mt-2 text-sm text-destructive">
             Acima de {LIMITE_CR_UFMA} créditos: é preciso pedir créditos extras à coordenação.
@@ -78,6 +86,7 @@ export function ResultadoGrade({
         )}
       </div>
 
+      {/* Uma coluna por turno, com as disciplinas sugeridas e quantas aulas ocupam do turno. */}
       {r.grade.length === 0 ? (
         <p className="rounded-xl border bg-card p-6 text-muted-foreground">
           Nenhuma disciplina disponível para essa combinação. Confira o histórico marcado ou amplie
@@ -127,6 +136,7 @@ export function ResultadoGrade({
 
       {rodape}
 
+      {/* Disciplinas pendentes que não entraram na grade, com o motivo de cada uma. */}
       {r.bloqueadas.length > 0 && (
         <details className="rounded-xl border bg-card p-6">
           <summary className="cursor-pointer font-display text-lg font-semibold">

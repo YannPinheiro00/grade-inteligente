@@ -1,10 +1,16 @@
+/**
+ * Regras visuais do fluxograma (trilha formativa): ligações de base entre disciplinas, faixas de
+ * núcleo das colunas e categorias da legenda, com rótulos e cores.
+ */
 import type { Disciplina, TurnoCurso } from "./grade";
 import { periodoDisciplina } from "./grade";
 
 import { BASE_ACONSELHADA, type TipoLigacao } from "./bases-aconselhadas";
 
+// Reexporta as bases para quem já importa este módulo.
 export { BASE_ACONSELHADA, type TipoLigacao };
 
+/** Uma seta do fluxograma: da disciplina-base (de) para a que depende dela (para). */
 export interface LigacaoBase {
   de: string;
   para: string;
@@ -41,6 +47,7 @@ export function faltaBaseAconselhada(codigo: string, concluidasOuCursando: Set<s
   return bases.some((b) => b.tipo !== "complementar" && !concluidasOuCursando.has(b.codigo));
 }
 
+/** Faixa (núcleo) que encabeça uma coluna: comum do BICT, tecnológico, específico ou BICT + tecnológico. */
 export type FaixaTrilha = "comum" | "tecnologico" | "especifico" | "misto";
 
 /** Faixa de uma coluna da trilha a partir dos núcleos das disciplinas (não do número do período). */
@@ -63,6 +70,7 @@ export type CategoriaTrilha =
   | "atividade"
   | "optativa";
 
+/** Texto da legenda para cada categoria. */
 export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "Obrigatória para o BICT",
   "obrigatoria-engenharias": "Formativa exigida pelas engenharias",
@@ -82,10 +90,12 @@ export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
   optativa: "#b8b8b8",
 };
 
-/** Roxo na trilha: formativas exigidas pelas engenharias com PPC (Materiais, Mecânica dos Fluidos e dos Sólidos). */
+/** Roxo na trilha: formativas exigidas por todas as engenharias (Materiais, Mecânica dos Fluidos e dos Sólidos). */
 const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
 
+/** Categoria (cor da legenda) de uma disciplina no currículo do percurso escolhido. */
 export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
+  // TCC, estágio e atividades complementares: sem créditos de aula.
   if (d.creditos === 0 && !d.optativa) return "atividade";
   // Eletiva neste currículo (ex.: formativa de outra engenharia, que vira eletiva em Transportes).
   if (d.optativa && !d.vagaOptativa) return "optativa";

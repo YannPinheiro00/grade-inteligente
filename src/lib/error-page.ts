@@ -1,3 +1,8 @@
+/**
+ * Página HTML de erro mostrada quando a renderização no servidor falha (status 500).
+ * É independente do React, para funcionar mesmo quando a aplicação não carrega.
+ * Arquivo da base do Lovable.
+ */
 export function renderErrorPage(): string {
   return `<!doctype html>
 <html lang="en">

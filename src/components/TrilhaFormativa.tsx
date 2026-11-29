@@ -1,3 +1,9 @@
+/**
+ * Fluxograma da trilha formativa: as disciplinas obrigatórias do percurso em colunas por
+ * período, agrupadas por núcleo, com setas das bases aconselhadas, a situação de cada uma
+ * (aprovada, cursando, sugerida, a cursar, a confirmar), o painel de detalhes, a sugestão de
+ * disciplinas e as opções de optativa e ramo de aprofundamento.
+ */
 import type { ReactNode } from "react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check, CircleHelp, Clock, Info, Pause, Play, Star, X } from "lucide-react";
@@ -35,8 +41,11 @@ import {
 export type StatusDisciplina = "pendente" | "aprovada" | "cursando" | "reprovada" | "indeterminada";
 
 interface Props {
+  /** Currículo do percurso (obrigatórias viram cartões; optativas vão para o painel de opções). */
   disciplinas: Disciplina[];
+  /** Turno de matrícula no BICT, que define a coluna de cada disciplina. */
   turnoCurso: TurnoCurso;
+  /** Período atual do aluno (informado ou estimado). */
   periodoAtual: number;
   /** Nome do curso mostrado no título da trilha. */
   nomeEngenharia?: string | undefined;
@@ -66,6 +75,7 @@ interface Props {
   rodapeSugestao?: ReactNode;
 }
 
+/** Uma seta já desenhada: caminho SVG e as disciplinas ligadas. */
 interface LinhaSvg {
   id: string;
   d: string;
@@ -82,6 +92,7 @@ function visivel(st: StatusDisciplina | undefined): StatusDisciplina {
   return !st || st === "reprovada" ? "pendente" : st;
 }
 
+/** Botões de situação do painel de detalhes. */
 const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
   { id: "pendente", nome: "A cursar" },
   { id: "aprovada", nome: "Aprovada" },
@@ -91,8 +102,10 @@ const STATUS_BOTOES: { id: StatusDisciplina; nome: string }[] = [
 
 /** Largura mínima legível de cada período; abaixo disso o fluxograma inteiro é reduzido para caber. */
 const LARGURA_MIN_COLUNA = 112;
+// Espaço, em pixels, entre as colunas.
 const ESPACO_COLUNAS = 10;
 
+/** Diz se o aluno pediu ao sistema operacional menos animações (as setas param de se mover). */
 function usePrefereMenosMovimento(): boolean {
   const [reduz, setReduz] = useState(false);
   useEffect(() => {
@@ -105,6 +118,7 @@ function usePrefereMenosMovimento(): boolean {
   return reduz;
 }
 
+/** Tipo dos ícones do lucide-react. */
 type Icone = typeof Check;
 
 /** Ícone ao lado do rótulo de cada situação: o estado não depende só da cor (WCAG 1.4.1). */
@@ -139,6 +153,7 @@ const LEGENDA_STATUS: { rotulo: string; amostra: string; Icone?: Icone }[] = [
 /** Ordem das áreas da Tab. 08 do PPC de Transportes. */
 const ORDEM_AREAS = ["Transportes", "Governança e Gestão", "Ciências Humanas"];
 
+/** Componente do fluxograma completo. */
 export function TrilhaFormativa({
   disciplinas,
   turnoCurso,
@@ -161,6 +176,7 @@ export function TrilhaFormativa({
   acoesSugestao,
   rodapeSugestao,
 }: Props) {
+  // Disciplina sob o mouse, clicada e destacada pela animação; controles da animação e das setas.
   const [hover, setHover] = useState<string | null>(null);
   const [selecionado, setSelecionado] = useState<string | null>(null);
   const [animado, setAnimado] = useState<string | null>(null);
@@ -170,16 +186,20 @@ export function TrilhaFormativa({
   const [linhas, setLinhas] = useState<LinhaSvg[]>([]);
   const [dim, setDim] = useState({ w: 0, h: 0 });
 
+  // Referências ao conteúdo, à moldura e a cada cartão, para medir posições e desenhar as setas.
   const containerRef = useRef<HTMLDivElement>(null);
   const molduraRef = useRef<HTMLDivElement>(null);
   const [escala, setEscala] = useState(1);
   const [alturaConteudo, setAlturaConteudo] = useState(0);
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
+  // Obrigatórias viram cartões; optativas aparecem no painel de opções.
   const obrigatorias = useMemo(() => disciplinas.filter((d) => !d.optativa), [disciplinas]);
   const optativas = useMemo(() => disciplinas.filter(ehOpcaoDeOptativa), [disciplinas]);
+  // Disciplina em foco: a da animação ou, sem ela, a clicada ou sob o mouse.
   const ativo = animando ? animado : (selecionado ?? hover);
   const porCodigo = useMemo(() => new Map(disciplinas.map((d) => [d.codigo, d])), [disciplinas]);
+  // Quantas vagas Optativa I, II e III já estão preenchidas.
   const vagasOptativas = useMemo(() => {
     const vagas = disciplinas.filter((d) => d.vagaOptativa);
     const preenchidas = vagas.filter((d) => {
@@ -203,6 +223,7 @@ export function TrilhaFormativa({
   const soBict = !disciplinas.some((d) => d.grupo === "especifico" && !d.optativa);
   // Ramos de aprofundamento existem só na Computação.
   const ramo = ehComputacao ? trilhaEspecializacao(especializacao) : null;
+  // Nome de uma disciplina pelo código (ou o próprio código, se não estiver no currículo).
   const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
   // Com um ramo escolhido, os cards Optativa I, II e III mostram a optativa do ramo.
   const vagaParaOptativa = useMemo(
@@ -218,6 +239,7 @@ export function TrilhaFormativa({
     const co = vagaParaOptativa.get(d.codigo);
     return co ? { codigo: co, nome: nomeDe(co), vaga: d.nome } : { codigo: d.codigo, nome: d.nome };
   };
+  // Opções de optativa: as do ramo primeiro; sem ramo, pela ordem das áreas do PPC.
   const optativasOrdenadas = useMemo(
     () =>
       ramo
@@ -231,6 +253,7 @@ export function TrilhaFormativa({
           ),
     [optativas, ramo],
   );
+  // Aprovadas ou em curso, para saber se falta alguma base.
   const concluidasOuCursando = useMemo(() => {
     const set = new Set<string>();
     for (const [cod, st] of Object.entries(status)) {
@@ -244,6 +267,7 @@ export function TrilhaFormativa({
     () => new Set(obrigatorias.map(categoriaTrilha)),
     [obrigatorias],
   );
+  // Colunas do fluxograma: uma por período, com a faixa (núcleo) e as horas de aula.
   const colunas = useMemo(() => {
     const mapa = new Map<number, Disciplina[]>();
     for (const d of obrigatorias) {
@@ -267,6 +291,7 @@ export function TrilhaFormativa({
       }));
   }, [obrigatorias, turnoCurso, nomeEngenharia]);
 
+  // Setas de base entre as disciplinas do fluxograma.
   const ligacoes = useMemo(
     () => listarLigacoesTrilha(obrigatorias, turnoCurso),
     [obrigatorias, turnoCurso],
@@ -283,6 +308,7 @@ export function TrilhaFormativa({
     return (priorizados.length > 0 ? priorizados : comBase).map((d) => d.codigo);
   }, [obrigatorias, turnoCurso, sugeridasSet, periodoAtual]);
 
+  // Animação: a cada 2,2 s, passa o foco para a próxima disciplina com bases.
   useEffect(() => {
     if (!animando || alvosAnimacao.length === 0) return;
     let idx = 0;
@@ -297,6 +323,7 @@ export function TrilhaFormativa({
     return () => window.clearInterval(id);
   }, [animando, alvosAnimacao]);
 
+  // Mede a posição de cada cartão e desenha as setas como curvas SVG; refaz ao redimensionar.
   useLayoutEffect(() => {
     const medir = () => {
       const root = containerRef.current;
@@ -355,6 +382,7 @@ export function TrilhaFormativa({
     return () => ro.disconnect();
   }, [larguraNatural]);
 
+  // Bases e disciplinas liberadas pela disciplina em foco (para destacar no fluxograma).
   const basesDoAtivo = useMemo(
     () => new Set(ligacoes.filter((l) => l.para === ativo).map((l) => l.de)),
     [ligacoes, ativo],
@@ -374,6 +402,7 @@ export function TrilhaFormativa({
     });
     return out;
   }, [colunas]);
+  // Texto de cada faixa de núcleo no topo das colunas.
   const faixaLabel = {
     comum: "Núcleo comum (BICT)",
     tecnologico: `Núcleo Tecnológico (subnúcleo ${curtoDaEngenharia(nomeEngenharia)})`,
@@ -406,6 +435,7 @@ export function TrilhaFormativa({
             </p>
           )}
         </div>
+        {/* Botões: animação das bases, marcar períodos anteriores e limpar tudo. */}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
@@ -426,6 +456,7 @@ export function TrilhaFormativa({
         </div>
       </div>
 
+      {/* Legenda: situações, tipos de seta e categorias da trilha formativa. */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-y py-2.5 text-xs text-muted-foreground">
         {LEGENDA_STATUS.map((l) => (
           <span key={l.rotulo} className="inline-flex items-center gap-1.5">
@@ -475,6 +506,7 @@ export function TrilhaFormativa({
         </label>
       </div>
 
+      {/* Painel de detalhes da disciplina em foco: bases, situação, histórico e dificuldade. */}
       {discAtiva ? (
         <div
           className="mt-3 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2.5 text-xs animate-rise"
@@ -579,6 +611,7 @@ export function TrilhaFormativa({
         </p>
       )}
 
+      {/* Aviso de que o fluxograma foi reduzido para caber na tela. */}
       {escala < 0.999 && (
         <p className="mt-3 text-xs text-muted-foreground">
           Fluxograma reduzido para caber inteiro na tela ({Math.round(escala * 100)}%). Toque numa
@@ -602,6 +635,7 @@ export function TrilhaFormativa({
           }}
           aria-label="Fluxograma de disciplinas por período"
         >
+          {/* Camada SVG com as setas, desenhada por baixo dos cartões. */}
           {dim.w > 0 && (
             <svg
               width={dim.w}
@@ -643,6 +677,7 @@ export function TrilhaFormativa({
             </svg>
           )}
 
+          {/* Rótulos das faixas de núcleo, acima das colunas. */}
           {faixas.map((f) => (
             <div
               key={`${f.faixa}-${f.inicio}`}
@@ -658,6 +693,7 @@ export function TrilhaFormativa({
             </div>
           ))}
 
+          {/* Uma coluna por período, com o cabeçalho (período e horas) e os cartões. */}
           {colunas.map((col, idx) => {
             return (
               <div
@@ -771,6 +807,7 @@ export function TrilhaFormativa({
         </div>
       </div>
 
+      {/* Sugestão de disciplinas para o próximo semestre. */}
       {(sugestoes.length > 0 || rodapeSugestao) && (
         <div className="mt-4 rounded-lg border bg-card p-3.5">
           <p className="font-mono text-xs uppercase tracking-[0.15em] text-trilha-sugerida">
@@ -806,8 +843,10 @@ export function TrilhaFormativa({
         </div>
       )}
 
+      {/* Conteúdo extra da página (lista completa de disciplinas). */}
       {depoisDaSugestao}
 
+      {/* Opções para as vagas Optativa I, II e III, com o seletor de ramo (Computação). */}
       {optativas.length > 0 && (
         <div className="mt-4 border-t pt-4">
           <p className="text-sm font-semibold">

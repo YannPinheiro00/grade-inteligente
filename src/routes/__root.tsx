@@ -1,3 +1,7 @@
+/**
+ * Rota raiz: estrutura HTML comum a todas as páginas (cabeçalho, estilos, fontes), página de
+ * "não encontrada" (404) e tela de erro da aplicação.
+ */
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -13,6 +17,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+/** Página 404, mostrada quando o endereço não corresponde a nenhuma rota. */
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -35,6 +40,7 @@ function NotFoundComponent() {
   );
 }
 
+/** Tela de erro: registra o erro, avisa o Lovable e oferece tentar de novo ou voltar ao início. */
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
@@ -73,11 +79,12 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+// Definição da rota raiz: metadados da página, estilos, fontes e componentes de 404 e de erro.
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
+    // Nome e descrição padrão da aplicação. Cada rota de conteúdo, inclusive /, ainda deve
+    // definir o próprio head(). Nunca adicione og:image ou twitter:image aqui: toda página sem
+    // imagem própria herdaria a imagem de pré-visualização da raiz.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -105,6 +112,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+/** Esqueleto do documento HTML (idioma pt-BR, <head> e scripts). */
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
@@ -119,12 +127,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Disponibiliza o cliente de consultas a todas as rotas filhas. */
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      {/* Obrigatório: as rotas filhas aparecem aqui. Sem o <Outlet />, nenhuma rota filha funciona. */}
       <Outlet />
     </QueryClientProvider>
   );

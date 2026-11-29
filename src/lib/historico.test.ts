@@ -1,3 +1,7 @@
+/**
+ * Testes da leitura do histórico do SIGAA, inclusive com três históricos reais anonimizados
+ * (formando do BICT, aluno ativo do BICT e aluno da engenharia).
+ */
 import { describe, it, expect } from "vitest";
 import {
   casarHistorico,
@@ -16,6 +20,7 @@ import bictFormando from "./__fixtures__/historico-bict-formando.json";
 import bictAtivo from "./__fixtures__/historico-bict-ativo.json";
 import engenharia from "./__fixtures__/historico-engenharia.json";
 
+// Atalhos: currículo de referência, leitura + consolidação de um histórico e consultas ao resultado.
 const cur = curriculo("computacao");
 const consolidar = (fx: { itens: ItemPdf[] }) =>
   consolidarHistorico(lerHistoricoSigaa(fx.itens), cur);
@@ -24,6 +29,7 @@ const situacao = (r: ResultadoHistorico, codigo: string) =>
 const tentativas = (r: ResultadoHistorico, codigo: string) =>
   r.disciplinas.find((d) => d.codigo === codigo)?.tentativas.map((t) => t.situacao) ?? [];
 
+// Leitura de texto colado ou .txt, sem a tabela do PDF.
 describe("texto simples (leitura de reserva)", () => {
   const texto = `HISTÓRICO ESCOLAR - UFMA
 Cálculo Diferencial ............ APROVADO 60h
@@ -77,6 +83,7 @@ Vetores e Geometria Analítica .. REPROVADO 60h`;
   });
 });
 
+// Conversão das situações (por extenso e siglas) do SIGAA.
 describe("situações do SIGAA", () => {
   it("distingue os tipos de reprovação", () => {
     expect(classificarSituacao("REPROVADO POR MÉDIA E POR FALTAS")).toBe("reprovado_media_falta");
@@ -102,6 +109,7 @@ describe("situações do SIGAA", () => {
   });
 });
 
+// TCC e atividades do BICT cumpridos para quem já está na engenharia.
 describe("aluno já matriculado na engenharia", () => {
   it("TCC e atividades complementares do BICT contam como aprovados", () => {
     const r = consolidar(engenharia as { itens: ItemPdf[] });
@@ -117,6 +125,7 @@ describe("aluno já matriculado na engenharia", () => {
   });
 });
 
+// Aproveitamento de componentes de outro curso conta como aprovação.
 describe("aproveitamento de estudos (mudança de curso)", () => {
   const lido = (tentativas: Tentativa[]): HistoricoLido => ({
     origem: "sigaa-pdf",
@@ -151,6 +160,7 @@ describe("aproveitamento de estudos (mudança de curso)", () => {
   });
 });
 
+// Leitura completa de PDFs reais, com os dados pessoais removidos.
 describe("históricos SIGAA reais (anonimizados)", () => {
   const formando = consolidar(bictFormando as { itens: ItemPdf[] });
   const ativo = consolidar(bictAtivo as { itens: ItemPdf[] });

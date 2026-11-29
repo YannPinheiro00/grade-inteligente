@@ -1,3 +1,7 @@
+/**
+ * Passo 3: importação do histórico escolar do SIGAA. Lê o arquivo, mostra a conferência de cada
+ * disciplina encontrada e só marca as situações que o aluno confirmar.
+ */
 import { useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Disciplina } from "@/lib/grade";
@@ -15,8 +19,11 @@ import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { STATUS_LABEL } from "./basicos";
 
 interface Props {
+  /** Currículo do percurso, usado para reconhecer as disciplinas do histórico. */
   disciplinas: Disciplina[];
+  /** Situação atual de cada disciplina (para pré-selecionar só o que muda). */
   status: Record<string, StatusDisciplina>;
+  /** Aplica as situações escolhidas, as tentativas lidas e as observações. */
   onAplicar: (
     mudancas: Record<string, StatusDisciplina>,
     tentativas: Record<string, TentativaResumo[]>,
@@ -26,6 +33,7 @@ interface Props {
   onRemover?: () => void;
 }
 
+/** Converte a situação consolidada do histórico na situação usada no planejamento. */
 const PARA_STATUS: Record<SituacaoConsolidada, StatusDisciplina> = {
   aprovada: "aprovada",
   em_andamento: "cursando",
@@ -34,6 +42,7 @@ const PARA_STATUS: Record<SituacaoConsolidada, StatusDisciplina> = {
   indeterminada: "indeterminada",
 };
 
+/** Ordem da conferência: o que exige atenção (a confirmar, reprovadas) aparece primeiro. */
 const ORDEM: SituacaoConsolidada[] = [
   "indeterminada",
   "reprovada",
@@ -42,6 +51,7 @@ const ORDEM: SituacaoConsolidada[] = [
   "pendente",
 ];
 
+/** Cor da etiqueta de cada situação na conferência. */
 const COR: Record<SituacaoConsolidada, string> = {
   aprovada: "bg-success/15 text-foreground",
   em_andamento: "bg-trilha-cursando/20 text-foreground",
@@ -50,14 +60,17 @@ const COR: Record<SituacaoConsolidada, string> = {
   indeterminada: "bg-accent/40 text-foreground",
 };
 
+/** Situações do SIGAA que contam como cumpridas (para somar horas fora do catálogo). */
 const APROVACOES = ["aprovado", "cumpriu", "dispensado", "aproveitado", "incorporado"];
 
+/** Uma linha da conferência: a disciplina lida, se será aplicada e a situação escolhida. */
 interface Linha {
   item: DisciplinaNoHistorico;
   marcada: boolean;
   escolha: StatusDisciplina;
 }
 
+/** Como a disciplina foi reconhecida no histórico (código, equivalência, nome, pendentes). */
 function evidencia(item: DisciplinaNoHistorico): string {
   const ev = new Set(item.tentativas.flatMap((t) => t.evidencias));
   const partes: string[] = [];
@@ -73,6 +86,7 @@ function evidencia(item: DisciplinaNoHistorico): string {
  * mostra a conferência antes de marcar qualquer coisa. Situações "a confirmar" nunca vêm selecionadas.
  */
 export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }: Props) {
+  // Campo de arquivo, arquivo escolhido, estado da leitura e linhas da conferência.
   const fileRef = useRef<HTMLInputElement>(null);
   const [arquivo, setArquivo] = useState<{ nome: string; tamanho: number } | null>(null);
   const [lendo, setLendo] = useState(false);
@@ -80,8 +94,11 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
   const [resultado, setResultado] = useState<ResultadoHistorico | null>(null);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [aplicadas, setAplicadas] = useState<number | null>(null);
+  // Acesso rápido à disciplina do catálogo pelo código local.
   const porCodigo = useMemo(() => new Map(disciplinas.map((d) => [d.codigo, d])), [disciplinas]);
 
+  // Ao escolher o arquivo: extrai o texto, lê as disciplinas e monta a conferência.
+  // A leitura é importada só neste momento, para não pesar o carregamento da página.
   const aoSelecionar = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
@@ -103,6 +120,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
         [...r.disciplinas]
           .sort((a, b) => ORDEM.indexOf(a.situacao) - ORDEM.indexOf(b.situacao))
           .map((item) => {
+            // Vem marcada só a disciplina cuja situação muda em relação à atual.
             const escolha = PARA_STATUS[item.situacao];
             const atual = status[item.codigo] ?? "pendente";
             return {
@@ -120,6 +138,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
     }
   };
 
+  // Remove o arquivo e volta ao estado inicial.
   const remover = () => {
     // Só desfaz o que o histórico marcou se ele chegou a ser aplicado.
     if (aplicadas !== null) onRemover?.();
@@ -131,9 +150,11 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
     setAplicadas(null);
   };
 
+  // Altera uma linha da conferência (marcar/desmarcar ou trocar a situação).
   const editar = (codigo: string, patch: Partial<Linha>) =>
     setLinhas((ls) => ls.map((l) => (l.item.codigo === codigo ? { ...l, ...patch } : l)));
 
+  // Aplica as linhas marcadas ao planejamento.
   const aplicar = () => {
     const mudancas: Record<string, StatusDisciplina> = {};
     const tentativas: Record<string, TentativaResumo[]> = {};
@@ -152,6 +173,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
     setLinhas((ls) => ls.map((l) => ({ ...l, marcada: false })));
   };
 
+  // Números do resumo: quantas por situação, selecionadas, com várias tentativas e fora do catálogo.
   const contagem = useMemo(() => {
     const c: Partial<Record<SituacaoConsolidada, number>> = {};
     for (const l of linhas) c[l.item.situacao] = (c[l.item.situacao] ?? 0) + 1;
@@ -179,6 +201,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
         className="sr-only"
         onChange={aoSelecionar}
       />
+      {/* Sem arquivo: botão para anexar. Com arquivo: nome, tamanho e opções de trocar ou remover. */}
       {!arquivo ? (
         <Button
           type="button"
@@ -206,6 +229,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
           </Button>
         </div>
       )}
+      {/* Mensagens de leitura, erro, nada encontrado e confirmação da aplicação. */}
       {lendo && (
         <p className="mt-2 text-xs text-muted-foreground" role="status">
           Lendo o arquivo…
@@ -229,6 +253,7 @@ export function ImportarHistorico({ disciplinas, status, onAplicar, onRemover }:
         </p>
       )}
 
+      {/* Conferência: uma linha por disciplina, com situação, tentativas e como foi reconhecida. */}
       {!lendo && resultado && linhas.length > 0 && (
         <div className="mt-3 rounded-md border bg-background p-3">
           {resultado.cabecalho.curso && (

@@ -1,3 +1,7 @@
+/**
+ * Painel lateral da página: previsão de formatura, resumo das escolhas do aluno e botão que leva à
+ * grade sugerida.
+ */
 import { Button } from "@/components/ui/button";
 import {
   CATEGORIA_LABEL,
@@ -10,6 +14,7 @@ import {
 import type { Planejamento } from "@/hooks/use-planejamento";
 import { trilhaEspecializacao } from "@/lib/trilhas-especializacao";
 
+/** Linha do resumo: rótulo à esquerda e valor à direita. */
 function Row({ k, v }: { k: string; v: string }) {
   return (
     <div className="flex justify-between gap-3">
@@ -19,6 +24,7 @@ function Row({ k, v }: { k: string; v: string }) {
   );
 }
 
+/** Cartão com a previsão de semestres restantes e o andamento de cada categoria do currículo. */
 export function PrevisaoFormatura({
   progresso,
   turnoCurso,
@@ -46,6 +52,7 @@ export function PrevisaoFormatura({
         BICT {turnoCurso}: duração regular prevista de {DURACAO_BICT[turnoCurso]} semestres (não
         inclui o 2º ciclo nem garante prazo individual).
       </p>
+      {/* Uma barra de progresso por categoria (núcleos, optativas, atividades). */}
       <ul className="mt-5 space-y-3">
         {progresso.porCategoria.map((c) => (
           <li key={c.categoria}>
@@ -79,6 +86,7 @@ export function PrevisaoFormatura({
   );
 }
 
+/** Resumo das escolhas: período, turno, engenharia, ramo, horário e limites de créditos e pesadas. */
 export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () => void }) {
   return (
     <div className="rounded-xl border bg-card p-6 shadow-card">
@@ -97,6 +105,7 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
           v={`${plano.turnoCurso === "matutino" ? "Matutino" : "Noturno"} (${DURACAO_BICT[plano.turnoCurso]} sem.)`}
         />
         <Row k="Engenharia" v={ENGENHARIAS.find((e) => e.id === plano.engenharia)?.curto ?? ""} />
+        {/* O ramo de aprofundamento só existe na Computação. */}
         {plano.engenharia === "computacao" && (
           <Row
             k="Ramo"
@@ -120,6 +129,7 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
   );
 }
 
+/** Botão "Ver minha grade": rola a página até a grade sugerida. */
 export function BotaoGerar({
   onClick,
   className = "",
