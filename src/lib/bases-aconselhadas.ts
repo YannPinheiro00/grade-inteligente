@@ -186,7 +186,7 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   // ligações são inferidas do conteúdo das ementas (sugestão do app, por isso "complementar").
   TR101: [
     { codigo: "TR001", tipo: "complementar" },
-    { codigo: "BF010", tipo: "complementar" },
+    { codigo: "TR003", tipo: "complementar" },
   ],
   TR102: [{ codigo: "BC008", tipo: "complementar" }],
   TR103: [{ codigo: "BC003", tipo: "complementar" }],

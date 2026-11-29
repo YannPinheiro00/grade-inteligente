@@ -165,6 +165,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   // Engenharia de Transportes (sem disciplinas de matemática pesada no 2º ciclo)
   TR001: ["moderada", M.tecnica], // Geologia
   TR002: ["leve", M.humanas], // Ecologia
+  TR003: ["moderada", M.fisica], // Resistência dos Materiais
   TR101: ["moderada", M.tecnica], // Geotecnia
   TR102: ["leve", M.humanas], // Articulação Estratégica em Ambientes Empresariais
   TR103: ["moderada", M.tecnica], // Topografia

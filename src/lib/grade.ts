@@ -43,9 +43,9 @@ export interface Disciplina {
   trilhaEm?: Engenharia[];
   /** Vaga genérica (Optativa I, II, III) preenchida por qualquer optativa do 2º ciclo. */
   vagaOptativa?: boolean;
-  /** Período diferente numa engenharia específica (ex.: Resistência dos Materiais no 4º em Transportes). */
+  /** Período diferente numa engenharia específica (ex.: quando um PPC sugere outro semestre). */
   periodoEm?: Partial<Record<Engenharia, { periodo: number; periodoNoturno?: number }>>;
-  /** Nome usado pelo PPC de uma engenharia específica (ex.: Resistência dos Materiais em Transportes). */
+  /** Nome usado pelo PPC de uma engenharia específica (quando um PPC usa outro nome para a mesma disciplina). */
   nomeEm?: Partial<Record<Engenharia, string>>;
 }
 
@@ -153,10 +153,10 @@ export function categoria(d: Disciplina): Categoria {
 
 /**
  * Formativas do BICT exigidas por Transportes (PPC Transportes p. 25 e Tab. 05: 270 h): Ciência dos
- * Materiais, Mecânica dos Fluidos, Resistência dos Materiais (= Mecânica dos Sólidos), Geologia e Ecologia.
+ * Materiais, Mecânica dos Fluidos, Resistência dos Materiais, Geologia e Ecologia. Mecânica dos Sólidos não é exigida.
  * As demais formativas obrigatórias de outras engenharias viram eletivas para Transportes.
  */
-const FORMATIVAS_TRANSPORTES = new Set(["BF008", "BF009", "BF010", "TR001", "TR002"]);
+const FORMATIVAS_TRANSPORTES = new Set(["BF008", "BF009", "TR001", "TR002", "TR003"]);
 
 /** Aplica o período próprio da engenharia, quando houver. */
 function noPeriodoDa(eng: Engenharia, d0: Disciplina): Disciplina {

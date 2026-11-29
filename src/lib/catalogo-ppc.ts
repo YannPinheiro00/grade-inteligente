@@ -605,10 +605,6 @@ export const CATALOGO_PPC: Disciplina[] = [
     grupo: "formativo",
     fonte: "BICT 2017 · p. 42",
     codigosSigaa: ["CCCT0024"],
-    // O PPC de Transportes lista "Resistência dos Materiais" entre as formativas do BICT (p. 25, Tab. 05).
-    nomesAlternativos: ["Resistência dos Materiais", "Mecânica dos Sólidos"],
-    periodoEm: { transportes: { periodo: 4, periodoNoturno: 5 } },
-    nomeEm: { transportes: "Resistência dos Materiais" },
   },
   {
     codigo: "BF011",
@@ -2021,6 +2017,23 @@ export const CATALOGO_PPC: Disciplina[] = [
     optativa: false,
     grupo: "formativo",
     fonte: "Transportes · p. 25 e 48 (Tab. 05); EAD",
+  },
+  {
+    // Disciplina própria, diferente de Mecânica dos Sólidos (BF010); pode ser cursada ainda no BICT.
+    codigo: "TR003",
+    nome: "Resistência dos Materiais",
+    periodo: 4,
+    periodoNoturno: 5,
+    creditos: 4,
+    creditosTeoricos: 4,
+    creditosPraticos: 0,
+    cargaHoraria: 60,
+    preReq: [],
+    turnos: ["manha", "noite"],
+    engenharias: ["transportes"],
+    optativa: false,
+    grupo: "formativo",
+    fonte: "Transportes · p. 48 (Tab. 05) e p. 77 (ementa, ENGT0401)",
   },
   {
     codigo: "TR101",

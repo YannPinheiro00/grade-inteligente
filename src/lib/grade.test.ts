@@ -815,16 +815,20 @@ describe("Engenharia de Transportes (PPC Transportes)", () => {
 
   it("formativo do BICT para Transportes: 270 h, com Resistência dos Materiais no 4º período", () => {
     const form = obrig.filter((d) => d.grupo === "formativo");
-    expect(form.map((d) => d.codigo).sort()).toEqual(["BF008", "BF009", "BF010", "TR001", "TR002"]);
+    expect(form.map((d) => d.codigo).sort()).toEqual(["BF008", "BF009", "TR001", "TR002", "TR003"]);
     expect(ch(form)).toBe(270);
     expect(
       periodoDisciplina(
-        cur.find((d) => d.codigo === "BF010")!,
+        cur.find((d) => d.codigo === "TR003")!,
         "matutino",
       ),
     ).toBe(4);
     // formativas obrigatórias só da Computação viram eletivas em Transportes
     expect(cur.find((d) => d.codigo === "BF011")?.optativa).toBe(true);
+    // Mecânica dos Sólidos é outra disciplina: segue no catálogo do BICT, mas como eletiva
+    const ms = cur.find((d) => d.codigo === "BF010")!;
+    expect(ms.nome).toBe("Mecânica dos Sólidos");
+    expect(ms.optativa).toBe(true);
   });
 
   it("núcleo de Transportes do 5º–6º período: 10 disciplinas, 600 h", () => {
