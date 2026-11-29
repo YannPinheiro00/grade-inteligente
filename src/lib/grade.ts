@@ -209,23 +209,28 @@ const BICT_NA_AEROESPACIAL: Record<
   string,
   Pick<Disciplina, "grupo" | "periodo" | "periodoNoturno">
 > = {
-  BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 6 },
+  // No noturno, Laboratório de Programação (30 h, base no 2º) fica no 4º para aliviar o 6º.
+  BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 4 },
   BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 11 },
   // Atividades complementares do BICT no 6º período, como no fluxograma do Fluxo BICT.
   BC025: { grupo: "comum", periodo: 6, periodoNoturno: 7 },
 };
 
 /**
- * Noturno da Aeroespacial redistribuído: com um semestre a mais, cada período fica entre 270 h e
- * 330 h (salvo o 2º, de 360 h, definido pelo BICT). Nada é antecipado em relação ao matutino e toda
- * base aconselhada fica num período anterior. O bloco BICT + núcleo tecnológico passa a ocupar do
- * 4º ao 7º período, e o 2º ciclo leva Direito Administrativo e Logística para o 11º.
+ * Noturno da Aeroespacial redistribuído por horas, quantidade e peso das disciplinas. O BICT noturno
+ * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, o 6º e o 7º,
+ * que já têm TCC e atividades complementares do BICT, ficam com 5 disciplinas de 300 h cada; as
+ * disciplinas leves e sem base pendente (Laboratório de Programação, Mecânica Orbital, Governança e
+ * Cidadania) foram puxadas para o 4º e o 5º. Cada período do 4º ao 7º tem uma só disciplina pesada,
+ * e toda base aconselhada fica num período anterior.
  */
 const NOTURNO_AEROESPACIAL: Record<string, number> = {
   TR003: 4, // Resistência dos Materiais I
-  AE101: 5, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria)
-  AE110: 6, // Circuitos Digitais
-  AE104: 7, // Introdução à Mecânica Orbital
+  AE104: 4, // Introdução à Mecânica Orbital (30 h, sem base)
+  AE112: 5, // Governança e Cidadania (leve; base: Ciência, Tecnologia e Sociedade)
+  AE101: 6, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria, no 7º)
+  AE103: 6, // Combustíveis Avançados
+  AE110: 7, // Circuitos Digitais
   AE211: 11, // Logística
 };
 

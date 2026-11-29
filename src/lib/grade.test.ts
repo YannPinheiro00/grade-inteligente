@@ -923,25 +923,38 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
     });
     expect(st["AE301"]).toBe("aprovada");
   });
-  it("noturno balanceado: 270–330 h por período (exceto o 2º do BICT), sem antecipar e com as bases antes", () => {
+  it("noturno balanceado em horas, quantidade e peso, com as bases antes", () => {
     const horas = new Map<number, number>();
+    const qtd = new Map<number, number>();
+    const pesadas = new Map<number, number>();
     for (const d of obrig) {
       const pn = periodoDisciplina(d, "noturno");
-      expect(pn, d.nome).toBeGreaterThanOrEqual(periodoDisciplina(d, "matutino"));
+      // BICT noturno até o 7º; 2º ciclo do 8º em diante.
+      if (d.grupo === "especifico") expect(pn, d.nome).toBeGreaterThanOrEqual(8);
+      else expect(pn, d.nome).toBeLessThanOrEqual(7);
       for (const b of BASE_ACONSELHADA[d.codigo] ?? []) {
         const base = obrig.find((x) => x.codigo === b.codigo);
         // Pares só do BICT seguem a matriz noturna do próprio BICT.
         if (base && !(base.engenharias === "bict" && d.engenharias === "bict"))
           expect(periodoDisciplina(base, "noturno"), `${b.codigo} → ${d.codigo}`).toBeLessThan(pn);
       }
-      if (d.creditos > 0) horas.set(pn, (horas.get(pn) ?? 0) + (d.cargaHoraria ?? 0));
+      if (d.creditos > 0) {
+        horas.set(pn, (horas.get(pn) ?? 0) + (d.cargaHoraria ?? 0));
+        qtd.set(pn, (qtd.get(pn) ?? 0) + 1);
+        if (avaliarDificuldade(d).nivel === "pesada") pesadas.set(pn, (pesadas.get(pn) ?? 0) + 1);
+      }
     }
     expect(Math.max(...horas.keys())).toBe(11);
     for (const [p, h] of horas) {
-      if (p === 2) continue;
-      expect(h, `${p}º período`).toBeGreaterThanOrEqual(270);
+      if (p === 2) continue; // matriz noturna do BICT
+      expect(h, `${p}º período`).toBeGreaterThanOrEqual(300);
       expect(h, `${p}º período`).toBeLessThanOrEqual(330);
     }
+    // 6º e 7º já têm TCC e atividades do BICT: 5 disciplinas cada.
+    expect(qtd.get(6)).toBe(5);
+    expect(qtd.get(7)).toBe(5);
+    for (const p of [4, 5, 6, 7])
+      expect(pesadas.get(p) ?? 0, `${p}º período`).toBeLessThanOrEqual(1);
   });
   it("não traz disciplinas próprias da Computação nem de Transportes, exceto Resistência dos Materiais", () => {
     expect(cur.some((d) => /^(CT|CE|CO)\d/.test(d.codigo))).toBe(false);
