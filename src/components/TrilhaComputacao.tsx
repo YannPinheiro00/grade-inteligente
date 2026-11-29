@@ -7,6 +7,7 @@ import { descreverTentativas, type TentativaResumo } from "@/lib/historico";
 import {
   BASES_OPTATIVAS,
   TRILHAS_ESPECIALIZACAO,
+  optativasDasVagas,
   trilhaEspecializacao,
 } from "@/lib/trilhas-especializacao";
 import {
@@ -192,6 +193,20 @@ export function TrilhaComputacao({
   );
   const ramo = trilhaEspecializacao(especializacao);
   const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
+  // Com um ramo escolhido, os cards Optativa I, II e III mostram a optativa do ramo.
+  const vagaParaOptativa = useMemo(
+    () =>
+      optativasDasVagas(
+        ramo,
+        disciplinas.filter((d) => d.vagaOptativa).map((d) => d.codigo),
+        status,
+      ),
+    [ramo, disciplinas, status],
+  );
+  const exibida = (d: Disciplina) => {
+    const co = vagaParaOptativa.get(d.codigo);
+    return co ? { codigo: co, nome: nomeDe(co), vaga: d.nome } : { codigo: d.codigo, nome: d.nome };
+  };
   const optativasOrdenadas = useMemo(
     () =>
       ramo
@@ -433,7 +448,9 @@ export function TrilhaComputacao({
           <div className="flex flex-wrap items-center gap-2">
             <Info className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
             <span className="font-semibold text-foreground">
-              {discAtiva.nome} ({periodoDisciplina(discAtiva, turnoCurso)}º período ·{" "}
+              {exibida(discAtiva).nome}
+              {exibida(discAtiva).vaga ? ` · ${exibida(discAtiva).vaga} do ramo` : ""} (
+              {periodoDisciplina(discAtiva, turnoCurso)}º período ·{" "}
               {CATEGORIA_TRILHA_ROTULO[categoriaTrilha(discAtiva)].toLowerCase()}):
             </span>
             {basesDoAtivo.size > 0 ? (
@@ -673,7 +690,7 @@ export function TrilhaComputacao({
                         }}
                         type="button"
                         aria-pressed={selecionado === d.codigo}
-                        aria-label={`${d.nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}, ${rotulo}`}
+                        aria-label={`${exibida(d).nome}, ${periodoDisciplina(d, turnoCurso)}º período, ${CATEGORIA_TRILHA_ROTULO[categoriaTrilha(d)]}, ${rotulo}`}
                         onMouseEnter={() => setHover(d.codigo)}
                         onMouseLeave={() => setHover(null)}
                         onClick={() => {
@@ -688,11 +705,13 @@ export function TrilhaComputacao({
                           aria-hidden="true"
                         />
                         <div className="flex items-center justify-between gap-1 font-mono text-[11px] leading-none opacity-75">
-                          <span className="truncate">{d.codigo}</span>
+                          <span className="truncate" title={exibida(d).vaga}>
+                            {exibida(d).codigo}
+                          </span>
                           <span className="shrink-0">{d.cargaHoraria}h</span>
                         </div>
                         <p className="mt-1 hyphens-auto break-words text-xs font-semibold leading-snug">
-                          {d.nome}
+                          {exibida(d).nome}
                         </p>
                         <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px] leading-none opacity-90">
                           <span

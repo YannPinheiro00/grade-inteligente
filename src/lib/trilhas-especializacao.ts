@@ -92,3 +92,26 @@ export const TRILHAS_ESPECIALIZACAO: TrilhaEspecializacao[] = [
 export function trilhaEspecializacao(id: string | null | undefined) {
   return TRILHAS_ESPECIALIZACAO.find((t) => t.id === id) ?? null;
 }
+
+/**
+ * Qual optativa do ramo ocupa cada vaga genérica (Optativa I, II, III), na mesma lógica da
+ * sugestão: vagas já preenchidas (aprovada/cursando) ficam com as optativas do ramo já cursadas e
+ * as vagas pendentes recebem as restantes, na ordem do ramo. Vaga preenchida por optativa de fora
+ * do ramo fica sem correspondência (mantém o nome genérico).
+ */
+export function optativasDasVagas(
+  ramo: TrilhaEspecializacao | null,
+  vagas: string[],
+  status: Record<string, string | undefined>,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!ramo) return out;
+  const feita = (c: string) => status[c] === "aprovada" || status[c] === "cursando";
+  const cursadas = ramo.optativas.filter(feita);
+  const restantes = ramo.optativas.filter((c) => !feita(c));
+  for (const vaga of vagas) {
+    const co = feita(vaga) ? cursadas.shift() : restantes.shift();
+    if (co) out.set(vaga, co);
+  }
+  return out;
+}

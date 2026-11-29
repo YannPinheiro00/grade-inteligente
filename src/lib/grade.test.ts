@@ -1,6 +1,7 @@
 import {
   BASES_OPTATIVAS,
   TRILHAS_ESPECIALIZACAO,
+  optativasDasVagas,
   trilhaEspecializacao,
 } from "./trilhas-especializacao";
 import { describe, it, expect } from "vitest";
@@ -757,5 +758,29 @@ describe("ramos de aprofundamento (Optativas I, II e III)", () => {
       r.grade.filter((s) => s.vaga).map((s) => [s.vaga!, s.disciplina.codigo]),
     );
     expect(porVaga).toEqual({ OP002: "CO012", OP003: "CO006" });
+  });
+});
+
+describe("nomes das vagas no fluxograma com ramo escolhido", () => {
+  const vagas = ["OP001", "OP002", "OP003"];
+  it("sem ramo, nenhuma vaga muda de nome", () => {
+    expect(optativasDasVagas(null, vagas, {}).size).toBe(0);
+  });
+  it("com ramo, cada vaga mostra a optativa do ramo na ordem", () => {
+    const m = optativasDasVagas(trilhaEspecializacao("dados"), vagas, {});
+    expect([...m.entries()]).toEqual([
+      ["OP001", "CO009"],
+      ["OP002", "CO010"],
+      ["OP003", "CO005"],
+    ]);
+  });
+  it("vaga preenchida por optativa do ramo já cursada mostra essa optativa", () => {
+    const m = optativasDasVagas(trilhaEspecializacao("ia"), vagas, {
+      CO012: "aprovada",
+      OP001: "aprovada",
+    });
+    expect(m.get("OP001")).toBe("CO012");
+    expect(m.get("OP002")).toBe("CO010");
+    expect(m.get("OP003")).toBe("CO006");
   });
 });
