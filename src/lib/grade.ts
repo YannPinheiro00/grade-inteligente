@@ -210,9 +210,23 @@ const BICT_NA_AEROESPACIAL: Record<
   Pick<Disciplina, "grupo" | "periodo" | "periodoNoturno">
 > = {
   BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 6 },
-  BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 8 },
+  BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 11 },
   // Atividades complementares do BICT no 6º período, como no fluxograma do Fluxo BICT.
   BC025: { grupo: "comum", periodo: 6, periodoNoturno: 7 },
+};
+
+/**
+ * Noturno da Aeroespacial redistribuído: com um semestre a mais, cada período fica entre 270 h e
+ * 330 h (salvo o 2º, de 360 h, definido pelo BICT). Nada é antecipado em relação ao matutino e toda
+ * base aconselhada fica num período anterior. O bloco BICT + núcleo tecnológico passa a ocupar do
+ * 4º ao 7º período, e o 2º ciclo leva Direito Administrativo e Logística para o 11º.
+ */
+const NOTURNO_AEROESPACIAL: Record<string, number> = {
+  TR003: 4, // Resistência dos Materiais I
+  AE101: 5, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria)
+  AE110: 6, // Circuitos Digitais
+  AE104: 7, // Introdução à Mecânica Orbital
+  AE211: 11, // Logística
 };
 
 /** Disciplina que, aprovada, preenche uma das vagas genéricas Optativa I, II e III. */
@@ -242,10 +256,12 @@ export function curriculo(eng: Engenharia): Disciplina[] {
   if (eng === "aeroespacial")
     return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
       (d) => {
-        const mov = BICT_NA_AEROESPACIAL[d.codigo];
-        if (mov) return { ...d, ...mov, optativa: false };
-        if (d.grupo !== "formativo") return d;
-        return { ...d, optativa: !FORMATIVAS_AEROESPACIAL.has(d.codigo) };
+        const pn = NOTURNO_AEROESPACIAL[d.codigo];
+        const d1 = pn ? { ...d, periodoNoturno: pn } : d;
+        const mov = BICT_NA_AEROESPACIAL[d1.codigo];
+        if (mov) return { ...d1, ...mov, optativa: false };
+        if (d1.grupo !== "formativo") return d1;
+        return { ...d1, optativa: !FORMATIVAS_AEROESPACIAL.has(d1.codigo) };
       },
     );
   if (eng === "transportes")

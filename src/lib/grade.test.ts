@@ -22,6 +22,7 @@ import {
   preencherVagasOptativas,
 } from "./grade";
 import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
+import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 
 const base = {
   periodo: 2,
@@ -921,6 +922,26 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
       pendente: "pendente",
     });
     expect(st["AE301"]).toBe("aprovada");
+  });
+  it("noturno balanceado: 270–330 h por período (exceto o 2º do BICT), sem antecipar e com as bases antes", () => {
+    const horas = new Map<number, number>();
+    for (const d of obrig) {
+      const pn = periodoDisciplina(d, "noturno");
+      expect(pn, d.nome).toBeGreaterThanOrEqual(periodoDisciplina(d, "matutino"));
+      for (const b of BASE_ACONSELHADA[d.codigo] ?? []) {
+        const base = obrig.find((x) => x.codigo === b.codigo);
+        // Pares só do BICT seguem a matriz noturna do próprio BICT.
+        if (base && !(base.engenharias === "bict" && d.engenharias === "bict"))
+          expect(periodoDisciplina(base, "noturno"), `${b.codigo} → ${d.codigo}`).toBeLessThan(pn);
+      }
+      if (d.creditos > 0) horas.set(pn, (horas.get(pn) ?? 0) + (d.cargaHoraria ?? 0));
+    }
+    expect(Math.max(...horas.keys())).toBe(11);
+    for (const [p, h] of horas) {
+      if (p === 2) continue;
+      expect(h, `${p}º período`).toBeGreaterThanOrEqual(270);
+      expect(h, `${p}º período`).toBeLessThanOrEqual(330);
+    }
   });
   it("não traz disciplinas próprias da Computação nem de Transportes, exceto Resistência dos Materiais", () => {
     expect(cur.some((d) => /^(CT|CE|CO)\d/.test(d.codigo))).toBe(false);
