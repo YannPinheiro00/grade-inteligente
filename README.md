@@ -20,16 +20,21 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 
 ## Organização
 
-| Arquivo                               | Papel                                                                                                       |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `src/lib/catalogo-ppc.ts`             | 111 componentes transcritos do PPC BICT 2017 e do PPC de Computação (fontes e limites em `catalogo-ppc.md`) |
-| `src/lib/bases-aconselhadas.ts`       | Conhecimentos prévios aconselhados (não são pré-requisitos obrigatórios)                                    |
-| `src/lib/grade.ts`                    | Motor de recomendação (`calcularGrade`) e previsão de formatura (`calcularProgresso`)                       |
-| `src/lib/historico.ts`                | Leitura do histórico anexado                                                                                |
-| `src/lib/trilha-computacao.ts`        | Ligações e faixas da trilha visual                                                                          |
-| `src/hooks/use-planejamento.ts`       | Estado da página, persistência e cálculos derivados                                                         |
-| `src/components/planejamento/`        | Blocos da página (histórico, lista, painel lateral, resultado)                                              |
-| `src/components/TrilhaComputacao.tsx` | Trilha visual de Engenharia da Computação                                                                   |
+| Arquivo                              | Papel                                                                                                                                                |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/catalogo-ppc.ts`            | Dados dos PPCs: disciplinas do BICT, da Computação, de Transportes e da Aeroespacial, equivalências e regras de cada percurso (`REGRAS_ENGENHARIAS`) |
+| `src/lib/bases-aconselhadas.ts`      | Conhecimentos prévios aconselhados (não são pré-requisitos obrigatórios)                                                                             |
+| `src/lib/grade.ts`                   | Motor: currículo de cada percurso, recomendação (`calcularGrade`) e previsão de formatura (`calcularProgresso`)                                      |
+| `src/lib/dificuldade.ts`             | Classificação de dificuldade (leve, moderada, pesada)                                                                                                |
+| `src/lib/historico.ts`               | Leitura do histórico anexado do SIGAA                                                                                                                |
+| `src/lib/trilha-formativa.ts`        | Ligações, faixas e categorias da trilha visual                                                                                                       |
+| `src/lib/trilhas-especializacao.ts`  | Ramos de aprofundamento das Optativas I, II e III da Computação                                                                                      |
+| `src/hooks/use-planejamento.ts`      | Estado da página, persistência e cálculos derivados                                                                                                  |
+| `src/components/planejamento/`       | Blocos da página (histórico, lista, painel lateral, resultado, formação generalista)                                                                 |
+| `src/components/TrilhaFormativa.tsx` | Trilha visual (fluxograma) de todos os percursos                                                                                                     |
+| `docs/historico-de-commits.md`       | O que cada commit do projeto mudou                                                                                                                   |
+
+Cada arquivo começa com um comentário, em português, que explica o seu papel; funções, tipos e blocos da tela também são comentados.
 
 ## Fluxograma
 
