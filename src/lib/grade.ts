@@ -71,7 +71,7 @@ export function duracaoPercurso(eng: Engenharia, turno: TurnoCurso): number {
 
 /** `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT. */
 export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC: boolean }[] = [
-  { id: "computacao", nome: "Engenharia de Computação", curto: "Computação", temPPC: true },
+  { id: "computacao", nome: "Engenharia da Computação", curto: "Computação", temPPC: true },
   { id: "transportes", nome: "Engenharia de Transportes", curto: "Transportes", temPPC: true },
   { id: "aeroespacial", nome: "Engenharia Aeroespacial", curto: "Aeroespacial", temPPC: true },
   { id: "civil", nome: "Engenharia Civil", curto: "Civil", temPPC: false },

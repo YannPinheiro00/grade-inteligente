@@ -182,7 +182,7 @@ function Index() {
               )}
             </Step>
 
-            {/* Só existe para Engenharia de Computação (vagas de Optativa I, II e III). */}
+            {/* Só existe para Engenharia da Computação (vagas de Optativa I, II e III). */}
             {engenharia === "computacao" && (
               <Step n="2.1" title="Ramo de aprofundamento (opcional)">
                 <p className="mb-3 text-sm text-muted-foreground">
@@ -239,7 +239,7 @@ function Index() {
                   <span>
                     {engenharia === "bict"
                       ? "Formação generalista: a lista abaixo traz todo o BICT e os núcleos tecnológicos, que contam como livre escolha."
-                      : "A trilha visual está disponível para as Engenharias de Computação, de Transportes e Aeroespacial (UFMA)."}
+                      : "A trilha visual está disponível para as Engenharias da Computação, de Transportes e Aeroespacial (UFMA)."}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -257,7 +257,7 @@ function Index() {
                       variant="outline"
                       onClick={() => plano.setEngenharia("computacao")}
                     >
-                      Ver trilha de Computação
+                      Ver trilha da Computação
                     </Button>
                   </div>
                 </div>
