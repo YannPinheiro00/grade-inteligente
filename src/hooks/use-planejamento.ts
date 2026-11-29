@@ -222,12 +222,24 @@ export function usePlanejamento() {
   );
   // Currículo do percurso e listas de códigos por situação, usadas pelo motor de sugestão.
   const cursadas = useMemo(() => curriculo(engenharia), [engenharia]);
-  const comStatus = (s: StatusDisciplina) =>
-    cursadas.filter((d) => status[d.codigo] === s).map((d) => d.codigo);
-  const aprovadas = useMemo(() => comStatus("aprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
-  const cursando = useMemo(() => comStatus("cursando"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
-  const reprovadas = useMemo(() => comStatus("reprovada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
-  const indeterminadas = useMemo(() => comStatus("indeterminada"), [cursadas, status]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Separa os códigos do currículo por situação, de uma vez só.
+  const porSituacao = useMemo(() => {
+    const listas: Record<StatusDisciplina, string[]> = {
+      pendente: [],
+      aprovada: [],
+      cursando: [],
+      reprovada: [],
+      indeterminada: [],
+    };
+    for (const d of cursadas) listas[status[d.codigo] ?? "pendente"].push(d.codigo);
+    return listas;
+  }, [cursadas, status]);
+  const {
+    aprovada: aprovadas,
+    cursando,
+    reprovada: reprovadas,
+    indeterminada: indeterminadas,
+  } = porSituacao;
   // Disciplinas com alguma reprovação no histórico (sobem um nível de dificuldade).
   const reprovacoesAnteriores = useMemo(
     () =>

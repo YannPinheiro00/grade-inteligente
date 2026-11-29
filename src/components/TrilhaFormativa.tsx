@@ -22,8 +22,10 @@ import {
   type Disciplina,
   type Sugestao,
   type TurnoCurso,
+  aprovadaOuCursando,
   curtoDaEngenharia,
   ehOpcaoDeOptativa,
+  somarHoras,
 } from "@/lib/grade";
 import {
   BASE_ACONSELHADA,
@@ -202,10 +204,7 @@ export function TrilhaFormativa({
   // Quantas vagas Optativa I, II e III já estão preenchidas.
   const vagasOptativas = useMemo(() => {
     const vagas = disciplinas.filter((d) => d.vagaOptativa);
-    const preenchidas = vagas.filter((d) => {
-      const st = status[d.codigo];
-      return st === "aprovada" || st === "cursando";
-    }).length;
+    const preenchidas = vagas.filter((d) => aprovadaOuCursando(status[d.codigo])).length;
     return { total: vagas.length, preenchidas };
   }, [disciplinas, status]);
   // Inclui a vaga genérica (ex.: Optativa I) quando a sugestão é a optativa do ramo escolhido.
@@ -257,7 +256,7 @@ export function TrilhaFormativa({
   const concluidasOuCursando = useMemo(() => {
     const set = new Set<string>();
     for (const [cod, st] of Object.entries(status)) {
-      if (st === "aprovada" || st === "cursando") set.add(cod);
+      if (aprovadaOuCursando(st)) set.add(cod);
     }
     return set;
   }, [status]);
@@ -286,7 +285,7 @@ export function TrilhaFormativa({
           faixaColuna(ds),
         ),
         // Só disciplinas com aula; TCC, estágio e atividades complementares não ocupam horário.
-        horas: ds.filter((d) => d.creditos > 0).reduce((acc, d) => acc + (d.cargaHoraria ?? 0), 0),
+        horas: somarHoras(ds.filter((d) => d.creditos > 0)),
         disciplinas: ds,
       }));
   }, [obrigatorias, turnoCurso, nomeEngenharia]);

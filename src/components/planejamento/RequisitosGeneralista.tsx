@@ -1,5 +1,10 @@
 /** Painel de andamento de quem quer concluir só o BICT (formação generalista). */
-import { exigenciasEletivas, horasEletivasFaltando, type Disciplina } from "@/lib/grade";
+import {
+  exigenciasEletivas,
+  horasEletivasFaltando,
+  somarHoras,
+  type Disciplina,
+} from "@/lib/grade";
 
 // Situação de uma disciplina (aprovada, cursando…), ou undefined se não marcada.
 type Status = string | undefined;
@@ -20,7 +25,7 @@ export function RequisitosGeneralista({
     disciplinas.filter((d) => status[d.codigo] === "aprovada").map((d) => d.codigo),
   );
   // Ajudantes: soma de horas, horas aprovadas e filtro das obrigatórias do percurso.
-  const horas = (ds: Disciplina[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  const horas = somarHoras;
   const feitas = (ds: Disciplina[]) => horas(ds.filter((d) => aprovadas.has(d.codigo)));
   const obrig = (f: (d: Disciplina) => boolean) => disciplinas.filter((d) => !d.optativa && f(d));
   const atividade = (c: string) => obrig((d) => d.codigo === c);

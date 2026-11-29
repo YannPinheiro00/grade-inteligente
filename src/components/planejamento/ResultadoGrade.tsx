@@ -7,19 +7,19 @@ import { SeloDificuldade } from "./basicos";
 import {
   CAPACIDADE_TURNO,
   LIMITE_CR_UFMA,
+  TURNOS,
   type Resultado,
   type Sugestao,
   type Turno,
 } from "@/lib/grade";
 
-// Nome, cores e ordem de exibição dos turnos.
-const TURNO_LABEL: Record<Turno, string> = { manha: "Manhã", tarde: "Tarde", noite: "Noite" };
+// Cores e ordem de exibição dos turnos (os nomes vêm de TURNOS, em grade.ts).
 const TURNO_CLASS: Record<Turno, string> = {
   manha: "bg-turno-manha text-accent-foreground",
   tarde: "bg-turno-tarde text-accent-foreground",
   noite: "bg-turno-noite text-primary-foreground",
 };
-const TURNOS: Turno[] = ["manha", "tarde", "noite"];
+const ORDEM_TURNOS: Turno[] = ["manha", "tarde", "noite"];
 
 /** Grade recomendada. É derivada do estado atual, então nunca fica desatualizada em relação à trilha. */
 export function ResultadoGrade({
@@ -94,12 +94,12 @@ export function ResultadoGrade({
         </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
-          {TURNOS.map((t) => (
+          {ORDEM_TURNOS.map((t) => (
             <div key={t} className="rounded-xl border bg-card p-4 shadow-card">
               <span
                 className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${TURNO_CLASS[t]}`}
               >
-                {TURNO_LABEL[t]}{" "}
+                {TURNOS[t].titulo}{" "}
                 <span className="text-xs font-normal opacity-75">
                   {r.aulasPorTurno[t]}/{CAPACIDADE_TURNO[t]} aulas
                 </span>

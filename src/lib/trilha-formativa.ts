@@ -5,7 +5,8 @@
 import type { Disciplina, TurnoCurso } from "./grade";
 import { periodoDisciplina } from "./grade";
 
-import { BASE_ACONSELHADA, type TipoLigacao } from "./bases-aconselhadas";
+import { BASE_ACONSELHADA, basesObrigatorias, type TipoLigacao } from "./bases-aconselhadas";
+import { FORMATIVAS_COMUNS_AS_ENGENHARIAS } from "./catalogo-ppc";
 
 // Reexporta as bases para quem já importa este módulo.
 export { BASE_ACONSELHADA, type TipoLigacao };
@@ -42,9 +43,7 @@ export function contarLiberadas(codigo: string, ligacoes: LigacaoBase[]): number
 
 /** Verifica se alguma base aconselhada (PPC ou trilha formativa) ainda não foi concluída nem está em curso. */
 export function faltaBaseAconselhada(codigo: string, concluidasOuCursando: Set<string>): boolean {
-  const bases = BASE_ACONSELHADA[codigo];
-  if (!bases || bases.length === 0) return false;
-  return bases.some((b) => b.tipo !== "complementar" && !concluidasOuCursando.has(b.codigo));
+  return basesObrigatorias(codigo).some((b) => !concluidasOuCursando.has(b));
 }
 
 /** Faixa (núcleo) que encabeça uma coluna: comum do BICT, tecnológico, específico ou BICT + tecnológico. */
@@ -91,7 +90,7 @@ export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
 };
 
 /** Roxo na trilha: formativas exigidas por todas as engenharias (Materiais, Mecânica dos Fluidos e dos Sólidos). */
-const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
+const OBRIGATORIAS_ENGENHARIAS = new Set<string>(FORMATIVAS_COMUNS_AS_ENGENHARIAS);
 
 /** Categoria (cor da legenda) de uma disciplina no currículo do percurso escolhido. */
 export function categoriaTrilha(d: Disciplina): CategoriaTrilha {

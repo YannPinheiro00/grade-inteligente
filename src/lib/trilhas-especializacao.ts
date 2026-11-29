@@ -11,6 +11,7 @@
  * As bases separam o que o PPC cita como "conhecimentos prévios aconselhados" (seção 8.2) do que é
  * recomendação do projeto a partir da ementa. Nada aqui é pré-requisito obrigatório.
  */
+import { aprovadaOuCursando } from "./grade";
 
 /** Disciplinas que servem de base para uma optativa, separadas pela origem da indicação. */
 export interface BasesOptativa {
@@ -111,7 +112,7 @@ export function optativasDasVagas(
   const out = new Map<string, string>();
   if (!ramo) return out;
   // Optativa já aprovada ou em curso.
-  const feita = (c: string) => status[c] === "aprovada" || status[c] === "cursando";
+  const feita = (c: string) => aprovadaOuCursando(status[c]);
   const cursadas = ramo.optativas.filter(feita);
   const restantes = ramo.optativas.filter((c) => !feita(c));
   // Vaga já preenchida recebe uma optativa do ramo já cursada; vaga pendente, a próxima a cursar.

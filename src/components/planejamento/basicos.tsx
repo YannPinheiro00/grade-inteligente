@@ -8,6 +8,7 @@ import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { ROTULO_NIVEL } from "@/lib/dificuldade";
 import {
   avaliarDificuldade,
+  TURNOS,
   type AjusteDificuldade,
   type Dificuldade,
   type Disciplina,
@@ -167,9 +168,6 @@ export function SeloDificuldade({ dificuldade }: { dificuldade: Dificuldade }) {
   );
 }
 
-// Turno por extenso, para frases como "turma da manhã".
-const TURNO_DA: Record<Turno, string> = { manha: "da manhã", tarde: "da tarde", noite: "da noite" };
-
 /**
  * Lista suspensa para o aluno informar se há turma da disciplina no horário em que pode estudar.
  * A oferta real só se conhece na matrícula, então a resposta é dele: "tem turma" confirma o turno
@@ -253,12 +251,12 @@ export function OfertasIndisponiveis({
             className="flex items-center gap-1.5 rounded-full border bg-muted/50 py-0.5 pl-2.5 pr-1"
           >
             <span>
-              {nomes.get(codigo) ?? codigo} · {TURNO_DA[turno].replace(/^da /, "")}
+              {nomes.get(codigo) ?? codigo} · {TURNOS[turno].nome}
             </span>
             <button
               type="button"
               onClick={() => onChange(codigo, turno, null)}
-              aria-label={`Voltar a considerar ${nomes.get(codigo) ?? codigo} no turno ${TURNO_DA[turno]}`}
+              aria-label={`Voltar a considerar ${nomes.get(codigo) ?? codigo} no turno da ${TURNOS[turno].nome}`}
               className="rounded-full px-1.5 py-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
             >
               Desfazer

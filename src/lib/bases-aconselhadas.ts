@@ -297,3 +297,13 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
     { codigo: "AE105", tipo: "ppc" },
   ],
 };
+
+/**
+ * Bases que contam para a ordem do curso: as do PPC e as da trilha formativa, sem as
+ * complementares (sugestões do app). Usada pelo motor, pela previsão e pelo fluxograma.
+ */
+export function basesObrigatorias(codigo: string): string[] {
+  return (BASE_ACONSELHADA[codigo] ?? [])
+    .filter((b) => b.tipo !== "complementar")
+    .map((b) => b.codigo);
+}

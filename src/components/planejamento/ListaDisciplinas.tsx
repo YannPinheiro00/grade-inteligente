@@ -7,6 +7,7 @@ import { ChevronDown, CircleHelp } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   avaliarDificuldade,
+  GRUPOS_OPTATIVA,
   rotulosGrupo,
   ordenarPorPeriodo,
   periodoDisciplina,
@@ -49,12 +50,7 @@ const COR_STATUS: Record<StatusDisciplina, string> = {
 };
 
 /** Núcleos que pertencem à própria engenharia; o restante é do BICT. */
-const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>([
-  "especifico",
-  "optativa-computacao",
-  "optativa-transportes",
-  "optativa-aeroespacial",
-]);
+const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>(["especifico", ...GRUPOS_OPTATIVA]);
 
 /** As duas sublistas: disciplinas do BICT e da engenharia. */
 type Secao = "bict" | "engenharia";
