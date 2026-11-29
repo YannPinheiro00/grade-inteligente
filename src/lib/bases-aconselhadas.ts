@@ -32,6 +32,7 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   BC019: [{ codigo: "BC011", tipo: "ppc" }],
   BF008: [{ codigo: "BC006", tipo: "trilha" }],
+  BF006: [{ codigo: "BC006", tipo: "complementar" }], // química geral antes da orgânica (ementa)
   BF010: [{ codigo: "BC011", tipo: "ppc" }],
   BF012: [{ codigo: "BC012", tipo: "trilha" }],
   // 4º período

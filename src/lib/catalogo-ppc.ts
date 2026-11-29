@@ -523,8 +523,8 @@ export const CATALOGO_PPC: Disciplina[] = [
   {
     codigo: "BF006",
     nome: "Fundamentos de Química Orgânica e Biotecnologia",
-    periodo: 3,
-    periodoNoturno: 3,
+    periodo: 4,
+    periodoNoturno: 4,
     creditos: 4,
     creditosTeoricos: 4,
     creditosPraticos: 0,
@@ -534,7 +534,10 @@ export const CATALOGO_PPC: Disciplina[] = [
     engenharias: "bict",
     optativa: true,
     grupo: "formativo",
-    fonte: "BICT 2017 · p. 42",
+    // Obrigatória para a Computação: integra o núcleo comum de 1.530 h do PPC da Computação (2015,
+    // sobre o BICT 2013); confirmada pelo autor. Período: fluxograma do Fluxo BICT (4º).
+    fonte: "BICT 2017 · p. 42 e 110 · obrigatória da Computação (PPC Computação p. 23)",
+    trilhaEm: ["computacao"],
     codigosSigaa: ["CCCT0021"],
   },
   {
