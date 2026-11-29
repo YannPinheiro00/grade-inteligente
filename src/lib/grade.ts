@@ -209,8 +209,8 @@ const BICT_NA_AEROESPACIAL: Record<
   string,
   Pick<Disciplina, "grupo" | "periodo" | "periodoNoturno">
 > = {
-  // No noturno, Laboratório de Programação (30 h, base no 2º) fica no 4º para aliviar o 6º.
-  BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 4 },
+  // No noturno, Laboratório de Programação (30 h, base no 2º) fica no 5º para aliviar o 6º.
+  BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 5 },
   BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 11 },
   // Atividades complementares do BICT no 6º período, como no fluxograma do Fluxo BICT.
   BC025: { grupo: "comum", periodo: 6, periodoNoturno: 7 },
@@ -220,14 +220,14 @@ const BICT_NA_AEROESPACIAL: Record<
  * Noturno da Aeroespacial redistribuído por horas, quantidade e peso das disciplinas. O BICT noturno
  * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, o 6º e o 7º,
  * que já têm TCC e atividades complementares do BICT, ficam com 5 disciplinas de 300 h cada; as
- * disciplinas leves e sem base pendente (Laboratório de Programação, Mecânica Orbital, Governança e
- * Cidadania) foram puxadas para o 4º e o 5º. Cada período do 4º ao 7º tem uma só disciplina pesada,
+ * disciplinas sem base pendente foram puxadas para o 4º (Governança e Cidadania, a mais leve) e o 5º
+ * (Laboratório de Programação e Mecânica Orbital). Cada período do 4º ao 7º tem uma só disciplina pesada,
  * e toda base aconselhada fica num período anterior.
  */
 const NOTURNO_AEROESPACIAL: Record<string, number> = {
   TR003: 4, // Resistência dos Materiais I
-  AE104: 4, // Introdução à Mecânica Orbital (30 h, sem base)
-  AE112: 5, // Governança e Cidadania (leve; base: Ciência, Tecnologia e Sociedade)
+  AE112: 4, // Governança e Cidadania (leve; base: Ciência, Tecnologia e Sociedade)
+  AE104: 5, // Introdução à Mecânica Orbital (30 h, sem base; mais pesada, fica depois)
   AE101: 6, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria, no 7º)
   AE103: 6, // Combustíveis Avançados
   AE110: 7, // Circuitos Digitais
