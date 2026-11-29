@@ -12,6 +12,7 @@ import {
   calcularGrade,
   calcularProgresso,
   curriculo,
+  ehOpcaoDeOptativa,
   DISCIPLINAS,
   DURACAO_BICT,
   estimarPeriodo,
@@ -829,6 +830,20 @@ describe("Engenharia de Transportes (PPC Transportes)", () => {
     const ms = cur.find((d) => d.codigo === "BF010")!;
     expect(ms.nome).toBe("Mecânica dos Sólidos");
     expect(ms.optativa).toBe(true);
+  });
+
+  it("opções para Optativa I, II e III de Transportes: as 23 sugestões da Tab. 08", () => {
+    const opcoes = cur.filter(ehOpcaoDeOptativa);
+    expect(opcoes).toHaveLength(23);
+    expect(opcoes.every((d) => d.optativa && d.cargaHoraria === 60 && d.areaOptativa)).toBe(true);
+    expect(opcoes.find((d) => d.codigo === "BF001")?.grupo).toBe("optativa-transportes");
+    const st = preencherVagasOptativas({ TR410: "aprovada" }, "transportes", {
+      aprovada: "aprovada",
+      cursando: "cursando",
+      pendente: "pendente",
+    });
+    expect(st["TR301"]).toBe("aprovada");
+    expect(st["TR302"]).toBeUndefined();
   });
 
   it("núcleo de Transportes do 5º–6º período: 10 disciplinas, 600 h", () => {

@@ -17,6 +17,7 @@ import {
   type Sugestao,
   type TurnoCurso,
   curtoDaEngenharia,
+  ehOpcaoDeOptativa,
 } from "@/lib/grade";
 import {
   BASE_ACONSELHADA,
@@ -135,6 +136,9 @@ const LEGENDA_STATUS: { rotulo: string; amostra: string; Icone?: Icone }[] = [
   },
 ];
 
+/** Ordem das áreas da Tab. 08 do PPC de Transportes. */
+const ORDEM_AREAS = ["Transportes", "Governança e Gestão", "Ciências Humanas"];
+
 export function TrilhaComputacao({
   disciplinas,
   turnoCurso,
@@ -173,10 +177,7 @@ export function TrilhaComputacao({
   const cardRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const obrigatorias = useMemo(() => disciplinas.filter((d) => !d.optativa), [disciplinas]);
-  const optativas = useMemo(
-    () => disciplinas.filter((d) => d.grupo === "optativa-computacao"),
-    [disciplinas],
-  );
+  const optativas = useMemo(() => disciplinas.filter(ehOpcaoDeOptativa), [disciplinas]);
   const ativo = animando ? animado : (selecionado ?? hover);
   const porCodigo = useMemo(() => new Map(disciplinas.map((d) => [d.codigo, d])), [disciplinas]);
   const vagasOptativas = useMemo(() => {
@@ -195,7 +196,8 @@ export function TrilhaComputacao({
       ),
     [sugestoes],
   );
-  const ramo = trilhaEspecializacao(especializacao);
+  const ehTransportes = curtoDaEngenharia(nomeEngenharia) === "Transportes";
+  const ramo = ehTransportes ? null : trilhaEspecializacao(especializacao);
   const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
   // Com um ramo escolhido, os cards Optativa I, II e III mostram a optativa do ramo.
   const vagaParaOptativa = useMemo(
@@ -218,7 +220,10 @@ export function TrilhaComputacao({
             ...ramo.optativas.flatMap((c) => optativas.filter((d) => d.codigo === c)),
             ...optativas.filter((d) => !ramo.optativas.includes(d.codigo)),
           ]
-        : optativas,
+        : [...optativas].sort(
+            (a, b) =>
+              ORDEM_AREAS.indexOf(a.areaOptativa ?? "") - ORDEM_AREAS.indexOf(b.areaOptativa ?? ""),
+          ),
     [optativas, ramo],
   );
   const concluidasOuCursando = useMemo(() => {
@@ -241,7 +246,11 @@ export function TrilhaComputacao({
       .sort((a, b) => a[0] - b[0])
       .map(([p, ds]) => ({
         periodo: p,
-        faixa: faixaColuna(ds),
+        faixa: ((f) =>
+          // Em Transportes, 5º e 6º períodos formam uma só faixa: BICT + Núcleo Tecnológico.
+          f === "tecnologico" && curtoDaEngenharia(nomeEngenharia) === "Transportes" ? "misto" : f)(
+          faixaColuna(ds),
+        ),
         // Só disciplinas com aula; TCC, estágio e atividades complementares não ocupam horário.
         horas: ds.filter((d) => d.creditos > 0).reduce((acc, d) => acc + (d.cargaHoraria ?? 0), 0),
         disciplinas: ds,
@@ -358,7 +367,10 @@ export function TrilhaComputacao({
   const faixaLabel = {
     comum: "Núcleo comum (BICT)",
     tecnologico: `Núcleo Tecnológico (subnúcleo ${curtoDaEngenharia(nomeEngenharia)})`,
-    misto: "BICT + Núcleo Tecnológico",
+    misto:
+      curtoDaEngenharia(nomeEngenharia) === "Transportes"
+        ? "BICT + Núcleo Tecnológico (subnúcleo Transportes)"
+        : "BICT + Núcleo Tecnológico",
     especifico: "Núcleo específico (2º ciclo)",
   };
 
@@ -787,11 +799,16 @@ export function TrilhaComputacao({
             </span>
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Optativas do PPC de Computação. Cada optativa aprovada ou em curso preenche uma das
-            vagas genéricas do 10º período.{" "}
-            {ramo
-              ? "As 3 optativas do ramo escolhido no passo 2.1 aparecem primeiro e são sugeridas no lugar das vagas genéricas."
-              : "Escolha um ramo de aprofundamento no passo 2.1 para receber sugestões específicas."}
+            {ehTransportes
+              ? "Optativas sugeridas pelo PPC de Transportes (Tab. 08), por área de concentração. O PPC não informa carga horária: cada uma conta 60 h, a carga de uma vaga. A oferta depende de professores, e o PPC aceita optativas de outros cursos."
+              : "Optativas do PPC de Computação."}{" "}
+            Cada optativa aprovada ou em curso preenche uma das vagas genéricas Optativa I, II e
+            III.{" "}
+            {ehTransportes
+              ? ""
+              : ramo
+                ? "As 3 optativas do ramo escolhido no passo 2.1 aparecem primeiro e são sugeridas no lugar das vagas genéricas."
+                : "Escolha um ramo de aprofundamento no passo 2.1 para receber sugestões específicas."}
           </p>
           {onEscolherEspecializacao && (
             <div className="mt-3">
@@ -872,6 +889,11 @@ export function TrilhaComputacao({
                     <span>{d.cargaHoraria}h</span>
                   </div>
                   <p className="mt-1 text-xs font-medium leading-snug">{d.nome}</p>
+                  {d.areaOptativa && (
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      Área: {d.areaOptativa}
+                    </p>
+                  )}
                   {posRamo >= 0 && (
                     <p className="mt-1 text-[11px] font-medium text-primary">
                       Optativa {["I", "II", "III"][posRamo]} do ramo

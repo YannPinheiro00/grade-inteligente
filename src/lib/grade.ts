@@ -24,7 +24,13 @@ export interface Disciplina {
   engenharias: Engenharia[] | "bict";
   optativa?: boolean;
   grupo?:
-    "comum" | "formativo" | "generalista" | "tecnologico" | "especifico" | "optativa-computacao";
+    | "comum"
+    | "formativo"
+    | "generalista"
+    | "tecnologico"
+    | "especifico"
+    | "optativa-computacao"
+    | "optativa-transportes";
   cargaHoraria?: number;
   creditosTeoricos?: number;
   creditosPraticos?: number;
@@ -43,6 +49,8 @@ export interface Disciplina {
   trilhaEm?: Engenharia[];
   /** Vaga genérica (Optativa I, II, III) preenchida por qualquer optativa do 2º ciclo. */
   vagaOptativa?: boolean;
+  /** Área de concentração de uma optativa sugerida pelo PPC (ex.: Transportes, Tab. 08). */
+  areaOptativa?: string;
   /** Período diferente numa engenharia específica (ex.: quando um PPC sugere outro semestre). */
   periodoEm?: Partial<Record<Engenharia, { periodo: number; periodoNoturno?: number }>>;
   /** Nome usado pelo PPC de uma engenharia específica (quando um PPC usa outro nome para a mesma disciplina). */
@@ -117,6 +125,7 @@ export const GRUPO_LABEL = {
   tecnologico: "BICT · Núcleo Tecnológico (subnúcleo Computação)",
   especifico: "Computação · Núcleo específico",
   "optativa-computacao": "Computação · Optativas",
+  "optativa-transportes": "Transportes · Optativas",
 };
 
 /** Nome curto da engenharia a partir do nome completo (padrão: Computação). */
@@ -176,6 +185,17 @@ export function categoria(d: Disciplina): Categoria {
  */
 const FORMATIVAS_TRANSPORTES = new Set(["BF008", "BF009", "TR001", "TR002", "TR003"]);
 
+/**
+ * Eletivas do BICT que a Tab. 08 do PPC de Transportes também sugere como optativas: para Transportes,
+ * contam como opção para as vagas Optativa I, II e III.
+ */
+const OPTATIVAS_BICT_TRANSPORTES = new Set(["BF001", "BF003"]); // Empreendedorismo e Inovação; Direito Administrativo
+
+/** Disciplina que, aprovada, preenche uma das vagas genéricas Optativa I, II e III. */
+export function ehOpcaoDeOptativa(d: Disciplina): boolean {
+  return d.grupo === "optativa-computacao" || d.grupo === "optativa-transportes";
+}
+
 /** Aplica o período próprio da engenharia, quando houver. */
 function noPeriodoDa(eng: Engenharia, d0: Disciplina): Disciplina {
   const nome = d0.nomeEm?.[eng];
@@ -196,9 +216,16 @@ export function curriculo(eng: Engenharia): Disciplina[] {
       (d) =>
         noPeriodoDa(
           eng,
-          d.grupo === "formativo" && !d.optativa && !FORMATIVAS_TRANSPORTES.has(d.codigo)
-            ? { ...d, optativa: true }
-            : d,
+          OPTATIVAS_BICT_TRANSPORTES.has(d.codigo)
+            ? {
+                ...d,
+                optativa: true,
+                grupo: "optativa-transportes",
+                areaOptativa: "Governança e Gestão",
+              }
+            : d.grupo === "formativo" && !d.optativa && !FORMATIVAS_TRANSPORTES.has(d.codigo)
+              ? { ...d, optativa: true }
+              : d,
         ),
     );
   return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
@@ -522,6 +549,7 @@ const ROTULO_GRUPO: Record<string, string> = {
   formativo: "formativa",
   generalista: "generalista",
   "optativa-computacao": "optativa de Computação",
+  "optativa-transportes": "optativa de Transportes",
 };
 
 /**
@@ -727,7 +755,7 @@ export function preencherVagasOptativas<S extends string>(
   const cur = curriculo(eng);
   const vagas = cur.filter((d) => d.vagaOptativa);
   if (!vagas.length) return status;
-  const opcoes = cur.filter((d) => d.grupo === "optativa-computacao");
+  const opcoes = cur.filter(ehOpcaoDeOptativa);
   const aprovadas = opcoes.filter((d) => status[d.codigo] === rotulos.aprovada).length;
   const cursando = opcoes.filter((d) => status[d.codigo] === rotulos.cursando).length;
   const out = { ...status };

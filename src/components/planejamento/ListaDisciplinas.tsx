@@ -37,8 +37,12 @@ const COR_STATUS: Record<StatusDisciplina, string> = {
   indeterminada: "border-dashed border-accent-foreground/50 bg-accent/20",
 };
 
-/** Núcleos que pertencem à própria Engenharia da Computação; o restante é do BICT. */
-const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>(["especifico", "optativa-computacao"]);
+/** Núcleos que pertencem à própria engenharia; o restante é do BICT. */
+const GRUPOS_ENGENHARIA = new Set<Disciplina["grupo"]>([
+  "especifico",
+  "optativa-computacao",
+  "optativa-transportes",
+]);
 
 type Secao = "bict" | "engenharia";
 
