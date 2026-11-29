@@ -17,7 +17,7 @@ import {
   type Turno,
   type TurnoCurso,
 } from "@/lib/grade";
-import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { SITUACAO_SIGAA_ROTULO, type SituacaoSigaa, type TentativaResumo } from "@/lib/historico";
 
 const CHAVE = "degree-path-compass:planejamento:v1";

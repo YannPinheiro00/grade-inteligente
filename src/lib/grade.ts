@@ -5,7 +5,7 @@ import {
   type NivelDificuldade,
 } from "./dificuldade";
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
-import { CATALOGO_PPC } from "./catalogo-ppc";
+import { CATALOGO_PPC, REGRAS_ENGENHARIAS } from "./catalogo-ppc";
 
 export type Turno = "manha" | "tarde" | "noite";
 export type TurnoCurso = "matutino" | "noturno";
@@ -53,10 +53,6 @@ export interface Disciplina {
   vagaOptativa?: boolean;
   /** Área de concentração de uma optativa sugerida pelo PPC (ex.: Transportes, Tab. 08). */
   areaOptativa?: string;
-  /** Período diferente numa engenharia específica (ex.: quando um PPC sugere outro semestre). */
-  periodoEm?: Partial<Record<Engenharia, { periodo: number; periodoNoturno?: number }>>;
-  /** Nome usado pelo PPC de uma engenharia específica (quando um PPC usa outro nome para a mesma disciplina). */
-  nomeEm?: Partial<Record<Engenharia, string>>;
 }
 
 /** Duração regular prevista para o BICT por turno de matrícula. */
@@ -196,59 +192,6 @@ export function categoria(d: Disciplina): Categoria {
   return "obrigatoria";
 }
 
-/**
- * Formativas do BICT exigidas por Transportes (PPC Transportes p. 25 e Tab. 05: 270 h): Ciência dos
- * Materiais, Mecânica dos Fluidos, Resistência dos Materiais, Geologia e Ecologia. Mecânica dos Sólidos não é exigida.
- * As demais formativas obrigatórias de outras engenharias viram eletivas para Transportes.
- */
-const FORMATIVAS_TRANSPORTES = new Set(["BF008", "BF009", "TR001", "TR002", "TR003"]);
-
-/**
- * Eletivas do BICT que a Tab. 08 do PPC de Transportes também sugere como optativas: para Transportes,
- * contam como opção para as vagas Optativa I, II e III.
- */
-const OPTATIVAS_BICT_TRANSPORTES = new Set(["BF001", "BF003"]); // Empreendedorismo e Inovação; Direito Administrativo
-
-/**
- * Formativas do BICT exigidas pela Aeroespacial (PPC Aeroespacial p. 30–31, Tab. 01: 330 h): Ciência e
- * Tecnologia dos Materiais, Fenômenos Térmicos, Mecânica dos Sólidos, Resistência dos Materiais I,
- * Mecânica dos Fluidos e Eletricidade Aplicada. As demais formativas viram eletivas.
- */
-const FORMATIVAS_AEROESPACIAL = new Set(["BF008", "BF016", "BF010", "TR003", "BF009", "BF011"]);
-
-/**
- * Disciplinas do BICT que a Aeroespacial põe em outro núcleo: Laboratório de Programação integra o
- * núcleo tecnológico (5º, Tab. 02) e Direito Administrativo, o 2º ciclo (7º, Tab. 03).
- */
-const BICT_NA_AEROESPACIAL: Record<
-  string,
-  Pick<Disciplina, "grupo" | "periodo" | "periodoNoturno">
-> = {
-  // No noturno, Laboratório de Programação (30 h, base no 2º) fica no 5º para aliviar o 6º.
-  BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 5 },
-  BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 11 },
-  // Atividades complementares do BICT no 6º período, como no fluxograma do Fluxo BICT.
-  BC025: { grupo: "comum", periodo: 6, periodoNoturno: 7 },
-};
-
-/**
- * Noturno da Aeroespacial redistribuído por horas, quantidade e peso das disciplinas. O BICT noturno
- * vai até o 7º período e o 2º ciclo começa no 8º. No bloco BICT + núcleo tecnológico, Governança e
- * Cidadania (a mais leve) foi puxada para o 4º e Laboratório de Programação para o 5º; Mecânica
- * Orbital (30 h) fica no 6º, junto com o TCC do BICT, e o 7º, com as atividades do BICT, tem 5
- * disciplinas. Do 4º ao 7º há uma disciplina pesada por período, exceto o 6º (Sinais e Sistemas e
- * Mecânica Orbital), e toda base aconselhada fica num período anterior.
- */
-const NOTURNO_AEROESPACIAL: Record<string, number> = {
-  TR003: 4, // Resistência dos Materiais I
-  AE112: 4, // Governança e Cidadania (leve; base: Ciência, Tecnologia e Sociedade)
-  AE104: 6, // Introdução à Mecânica Orbital (30 h, sem base; no 6º, a pedido do autor)
-  AE101: 6, // Introdução a Sinais e Sistemas Lineares (base de Controle e Telemetria, no 7º)
-  AE103: 6, // Combustíveis Avançados
-  AE110: 7, // Circuitos Digitais
-  AE211: 11, // Logística
-};
-
 /** Disciplina que, aprovada, preenche uma das vagas genéricas Optativa I, II e III. */
 export function ehOpcaoDeOptativa(d: Disciplina): boolean {
   return (
@@ -258,68 +201,26 @@ export function ehOpcaoDeOptativa(d: Disciplina): boolean {
   );
 }
 
-/** Aplica o período próprio da engenharia, quando houver. */
-function noPeriodoDa(eng: Engenharia, d0: Disciplina): Disciplina {
-  const nome = d0.nomeEm?.[eng];
-  const d = nome ? { ...d0, nome } : d0;
-  const p = d.periodoEm?.[eng];
-  return p
-    ? {
-        ...d,
-        periodo: p.periodo,
-        ...(p.periodoNoturno ? { periodoNoturno: p.periodoNoturno } : {}),
-      }
-    : d;
-}
-
 /**
- * Formativas necessárias para formar no BICT e obrigatórias para todas as engenharias (roxo na
- * trilha formativa). As demais formativas obrigatórias são de uma engenharia específica.
+ * Currículo da engenharia escolhida: as disciplinas do BICT e as da engenharia, com as regras de
+ * `REGRAS_ENGENHARIAS` (catálogo). Sem regra própria, vale a trilha formativa (`trilhaEm`).
  */
-export const FORMATIVAS_OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
-
 export function curriculo(eng: Engenharia): Disciplina[] {
-  // Formação generalista: componentes do BICT e, como livre escolha (PPC BICT p. 46), o Núcleo
-  // Tecnológico de Computação oferecido pelo curso. Nada do 2º ciclo.
-  if (eng === "bict")
-    return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.grupo === "tecnologico").map(
-      (d) =>
-        d.grupo === "tecnologico" ||
-        (d.grupo === "formativo" && !FORMATIVAS_OBRIGATORIAS_ENGENHARIAS.has(d.codigo))
-          ? { ...d, optativa: true }
-          : d,
-    );
-  if (eng === "aeroespacial")
-    return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
-      (d) => {
-        const pn = NOTURNO_AEROESPACIAL[d.codigo];
-        const d1 = pn ? { ...d, periodoNoturno: pn } : d;
-        const mov = BICT_NA_AEROESPACIAL[d1.codigo];
-        if (mov) return { ...d1, ...mov, optativa: false };
-        if (d1.grupo !== "formativo") return d1;
-        return { ...d1, optativa: !FORMATIVAS_AEROESPACIAL.has(d1.codigo) };
-      },
-    );
-  if (eng === "transportes")
-    return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
-      (d) =>
-        noPeriodoDa(
-          eng,
-          OPTATIVAS_BICT_TRANSPORTES.has(d.codigo)
-            ? {
-                ...d,
-                optativa: true,
-                grupo: "optativa-transportes",
-                areaOptativa: "Governança e Gestão",
-              }
-            : d.grupo === "formativo" && !d.optativa && !FORMATIVAS_TRANSPORTES.has(d.codigo)
-              ? { ...d, optativa: true }
-              : d,
-        ),
-    );
-  return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
-    (d) => (d.optativa && d.trilhaEm?.includes(eng) ? { ...d, optativa: false } : d),
-  );
+  const r = REGRAS_ENGENHARIAS[eng];
+  const exigidas = r?.formativasExigidas ? new Set(r.formativasExigidas) : null;
+  return DISCIPLINAS.filter(
+    (d) =>
+      d.engenharias === "bict" ||
+      d.engenharias.includes(eng) ||
+      (!!r?.tecnologicosComoEletivas && d.grupo === "tecnologico"),
+  ).map((d0) => {
+    let d = d0;
+    if (exigidas && d.grupo === "formativo") d = { ...d, optativa: !exigidas.has(d.codigo) };
+    else if (!exigidas && d.optativa && d.trilhaEm?.includes(eng)) d = { ...d, optativa: false };
+    if (r?.tecnologicosComoEletivas && d.grupo === "tecnologico") d = { ...d, optativa: true };
+    const ajuste = r?.ajustes?.[d.codigo];
+    return ajuste ? { ...d, ...ajuste } : d;
+  });
 }
 
 /** Carga eletiva exigida por núcleo. Eletivas só contam para o próprio núcleo. */
@@ -332,25 +233,13 @@ export interface ExigenciaEletiva {
 }
 
 export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
-  // Transportes define o formativo (270 h, Tab. 05) e o núcleo do 5º–6º período como obrigatórios;
-  // as únicas eletivas do curso são as Optativas I, II e III, já na trilha como vagas.
-  if (eng === "transportes") return [{ grupo: "formativo", horas: 0 }];
-  // Aeroespacial: as seis formativas da Tab. 01 somam as 330 h do formativo, e o núcleo tecnológico
-  // (720 h) cumpre o eletivo do BICT; as optativas do curso estão nas vagas Optativa I, II e III.
-  if (eng === "aeroespacial") return [{ grupo: "formativo", horas: 0 }];
+  const proprias = REGRAS_ENGENHARIAS[eng]?.exigencias;
+  if (proprias) return proprias;
   // Núcleo formativo: mínimo de 330 h (PPC BICT p. 32), descontadas as formativas obrigatórias da engenharia.
   // Na Computação, as seis formativas obrigatórias já somam 330 h (núcleo comum de 1.530 h, PPC Computação p. 24).
   const formativasObrigatorias = curriculo(eng)
     .filter((d) => d.grupo === "formativo" && !d.optativa)
     .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
-  if (eng === "bict")
-    // Formação generalista (PPC BICT p. 32–34 e 45–46): formativo de 330 h (descontadas as
-    // formativas obrigatórias), 180 h de opção limitada (Tabela 6) e 540 h de livre escolha.
-    return [
-      { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
-      { grupo: "generalista", horas: 180 },
-      { grupo: "livre", horas: 540, aceita: ["formativo", "generalista", "tecnologico"] },
-    ];
   return [
     { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
     // Computação: as 180 h de optativas estão nas vagas Optativa I, II e III da trilha.

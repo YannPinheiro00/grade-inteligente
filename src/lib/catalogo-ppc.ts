@@ -1,4 +1,4 @@
-import type { Disciplina } from "./grade";
+import type { Disciplina, Engenharia, ExigenciaEletiva } from "./grade";
 
 /**
  * IDs locais (os PPCs não trazem códigos SIGAA). Créditos seguem as tabelas das matrizes.
@@ -4125,3 +4125,109 @@ export const EQUIVALENCIAS: EquivalenciaCurricular[] = [
     fonte: `${SIGAA_EQ} (Laboratório de Circuitos Digitais)`,
   },
 ];
+
+/**
+ * Regras de cada percurso, tiradas dos PPCs. O motor (`curriculo` em grade.ts) só aplica estes dados:
+ * acrescentar uma engenharia é preencher uma entrada aqui, sem mudar a lógica.
+ */
+export interface RegrasEngenharia {
+  /**
+   * Formativas do BICT exigidas pelo percurso. As demais formativas viram eletivas. Sem esta lista,
+   * valem as obrigatórias da trilha formativa (`trilhaEm`) de cada disciplina.
+   */
+  formativasExigidas?: string[];
+  /** Núcleos tecnológicos de todas as engenharias entram como eletivas (formação generalista). */
+  tecnologicosComoEletivas?: boolean;
+  /** Mudanças por disciplina neste percurso: núcleo, período, obrigatoriedade ou área. */
+  ajustes?: Record<
+    string,
+    Partial<Pick<Disciplina, "grupo" | "periodo" | "periodoNoturno" | "optativa" | "areaOptativa">>
+  >;
+  /** Carga eletiva exigida por núcleo. Sem esta lista, vale a regra geral do BICT. */
+  exigencias?: ExigenciaEletiva[];
+}
+
+export const REGRAS_ENGENHARIAS: Partial<Record<Engenharia, RegrasEngenharia>> = {
+  // Formação generalista (PPC BICT p. 32–34 e 45–46). O PPC classifica todas as formativas como
+  // eletivas: o aluno escolhe 330 h. Mais 180 h de opção limitada (Tab. 6) e 540 h de livre escolha,
+  // que aceita o que passar do mínimo das formativas, das generalistas e os núcleos tecnológicos.
+  bict: {
+    formativasExigidas: [],
+    tecnologicosComoEletivas: true,
+    exigencias: [
+      { grupo: "formativo", horas: 330 },
+      { grupo: "generalista", horas: 180 },
+      { grupo: "livre", horas: 540, aceita: ["formativo", "generalista", "tecnologico"] },
+    ],
+  },
+
+  // Computação: segue a trilha formativa; só o noturno é redistribuído (horas, quantidade e peso).
+  // O BICT termina no 7º e o 2º ciclo começa no 8º; toda base aconselhada fica num período anterior.
+  // Circuitos Digitais e Sistemas Embarcados, sem base pendente, adiantam um semestre.
+  computacao: {
+    ajustes: {
+      CT002: { periodoNoturno: 4 }, // Circuitos Digitais
+      CT003: { periodoNoturno: 5 }, // Engenharia de Software (6º e 7º ficam com 300 h)
+      CE012: { periodoNoturno: 8 }, // Sistemas Embarcados
+      CE005: { periodoNoturno: 9 }, // Comunicação de Dados e Redes de Computadores
+      CE007: { periodoNoturno: 10 }, // Processamento Digital de Sinais (uma pesada a menos no 9º)
+      CE010: { periodoNoturno: 10 }, // Sistemas Distribuídos
+      CE013: { periodoNoturno: 11 }, // Processamento de Imagens
+      CE014: { periodoNoturno: 11 }, // Sistemas de Tempo Real
+    },
+  },
+
+  // Transportes (PPC 2022). Formativas exigidas (p. 25 e Tab. 05, 270 h): Ciência dos Materiais,
+  // Mecânica dos Fluidos, Resistência dos Materiais, Geologia e Ecologia. Empreendedorismo e Inovação
+  // e Direito Administrativo, eletivas do BICT, também são sugeridas como optativas (Tab. 08).
+  // Para fechar as 2.400 h do BICT (PPC BICT p. 32–34), faltam 60 h de formativo (330 − 270) e
+  // 120 h de eletivo (720 − 600 do núcleo tecnológico), cumpridas com eletivas do Núcleo Generalista.
+  transportes: {
+    formativasExigidas: ["BF008", "BF009", "TR001", "TR002", "TR003"],
+    ajustes: {
+      BF001: {
+        optativa: true,
+        grupo: "optativa-transportes",
+        areaOptativa: "Governança e Gestão",
+      },
+      BF003: {
+        optativa: true,
+        grupo: "optativa-transportes",
+        areaOptativa: "Governança e Gestão",
+      },
+      // Noturno: o 8º, com 390 h, passa a 270 h; o 11º, que já tem o estágio de 200 h, fica com 180 h.
+      TR204: { periodoNoturno: 9 }, // Gestão de Transporte de Cargas e Roteirização
+      TR208: { periodoNoturno: 10 }, // Legislação e Normas
+      TR206: { periodoNoturno: 11 }, // Aspectos e Impactos Ambientais
+    },
+    exigencias: [
+      { grupo: "formativo", horas: 60 },
+      { grupo: "generalista", horas: 120 },
+    ],
+  },
+
+  // Aeroespacial (PPC 2020). Formativas exigidas (Tab. 01, 330 h): Ciência e Tecnologia dos Materiais,
+  // Fenômenos Térmicos, Mecânica dos Sólidos, Resistência dos Materiais I, Mecânica dos Fluidos e
+  // Eletricidade Aplicada. O núcleo tecnológico (720 h) cumpre o eletivo do BICT.
+  aeroespacial: {
+    formativasExigidas: ["BF008", "BF016", "BF010", "TR003", "BF009", "BF011"],
+    ajustes: {
+      // Laboratório de Programação integra o núcleo tecnológico (Tab. 02).
+      BF012: { grupo: "tecnologico", periodo: 5, periodoNoturno: 5, optativa: false },
+      // Direito Administrativo integra o 2º ciclo (Tab. 03).
+      BF003: { grupo: "especifico", periodo: 7, periodoNoturno: 11, optativa: false },
+      // Atividades complementares do BICT no 6º período, como no fluxograma do Fluxo BICT.
+      BC025: { periodo: 6, periodoNoturno: 7 },
+      // Noturno balanceado por horas, quantidade e peso; toda base fica num período anterior, o BICT
+      // termina no 7º e o 2º ciclo começa no 8º.
+      TR003: { periodoNoturno: 4 },
+      AE112: { periodoNoturno: 4 },
+      AE104: { periodoNoturno: 6 },
+      AE101: { periodoNoturno: 6 },
+      AE103: { periodoNoturno: 6 },
+      AE110: { periodoNoturno: 7 },
+      AE211: { periodoNoturno: 11 },
+    },
+    exigencias: [{ grupo: "formativo", horas: 0 }],
+  },
+};

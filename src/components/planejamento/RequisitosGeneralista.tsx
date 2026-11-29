@@ -21,19 +21,13 @@ export function RequisitosGeneralista({
   const obrig = (f: (d: Disciplina) => boolean) => disciplinas.filter((d) => !d.optativa && f(d));
   const atividade = (c: string) => obrig((d) => d.codigo === c);
   const comum = obrig((d) => d.grupo === "comum" && d.codigo !== "BC024" && d.codigo !== "BC025");
-  const formativasObrig = obrig((d) => d.grupo === "formativo");
   const faltam = horasEletivasFaltando("bict", aprovadas);
   const exig = (g: string) => exigenciasEletivas("bict").find((e) => e.grupo === g)?.horas ?? 0;
   const eletiva = (g: string) => ({ total: exig(g), feitas: exig(g) - (faltam.get(g) ?? 0) });
 
   const linhas = [
     { nome: "Núcleo comum (obrigatórias)", total: horas(comum), feitas: feitas(comum) },
-    {
-      nome: "Formativas obrigatórias das engenharias",
-      total: horas(formativasObrig),
-      feitas: feitas(formativasObrig),
-    },
-    { nome: "Formativo (eletivas)", ...eletiva("formativo") },
+    { nome: "Formativo (formativas à escolha)", ...eletiva("formativo") },
     { nome: "Generalista: opção limitada", ...eletiva("generalista") },
     { nome: "Generalista: livre escolha", ...eletiva("livre") },
     {

@@ -29,7 +29,7 @@ import {
   faltaBaseAconselhada,
   listarLigacoesTrilha,
   type LigacaoBase,
-} from "@/lib/trilha-computacao";
+} from "@/lib/trilha-formativa";
 
 /** "indeterminada": o histórico não permite concluir a situação (ex.: aprovação sem equivalência registrada). */
 export type StatusDisciplina = "pendente" | "aprovada" | "cursando" | "reprovada" | "indeterminada";
@@ -139,7 +139,7 @@ const LEGENDA_STATUS: { rotulo: string; amostra: string; Icone?: Icone }[] = [
 /** Ordem das áreas da Tab. 08 do PPC de Transportes. */
 const ORDEM_AREAS = ["Transportes", "Governança e Gestão", "Ciências Humanas"];
 
-export function TrilhaComputacao({
+export function TrilhaFormativa({
   disciplinas,
   turnoCurso,
   periodoAtual,
@@ -257,7 +257,7 @@ export function TrilhaComputacao({
         horas: ds.filter((d) => d.creditos > 0).reduce((acc, d) => acc + (d.cargaHoraria ?? 0), 0),
         disciplinas: ds,
       }));
-  }, [obrigatorias, turnoCurso]);
+  }, [obrigatorias, turnoCurso, nomeEngenharia]);
 
   const ligacoes = useMemo(
     () => listarLigacoesTrilha(obrigatorias, turnoCurso),
@@ -433,8 +433,8 @@ export function TrilhaComputacao({
             [
               "obrigatoria-bict",
               "obrigatoria-engenharias",
-              "computacao-no-bict",
-              "engenharia-computacao",
+              "engenharia-no-bict",
+              "segundo-ciclo",
               "atividade",
             ] as const
           ).map((c) => (

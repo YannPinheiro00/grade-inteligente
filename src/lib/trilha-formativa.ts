@@ -1,5 +1,5 @@
 import type { Disciplina, TurnoCurso } from "./grade";
-import { FORMATIVAS_OBRIGATORIAS_ENGENHARIAS, periodoDisciplina } from "./grade";
+import { periodoDisciplina } from "./grade";
 
 import { BASE_ACONSELHADA, type TipoLigacao } from "./bases-aconselhadas";
 
@@ -58,16 +58,16 @@ export function faixaColuna(disciplinas: Disciplina[]): FaixaTrilha {
 export type CategoriaTrilha =
   | "obrigatoria-bict"
   | "obrigatoria-engenharias"
-  | "computacao-no-bict"
-  | "engenharia-computacao"
+  | "engenharia-no-bict"
+  | "segundo-ciclo"
   | "atividade"
   | "optativa";
 
 export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "Obrigatória para o BICT",
-  "obrigatoria-engenharias": "Obrigatória das engenharias (necessária para formar no BICT)",
-  "computacao-no-bict": "Obrigatória da engenharia, cursada no BICT",
-  "engenharia-computacao": "Disciplina do 2º ciclo da engenharia",
+  "obrigatoria-engenharias": "Formativa exigida pelas engenharias",
+  "engenharia-no-bict": "Obrigatória da engenharia, cursada no BICT",
+  "segundo-ciclo": "Disciplina do 2º ciclo da engenharia",
   atividade: "TCC, estágio ou atividades complementares",
   optativa: "Optativa",
 };
@@ -76,16 +76,14 @@ export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
 export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "#e9c46a",
   "obrigatoria-engenharias": "#a78bcf",
-  "computacao-no-bict": "#6fa8dc",
-  "engenharia-computacao": "#6aa84f",
+  "engenharia-no-bict": "#6fa8dc",
+  "segundo-ciclo": "#6aa84f",
   atividade: "#e07a7a",
   optativa: "#b8b8b8",
 };
 
-/** Roxo na trilha: necessárias para formar no BICT e obrigatórias para as engenharias de 2º ciclo. */
-const OBRIGATORIAS_ENGENHARIAS = FORMATIVAS_OBRIGATORIAS_ENGENHARIAS;
-/** Azul na trilha fora do subnúcleo tecnológico: obrigatórias da Computação cursadas durante o BICT. */
-const ELETIVAS_COMPUTACAO = new Set(["BF011"]);
+/** Roxo na trilha: formativas exigidas pelas engenharias com PPC (Materiais, Mecânica dos Fluidos e dos Sólidos). */
+const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
 
 export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
   if (d.creditos === 0 && !d.optativa) return "atividade";
@@ -95,15 +93,14 @@ export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
   if (OBRIGATORIAS_ENGENHARIAS.has(d.codigo)) return "obrigatoria-engenharias";
   if (
     d.grupo === "tecnologico" ||
-    ELETIVAS_COMPUTACAO.has(d.codigo) ||
     // Formativa própria de uma engenharia (ex.: Geologia e Ecologia em Transportes).
     (d.grupo === "formativo" && d.engenharias !== "bict") ||
     // Formativa do BICT exigida pela engenharia escolhida (ex.: Fenômenos Térmicos na Aeroespacial).
     (d.grupo === "formativo" && !d.optativa) ||
     d.trilhaEm?.includes("computacao")
   ) {
-    return "computacao-no-bict";
+    return "engenharia-no-bict";
   }
-  if (d.grupo === "especifico") return "engenharia-computacao";
+  if (d.grupo === "especifico") return "segundo-ciclo";
   return "optativa";
 }

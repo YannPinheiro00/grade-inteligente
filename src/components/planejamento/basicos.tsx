@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { ROTULO_NIVEL } from "@/lib/dificuldade";
 import {
   avaliarDificuldade,

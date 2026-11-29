@@ -10,7 +10,7 @@ import {
   type Sugestao,
 } from "@/lib/grade";
 import { usePlanejamento } from "@/hooks/use-planejamento";
-import { TrilhaComputacao } from "@/components/TrilhaComputacao";
+import { TrilhaFormativa } from "@/components/TrilhaFormativa";
 import { Chip, OfertasIndisponiveis, SeletorOferta, Step } from "@/components/planejamento/basicos";
 import { ImportarHistorico } from "@/components/planejamento/ImportarHistorico";
 import { RequisitosGeneralista } from "@/components/planejamento/RequisitosGeneralista";
@@ -159,7 +159,14 @@ function Index() {
                     active={engenharia === e.id}
                     onClick={() => plano.setEngenharia(e.id)}
                   >
-                    <span className="block font-medium">{e.nome}</span>
+                    <span className="flex flex-wrap items-center gap-x-2 font-medium">
+                      {e.nome}
+                      {!e.temPPC && (
+                        <span className="rounded border border-current px-1 text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                          Parcial
+                        </span>
+                      )}
+                    </span>
                     {e.id === "bict" ? (
                       <span className="text-xs opacity-75">
                         Sem 2º ciclo: Núcleo Generalista do PPC do BICT
@@ -174,11 +181,18 @@ function Index() {
                   </Chip>
                 ))}
               </div>
-              {!engAtual?.temPPC && (
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Não há PPC desta engenharia cadastrado; o catálogo e a previsão consideram apenas
-                  os componentes do BICT.
-                </p>
+              {engAtual && !engAtual.temPPC && (
+                <div
+                  role="note"
+                  className="mt-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100"
+                >
+                  <p className="font-medium">{engAtual.nome}: planejamento parcial</p>
+                  <p className="mt-1">
+                    O PPC do 2º ciclo não foi cadastrado. O catálogo, as horas e a previsão cobrem
+                    só o BICT; formativas exigidas, disciplinas do 2º ciclo e trilha visual não
+                    aparecem. Confira com a coordenação do curso antes de decidir.
+                  </p>
+                </div>
               )}
             </Step>
 
@@ -375,7 +389,7 @@ function Index() {
             className="mx-auto max-w-[1800px] scroll-mt-6 px-4 sm:px-6"
             aria-label="Fluxograma da trilha"
           >
-            <TrilhaComputacao
+            <TrilhaFormativa
               nomeEngenharia={engAtual?.nome}
               disciplinas={cursadas}
               turnoCurso={turnoCurso}

@@ -11,7 +11,7 @@ import {
   type SituacaoConsolidada,
   type TentativaResumo,
 } from "@/lib/historico";
-import type { StatusDisciplina } from "@/components/TrilhaComputacao";
+import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { STATUS_LABEL } from "./basicos";
 
 interface Props {

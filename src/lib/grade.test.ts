@@ -23,7 +23,7 @@ import {
   periodoDisciplina,
   preencherVagasOptativas,
 } from "./grade";
-import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-computacao";
+import { categoriaTrilha, listarLigacoesTrilha, faltaBaseAconselhada } from "./trilha-formativa";
 import { BASE_ACONSELHADA } from "./bases-aconselhadas";
 
 const base = {
@@ -172,9 +172,9 @@ describe("catálogo dos PPCs anexados", () => {
     expect(cat("BC001")).toBe("obrigatoria-bict");
     for (const c of ["BF008", "BF009", "BF010"]) expect(cat(c), c).toBe("obrigatoria-engenharias");
     for (const c of ["BF007", "BF011", "BF012", "BF013", "CT001"])
-      expect(cat(c), c).toBe("computacao-no-bict");
-    expect(cat("CE001")).toBe("engenharia-computacao");
-    expect(cat("OP001")).toBe("engenharia-computacao");
+      expect(cat(c), c).toBe("engenharia-no-bict");
+    expect(cat("CE001")).toBe("segundo-ciclo");
+    expect(cat("OP001")).toBe("segundo-ciclo");
     for (const c of ["BC024", "BC025", "CE016", "CE018"]) expect(cat(c), c).toBe("atividade");
     // Química Orgânica e Biotecnologia é apenas optativa e fica fora da trilha.
     expect(cat("BF006")).toBe("optativa");
@@ -227,13 +227,15 @@ describe("catálogo dos PPCs anexados", () => {
     expect(DURACAO_BICT.matutino).toBe(6);
     expect(DURACAO_BICT.noturno).toBe(7);
   });
-  it("noturno: BICT em 7 semestres com até 360 h, nada antecipado, engenharia do 8º ao 11º", () => {
+  it("noturno: BICT em 7 semestres com até 360 h, engenharia do 8º ao 11º, só 2 adiantadas", () => {
     const cur = curriculo("computacao").filter((d) => !d.optativa);
     const horas = new Map<number, number>();
+    const adiantadas: string[] = [];
     for (const d of cur) {
-      expect(periodoDisciplina(d, "noturno"), d.nome).toBeGreaterThanOrEqual(
-        periodoDisciplina(d, "matutino"),
-      );
+      const pn = periodoDisciplina(d, "noturno"),
+        pm = periodoDisciplina(d, "matutino");
+      expect(pn, d.nome).toBeGreaterThanOrEqual(pm - 1);
+      if (pn < pm) adiantadas.push(d.codigo);
       if (d.creditos > 0 && d.grupo !== "especifico") {
         const p = periodoDisciplina(d, "noturno");
         horas.set(p, (horas.get(p) ?? 0) + (d.cargaHoraria ?? 0));
@@ -246,6 +248,29 @@ describe("catálogo dos PPCs anexados", () => {
       .map((d) => periodoDisciplina(d, "noturno"));
     expect(Math.min(...especifico)).toBe(8);
     expect(Math.max(...especifico)).toBe(11);
+    // Circuitos Digitais e Sistemas Embarcados, sem base pendente, adiantam um semestre.
+    expect(adiantadas.sort()).toEqual(["CE012", "CT002"]);
+  });
+  it("noturno balanceado na Computação e em Transportes: do 4º ao 11º, no máximo 330 h e bases antes", () => {
+    for (const eng of ["computacao", "transportes"] as const) {
+      const cur = curriculo(eng).filter((d) => !d.optativa);
+      const horas = new Map<number, number>();
+      for (const d of cur) {
+        const pn = periodoDisciplina(d, "noturno");
+        if (d.grupo === "especifico") expect(pn, d.nome).toBeGreaterThanOrEqual(8);
+        else expect(pn, d.nome).toBeLessThanOrEqual(7);
+        for (const b of BASE_ACONSELHADA[d.codigo] ?? []) {
+          const base = cur.find((x) => x.codigo === b.codigo);
+          if (base && !(base.engenharias === "bict" && d.engenharias === "bict"))
+            expect(
+              periodoDisciplina(base, "noturno"),
+              `${eng}: ${b.codigo} → ${d.codigo}`,
+            ).toBeLessThan(pn);
+        }
+        if (d.creditos > 0) horas.set(pn, (horas.get(pn) ?? 0) + (d.cargaHoraria ?? 0));
+      }
+      for (const [p, h] of horas) if (p >= 4) expect(h, `${eng} ${p}º`).toBeLessThanOrEqual(330);
+    }
   });
   it("noturno: as bases da trilha vêm antes (ou no mesmo período, quando já era assim no matutino)", () => {
     const cur = curriculo("computacao").filter((d) => !d.optativa);
@@ -871,7 +896,21 @@ describe("Engenharia de Transportes (PPC Transportes)", () => {
     const ate6 = obrig.filter((d) => periodoDisciplina(d, "matutino") <= 6).map((d) => d.codigo);
     const r = calcularGrade({ ...base, engenharia: "transportes", periodo: 6, aprovadas: ate6 });
     expect(r.grade.length).toBeGreaterThan(0);
-    expect(r.grade.every((s) => s.disciplina.codigo.startsWith("TR"))).toBe(true);
+    // Disciplinas de Transportes ou as eletivas que faltam para fechar as 2.400 h do BICT.
+    expect(
+      r.grade.every(
+        (s) => s.disciplina.codigo.startsWith("TR") || s.disciplina.engenharias === "bict",
+      ),
+    ).toBe(true);
+    expect(r.grade.some((s) => s.disciplina.codigo.startsWith("TR"))).toBe(true);
+  });
+
+  it("cobra as 180 h que faltam para fechar o BICT: 60 h de formativo e 120 h de eletivo", () => {
+    const bict = obrig.filter((d) => d.grupo !== "especifico");
+    expect(ch(bict)).toBe(2220);
+    const faltam = horasEletivasFaltando("transportes", new Set());
+    expect(faltam.get("formativo")).toBe(60);
+    expect(faltam.get("generalista")).toBe(120);
   });
 });
 
@@ -896,7 +935,7 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
     expect(cur.find((d) => d.codigo === "BF007")?.optativa).toBe(true);
     // Na trilha, as formativas exigidas aparecem como obrigatórias da engenharia cursadas no BICT.
     const ft = cur.find((d) => d.codigo === "BF016");
-    expect(ft && categoriaTrilha(ft)).toBe("computacao-no-bict");
+    expect(ft && categoriaTrilha(ft)).toBe("engenharia-no-bict");
   });
   it("núcleo tecnológico de 720 h (Tab. 02), com Laboratório de Programação do BICT no 5º", () => {
     const t = obrig.filter((d) => d.grupo === "tecnologico");
@@ -978,14 +1017,9 @@ describe("formação generalista (só concluir o BICT)", () => {
     expect(tec.every((d) => d.optativa)).toBe(true);
   });
 
-  it("só as formativas comuns a todas as engenharias são obrigatórias", () => {
-    expect(
-      cur
-        .filter((d) => d.grupo === "formativo" && !d.optativa)
-        .map((d) => d.codigo)
-        .sort(),
-    ).toEqual(["BF008", "BF009", "BF010"]);
-    expect(cur.find((d) => d.codigo === "BF011")?.optativa).toBe(true);
+  it("como no PPC do BICT, todas as formativas são eletivas (330 h à escolha)", () => {
+    expect(cur.filter((d) => d.grupo === "formativo" && !d.optativa)).toEqual([]);
+    expect(horasEletivasFaltando("bict", new Set()).get("formativo")).toBe(330);
   });
 
   it("soma 2.400 h como no PPC: obrigatórias + formativo + 180 limitada + 540 livre", () => {

@@ -11,8 +11,8 @@ import {
   type TurnoCurso,
 } from "@/lib/grade";
 import { descreverTentativas, normalizar, type TentativaResumo } from "@/lib/historico";
-import type { StatusDisciplina } from "@/components/TrilhaComputacao";
-import { CATEGORIA_TRILHA_ROTULO, categoriaTrilha } from "@/lib/trilha-computacao";
+import type { StatusDisciplina } from "@/components/TrilhaFormativa";
+import { CATEGORIA_TRILHA_ROTULO, categoriaTrilha } from "@/lib/trilha-formativa";
 import { SeletorDificuldade, SeletorStatus, SeloDificuldade } from "./basicos";
 
 interface Props {
