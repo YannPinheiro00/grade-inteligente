@@ -11,7 +11,8 @@ export type Turno = "manha" | "tarde" | "noite";
 export type TurnoCurso = "matutino" | "noturno";
 export type Disponibilidade =
   "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
-export type Engenharia = "civil" | "computacao" | "eletrica" | "mecanica" | "producao";
+export type Engenharia =
+  "civil" | "computacao" | "transportes" | "eletrica" | "mecanica" | "producao";
 
 export interface Disciplina {
   codigo: string;
@@ -42,6 +43,10 @@ export interface Disciplina {
   trilhaEm?: Engenharia[];
   /** Vaga genérica (Optativa I, II, III) preenchida por qualquer optativa do 2º ciclo. */
   vagaOptativa?: boolean;
+  /** Período diferente numa engenharia específica (ex.: Resistência dos Materiais no 4º em Transportes). */
+  periodoEm?: Partial<Record<Engenharia, { periodo: number; periodoNoturno?: number }>>;
+  /** Nome usado pelo PPC de uma engenharia específica (ex.: Resistência dos Materiais em Transportes). */
+  nomeEm?: Partial<Record<Engenharia, string>>;
 }
 
 /** Duração regular prevista para o BICT por turno de matrícula. */
@@ -53,6 +58,7 @@ export const DURACAO_TRILHA: Record<TurnoCurso, number> = { matutino: 10, noturn
 /** `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT. */
 export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC: boolean }[] = [
   { id: "computacao", nome: "Engenharia de Computação", curto: "Computação", temPPC: true },
+  { id: "transportes", nome: "Engenharia de Transportes", curto: "Transportes", temPPC: true },
   { id: "civil", nome: "Engenharia Civil", curto: "Civil", temPPC: false },
   { id: "eletrica", nome: "Engenharia Elétrica", curto: "Elétrica", temPPC: false },
   { id: "mecanica", nome: "Engenharia Mecânica", curto: "Mecânica", temPPC: false },
@@ -145,7 +151,38 @@ export function categoria(d: Disciplina): Categoria {
   return "obrigatoria";
 }
 
+/**
+ * Formativas do BICT exigidas por Transportes (PPC Transportes p. 25 e Tab. 05: 270 h): Ciência dos
+ * Materiais, Mecânica dos Fluidos, Resistência dos Materiais (= Mecânica dos Sólidos), Geologia e Ecologia.
+ * As demais formativas obrigatórias de outras engenharias viram eletivas para Transportes.
+ */
+const FORMATIVAS_TRANSPORTES = new Set(["BF008", "BF009", "BF010", "TR001", "TR002"]);
+
+/** Aplica o período próprio da engenharia, quando houver. */
+function noPeriodoDa(eng: Engenharia, d0: Disciplina): Disciplina {
+  const nome = d0.nomeEm?.[eng];
+  const d = nome ? { ...d0, nome } : d0;
+  const p = d.periodoEm?.[eng];
+  return p
+    ? {
+        ...d,
+        periodo: p.periodo,
+        ...(p.periodoNoturno ? { periodoNoturno: p.periodoNoturno } : {}),
+      }
+    : d;
+}
+
 export function curriculo(eng: Engenharia): Disciplina[] {
+  if (eng === "transportes")
+    return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
+      (d) =>
+        noPeriodoDa(
+          eng,
+          d.grupo === "formativo" && !d.optativa && !FORMATIVAS_TRANSPORTES.has(d.codigo)
+            ? { ...d, optativa: true }
+            : d,
+        ),
+    );
   return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
     (d) => (d.optativa && d.trilhaEm?.includes(eng) ? { ...d, optativa: false } : d),
   );
@@ -158,6 +195,9 @@ export interface ExigenciaEletiva {
 }
 
 export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
+  // Transportes define o formativo (270 h, Tab. 05) e o núcleo do 5º–6º período como obrigatórios;
+  // as únicas eletivas do curso são as Optativas I, II e III, já na trilha como vagas.
+  if (eng === "transportes") return [{ grupo: "formativo", horas: 0 }];
   // Núcleo formativo: mínimo de 330 h (PPC BICT p. 32), descontadas as formativas obrigatórias da engenharia.
   // Na Computação, as seis formativas obrigatórias já somam 330 h (núcleo comum de 1.530 h, PPC Computação p. 24).
   const formativasObrigatorias = curriculo(eng)

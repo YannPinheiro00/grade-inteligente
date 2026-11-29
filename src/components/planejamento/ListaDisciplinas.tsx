@@ -17,6 +17,8 @@ import { SeletorDificuldade, SeletorStatus, SeloDificuldade } from "./basicos";
 
 interface Props {
   disciplinas: Disciplina[];
+  /** Nome do curso do 2º ciclo, para a sublista da engenharia. */
+  nomeEngenharia?: string | undefined;
   turnoCurso: TurnoCurso;
   status: Record<string, StatusDisciplina>;
   tentativas?: Record<string, TentativaResumo[]>;
@@ -82,6 +84,7 @@ function Sublista({
  */
 export function ListaDisciplinas({
   disciplinas,
+  nomeEngenharia = "Engenharia da Computação",
   turnoCurso,
   status,
   tentativas = {},
@@ -121,12 +124,12 @@ export function ListaDisciplinas({
       },
       {
         id: "engenharia" as Secao,
-        titulo: "Disciplinas da Engenharia da Computação",
+        titulo: `Disciplinas da ${nomeEngenharia}`,
         lista: eng,
         porPeriodo: agrupar(eng),
       },
     ];
-  }, [filtradas, turnoCurso]);
+  }, [filtradas, turnoCurso, nomeEngenharia]);
   const [listaAberta, setListaAberta] = useState(false);
   const [abertas, setAbertas] = useState<Record<Secao, boolean>>({ bict: true, engenharia: true });
   // Ao buscar, abre as listas para mostrar o que foi encontrado.

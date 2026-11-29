@@ -55,6 +55,8 @@ function Index() {
     progresso,
   } = plano;
   const engAtual = ENGENHARIAS.find((e) => e.id === engenharia);
+  /** Engenharias com trilha visual (PPC do 2º ciclo cadastrado). */
+  const temTrilha = engenharia === "computacao" || engenharia === "transportes";
   // Sem histórico importado nem disciplina marcada, nada é sugerido.
   const sugestoes = plano.semHistorico ? [] : resultado.grade;
   const irParaResultado = rolarParaResultado;
@@ -211,7 +213,7 @@ function Index() {
                 onAplicar={plano.aplicarHistorico}
                 onRemover={plano.limparHistorico}
               />
-              {engenharia === "computacao" ? (
+              {temTrilha ? (
                 <p className="rounded-md bg-muted px-3 py-2 text-xs">
                   Depois de importar, confira e ajuste a situação de cada disciplina no{" "}
                   <a href="#fluxograma" className="font-medium underline underline-offset-2">
@@ -222,7 +224,10 @@ function Index() {
                 </p>
               ) : (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
-                  <span>A trilha visual está disponível para Engenharia de Computação (UFMA).</span>
+                  <span>
+                    A trilha visual está disponível para Engenharia de Computação e Engenharia de
+                    Transportes (UFMA).
+                  </span>
                   <div className="flex flex-wrap gap-2">
                     <Button
                       type="button"
@@ -244,7 +249,7 @@ function Index() {
                   </div>
                 </div>
               )}
-              {engenharia !== "computacao" && (
+              {!temTrilha && (
                 <ListaDisciplinas
                   disciplinas={cursadas}
                   turnoCurso={turnoCurso}
@@ -347,13 +352,14 @@ function Index() {
           </aside>
         </div>
 
-        {engenharia === "computacao" && (
+        {temTrilha && (
           <section
             id="fluxograma"
             className="mx-auto max-w-[1800px] scroll-mt-6 px-4 sm:px-6"
             aria-label="Fluxograma da trilha"
           >
             <TrilhaComputacao
+              nomeEngenharia={engAtual?.nome}
               disciplinas={cursadas}
               turnoCurso={turnoCurso}
               periodoAtual={periodo ?? Math.max(1, resultado.periodoReferencia - 1)}
@@ -375,6 +381,7 @@ function Index() {
                 <div className="mt-4 border-t pt-4">
                   <ListaDisciplinas
                     disciplinas={cursadas}
+                    nomeEngenharia={engAtual?.nome}
                     turnoCurso={turnoCurso}
                     status={status}
                     tentativas={plano.tentativas}

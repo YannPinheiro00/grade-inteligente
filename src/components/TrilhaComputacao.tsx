@@ -36,6 +36,8 @@ interface Props {
   disciplinas: Disciplina[];
   turnoCurso: TurnoCurso;
   periodoAtual: number;
+  /** Nome do curso mostrado no título da trilha. */
+  nomeEngenharia?: string | undefined;
   /** O período não foi informado: `periodoAtual` é a estimativa pelo histórico. */
   periodoEstimado?: boolean;
   /** Período para o qual a sugestão é feita (o seguinte ao atual); `null` se não informado. */
@@ -136,6 +138,7 @@ export function TrilhaComputacao({
   disciplinas,
   turnoCurso,
   periodoAtual,
+  nomeEngenharia = "Engenharia da Computação",
   periodoEstimado = false,
   periodoAlvo = null,
   status,
@@ -353,7 +356,7 @@ export function TrilhaComputacao({
   }, [colunas]);
   const faixaLabel = {
     comum: "Núcleo comum (BICT)",
-    tecnologico: "Tecnológico (Comp.)",
+    tecnologico: "Tecnológico (BICT)",
     misto: "BICT + tecnológico",
     especifico: "Núcleo específico (2º ciclo)",
   };
@@ -363,7 +366,7 @@ export function TrilhaComputacao({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-            Trilha visual · Engenharia da Computação (UFMA)
+            Trilha visual · {nomeEngenharia} (UFMA)
           </p>
           <h3 className="mt-1 font-display text-lg font-semibold">
             Fluxo de disciplinas cursadas, a cursar e recomendações

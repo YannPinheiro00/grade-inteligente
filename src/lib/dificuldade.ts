@@ -161,6 +161,41 @@ export const DIFICULDADE: Record<string, Entrada> = {
   CO012: ["pesada", M.teoriaAvancada], // Otimização Linear
   CO013: ["moderada", M.aberta], // Tópicos em Engenharia da Computação I
   CO014: ["moderada", M.aberta], // Tópicos em Engenharia da Computação II
+
+  // Engenharia de Transportes (sem disciplinas de matemática pesada no 2º ciclo)
+  TR001: ["moderada", M.tecnica], // Geologia
+  TR002: ["leve", M.humanas], // Ecologia
+  TR101: ["moderada", M.tecnica], // Geotecnia
+  TR102: ["leve", M.humanas], // Articulação Estratégica em Ambientes Empresariais
+  TR103: ["moderada", M.tecnica], // Topografia
+  TR104: ["leve", M.humanas], // Fundamentos da Engenharia de Transportes
+  TR105: ["moderada", M.fisica], // Hidráulica
+  TR106: ["leve", M.humanas], // Planejamento e Controle de Processos
+  TR107: ["moderada", M.tecnica], // Obras Hidráulicas Costeiras
+  TR108: ["moderada", M.tecnica], // Sensoriamento Remoto e Geoprocessamento
+  TR109: ["leve", M.humanas], // Gestão de Projetos de Sistemas de Transporte
+  TR110: ["moderada", M.tecnica], // Manejo e Drenagem de Águas Pluviais
+  TR201: ["moderada", M.tecnica], // Pavimentação Rodoviária, Ferroviária e Portuária
+  TR202: ["leve", M.humanas], // Logística
+  TR203: ["leve", M.humanas], // Sistemas de Informação
+  TR204: ["moderada", M.matematica], // Gestão de Transporte de Cargas e Roteirização
+  TR205: ["moderada", M.tecnica], // Projetos Hidroviários e Portuários
+  TR206: ["leve", M.humanas], // Aspectos e Impactos Ambientais
+  TR207: ["leve", M.humanas], // Noções de Afretamento e Comércio Exterior
+  TR208: ["leve", M.humanas], // Legislação e Normas
+  TR209: ["moderada", M.tecnica], // Dragagem
+  TR210: ["moderada", M.matematica], // Economia dos Transportes
+  TR211: ["moderada", M.tecnica], // Projetos de Estradas
+  TR212: ["leve", M.humanas], // Inteligência de Mercado
+  TR213: ["moderada", M.tecnica], // Projetos Ferroviários
+  TR214: ["leve", M.laboratorio], // Práticas em Estruturas Portuárias
+  TR221: ["leve", M.atividade], // TCC I (Transportes)
+  TR222: ["leve", M.atividade], // TCC II (Transportes)
+  TR223: ["leve", M.atividade], // Atividades Complementares (Transportes)
+  TR224: ["leve", M.atividade], // Estágio Supervisionado (Transportes)
+  TR301: ["moderada", M.aberta], // Optativa I (Transportes)
+  TR302: ["moderada", M.aberta], // Optativa II (Transportes)
+  TR303: ["moderada", M.aberta], // Optativa III (Transportes)
 };
 
 export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {

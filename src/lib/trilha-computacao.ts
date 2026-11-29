@@ -66,8 +66,8 @@ export type CategoriaTrilha =
 export const CATEGORIA_TRILHA_ROTULO: Record<CategoriaTrilha, string> = {
   "obrigatoria-bict": "Obrigatória para o BICT",
   "obrigatoria-engenharias": "Obrigatória das engenharias (necessária para formar no BICT)",
-  "computacao-no-bict": "Obrigatória da Computação, cursada no BICT",
-  "engenharia-computacao": "Disciplina da Engenharia da Computação",
+  "computacao-no-bict": "Obrigatória da engenharia, cursada no BICT",
+  "engenharia-computacao": "Disciplina do 2º ciclo da engenharia",
   atividade: "TCC, estágio ou atividades complementares",
   optativa: "Optativa",
 };
@@ -89,11 +89,15 @@ const ELETIVAS_COMPUTACAO = new Set(["BF011"]);
 
 export function categoriaTrilha(d: Disciplina): CategoriaTrilha {
   if (d.creditos === 0 && !d.optativa) return "atividade";
+  // Eletiva neste currículo (ex.: formativa de outra engenharia, que vira eletiva em Transportes).
+  if (d.optativa && !d.vagaOptativa) return "optativa";
   if (d.grupo === "comum" && d.engenharias === "bict") return "obrigatoria-bict";
   if (OBRIGATORIAS_ENGENHARIAS.has(d.codigo)) return "obrigatoria-engenharias";
   if (
     d.grupo === "tecnologico" ||
     ELETIVAS_COMPUTACAO.has(d.codigo) ||
+    // Formativa própria de uma engenharia (ex.: Geologia e Ecologia em Transportes).
+    (d.grupo === "formativo" && d.engenharias !== "bict") ||
     d.trilhaEm?.includes("computacao")
   ) {
     return "computacao-no-bict";

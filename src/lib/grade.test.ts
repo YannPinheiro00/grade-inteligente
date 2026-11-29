@@ -187,11 +187,18 @@ describe("catálogo dos PPCs anexados", () => {
     ).toHaveLength(1);
   });
   it("inclui as 24 formativas e 19 generalistas do BICT", () => {
-    expect(DISCIPLINAS.filter((d) => d.grupo === "formativo")).toHaveLength(24);
+    expect(
+      DISCIPLINAS.filter((d) => d.grupo === "formativo" && d.engenharias === "bict"),
+    ).toHaveLength(24);
     expect(DISCIPLINAS.filter((d) => d.grupo === "generalista")).toHaveLength(19);
   });
   it("inclui o subnúcleo tecnológico Computação, com 720 horas (PPC Computação p. 24)", () => {
-    const ds = DISCIPLINAS.filter((d) => d.grupo === "tecnologico");
+    const ds = DISCIPLINAS.filter(
+      (d) =>
+        d.grupo === "tecnologico" &&
+        d.engenharias !== "bict" &&
+        d.engenharias.includes("computacao"),
+    );
     expect(ds).toHaveLength(11);
     expect(ds.reduce((n, d) => n + (d.cargaHoraria ?? 0), 0)).toBe(720);
   });
@@ -782,5 +789,57 @@ describe("nomes das vagas no fluxograma com ramo escolhido", () => {
     expect(m.get("OP001")).toBe("CO012");
     expect(m.get("OP002")).toBe("CO010");
     expect(m.get("OP003")).toBe("CO006");
+  });
+});
+
+describe("Engenharia de Transportes (PPC Transportes)", () => {
+  const cur = curriculo("transportes");
+  const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  const obrig = cur.filter((d) => !d.optativa);
+
+  it("2º ciclo (7º–10º) soma 1.390 h, a carga que bate com os créditos da Tab. 07", () => {
+    const ciclo2 = obrig.filter((d) => d.engenharias !== "bict" && d.grupo === "especifico");
+    expect(ch(ciclo2)).toBe(1390);
+    const disciplinas = ciclo2.filter((d) => d.creditos > 0);
+    expect(ch(disciplinas)).toBe(1050); // 870 h obrigatórias + 180 h optativas
+    expect(ch(disciplinas.filter((d) => d.vagaOptativa))).toBe(180);
+    // créditos: 52 T × 15 h + 5 P × 30 h + 8 E × 15 h
+    const t = disciplinas.reduce((a, d) => a + (d.creditosTeoricos ?? 0), 0);
+    const pr = disciplinas.reduce((a, d) => a + (d.creditosPraticos ?? 0), 0);
+    const e = disciplinas.reduce(
+      (a, d) => a + (d.creditos - (d.creditosTeoricos ?? 0) - (d.creditosPraticos ?? 0)),
+      0,
+    );
+    expect(t * 15 + pr * 30 + e * 15).toBe(1050);
+  });
+
+  it("formativo do BICT para Transportes: 270 h, com Resistência dos Materiais no 4º período", () => {
+    const form = obrig.filter((d) => d.grupo === "formativo");
+    expect(form.map((d) => d.codigo).sort()).toEqual(["BF008", "BF009", "BF010", "TR001", "TR002"]);
+    expect(ch(form)).toBe(270);
+    expect(
+      periodoDisciplina(
+        cur.find((d) => d.codigo === "BF010")!,
+        "matutino",
+      ),
+    ).toBe(4);
+    // formativas obrigatórias só da Computação viram eletivas em Transportes
+    expect(cur.find((d) => d.codigo === "BF011")?.optativa).toBe(true);
+  });
+
+  it("núcleo de Transportes do 5º–6º período: 10 disciplinas, 600 h", () => {
+    const nucleo = obrig.filter((d) => d.grupo === "tecnologico");
+    expect(nucleo).toHaveLength(10);
+    expect(ch(nucleo)).toBe(600);
+  });
+
+  it("não traz nada da Computação e recomenda disciplinas de Transportes", () => {
+    expect(cur.some((d) => d.engenharias !== "bict" && d.engenharias.includes("computacao"))).toBe(
+      false,
+    );
+    const ate6 = obrig.filter((d) => periodoDisciplina(d, "matutino") <= 6).map((d) => d.codigo);
+    const r = calcularGrade({ ...base, engenharia: "transportes", periodo: 6, aprovadas: ate6 });
+    expect(r.grade.length).toBeGreaterThan(0);
+    expect(r.grade.every((s) => s.disciplina.codigo.startsWith("TR"))).toBe(true);
   });
 });

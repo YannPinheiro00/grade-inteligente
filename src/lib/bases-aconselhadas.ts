@@ -182,4 +182,68 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
     { codigo: "CT007", tipo: "complementar" },
   ],
   CO012: [{ codigo: "BC009", tipo: "complementar" }],
+  // Engenharia de Transportes: o PPC não define pré-requisitos nem conhecimentos prévios; estas
+  // ligações são inferidas do conteúdo das ementas (sugestão do app, por isso "complementar").
+  TR101: [
+    { codigo: "TR001", tipo: "complementar" },
+    { codigo: "BF010", tipo: "complementar" },
+  ],
+  TR102: [{ codigo: "BC008", tipo: "complementar" }],
+  TR103: [{ codigo: "BC003", tipo: "complementar" }],
+  TR105: [{ codigo: "BF009", tipo: "complementar" }],
+  TR106: [
+    { codigo: "BC016", tipo: "complementar" },
+    { codigo: "BC008", tipo: "complementar" },
+  ],
+  TR107: [{ codigo: "TR105", tipo: "complementar" }],
+  TR108: [
+    { codigo: "TR103", tipo: "complementar" },
+    { codigo: "BC012", tipo: "complementar" },
+  ],
+  TR109: [
+    { codigo: "TR104", tipo: "complementar" },
+    { codigo: "BC008", tipo: "complementar" },
+  ],
+  TR110: [{ codigo: "TR105", tipo: "complementar" }],
+  TR201: [
+    { codigo: "TR101", tipo: "complementar" },
+    { codigo: "BF008", tipo: "complementar" },
+  ],
+  TR202: [{ codigo: "TR104", tipo: "complementar" }],
+  TR203: [{ codigo: "BC012", tipo: "complementar" }],
+  TR204: [{ codigo: "TR104", tipo: "complementar" }],
+  TR205: [{ codigo: "TR107", tipo: "complementar" }],
+  TR206: [
+    { codigo: "TR002", tipo: "complementar" },
+    { codigo: "BC005", tipo: "complementar" },
+  ],
+  TR207: [
+    { codigo: "TR202", tipo: "complementar" },
+    { codigo: "BC008", tipo: "complementar" },
+  ],
+  TR208: [{ codigo: "TR104", tipo: "complementar" }],
+  TR209: [
+    { codigo: "TR105", tipo: "complementar" },
+    { codigo: "TR101", tipo: "complementar" },
+  ],
+  TR210: [
+    { codigo: "TR104", tipo: "complementar" },
+    { codigo: "BC016", tipo: "complementar" },
+    { codigo: "BC008", tipo: "complementar" },
+  ],
+  TR211: [
+    { codigo: "TR103", tipo: "complementar" },
+    { codigo: "TR201", tipo: "complementar" },
+  ],
+  TR212: [
+    { codigo: "TR210", tipo: "complementar" },
+    { codigo: "BC016", tipo: "complementar" },
+    { codigo: "TR102", tipo: "complementar" },
+  ],
+  TR213: [
+    { codigo: "TR201", tipo: "complementar" },
+    { codigo: "TR103", tipo: "complementar" },
+  ],
+  TR214: [{ codigo: "TR205", tipo: "complementar" }],
+  TR222: [{ codigo: "TR221", tipo: "complementar" }],
 };
