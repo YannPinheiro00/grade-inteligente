@@ -326,6 +326,8 @@ function Index() {
               periodoAtual={periodo ?? Math.max(1, resultado.periodoReferencia - 1)}
               periodoEstimado={resultado.periodoEstimado}
               periodoAlvo={resultado.periodoAlvo}
+              especializacao={plano.especializacao}
+              onEscolherEspecializacao={plano.setEspecializacao}
               status={status}
               tentativas={plano.tentativas}
               observacoes={plano.observacoes}

@@ -410,6 +410,11 @@ export interface Perfil {
    * recomendação passa para as próximas da fila.
    */
   oferta?: Record<string, Partial<Record<Turno, OfertaTurno>>>;
+  /**
+   * Ramo de aprofundamento escolhido pelo aluno: as vagas genéricas de optativa pendentes passam a
+   * ser sugeridas como estas optativas, na ordem. Sem ramo, as vagas seguem genéricas.
+   */
+  optativasPreferidas?: { codigos: string[]; rotulo: string } | undefined;
 }
 
 /** Oferta de turma conferida pelo aluno (ex.: na lista de ofertas do SIGAA). */
@@ -425,6 +430,8 @@ export interface Sugestao {
   oferta?: OfertaTurno;
   /** O PPC prevê turma em outro turno: a oferta neste horário precisa ser conferida pelo aluno. */
   foraDoTurnoPrevisto?: boolean;
+  /** Vaga genérica (ex.: Optativa I) que esta optativa do ramo escolhido vai preencher. */
+  vaga?: string;
 }
 
 export interface Resultado {
@@ -485,8 +492,19 @@ export function calcularGrade(p: Perfil): Resultado {
   const candidatas: (Sugestao & { turnos: Turno[] })[] = [];
   const bloqueadas: Resultado["bloqueadas"] = [];
 
-  for (const d of cur) {
-    if (concluidas.has(d.codigo)) continue;
+  // Ramo escolhido: cada vaga genérica pendente recebe a próxima optativa do ramo ainda não cursada.
+  const substitutas = new Map<string, Disciplina>();
+  if (p.optativasPreferidas) {
+    const livres = p.optativasPreferidas.codigos.filter((c) => !concluidas.has(c));
+    for (const vaga of cur.filter((x) => x.vagaOptativa && !concluidas.has(x.codigo))) {
+      const co = porCodigo.get(livres.shift() ?? "");
+      if (co) substitutas.set(vaga.codigo, { ...co, optativa: false });
+    }
+  }
+
+  for (const original of cur) {
+    if (concluidas.has(original.codigo)) continue;
+    const d = substitutas.get(original.codigo) ?? original;
     const periodo = periodoDisciplina(d, turnoCurso);
     if (periodo > periodoRef + 1) continue;
     if (d.optativa && !((horasFaltando.get(d.grupo ?? "") ?? 0) > 0)) continue;
@@ -562,6 +580,9 @@ export function calcularGrade(p: Perfil): Resultado {
       reprovadas: jaReprovou,
       ajustes: p.ajustesDificuldade,
     });
+    const ehSubstituta = d !== original;
+    if (ehSubstituta)
+      motivo = `${original.nome} do ramo ${p.optativasPreferidas?.rotulo ?? ""} · ${motivo}`;
     candidatas.push({
       disciplina: d,
       turno: turnos[0]!,
@@ -569,6 +590,7 @@ export function calcularGrade(p: Perfil): Resultado {
       prioridade,
       motivo,
       dificuldade,
+      ...(ehSubstituta ? { vaga: original.codigo } : {}),
     });
   }
 
@@ -617,6 +639,7 @@ export function calcularGrade(p: Perfil): Resultado {
       dificuldade: c.dificuldade,
       ...(ofertaTurno ? { oferta: ofertaTurno } : {}),
       ...(foraDoPrevisto ? { foraDoTurnoPrevisto: true } : {}),
+      ...(c.vaga ? { vaga: c.vaga } : {}),
     });
     creditos += d.creditos;
     if (c.dificuldade.pesada) pesadas++;

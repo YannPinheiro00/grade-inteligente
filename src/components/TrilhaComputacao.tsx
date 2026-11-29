@@ -5,6 +5,11 @@ import { Button } from "@/components/ui/button";
 import { SeletorDificuldade, SeletorStatus } from "@/components/planejamento/basicos";
 import { descreverTentativas, type TentativaResumo } from "@/lib/historico";
 import {
+  BASES_OPTATIVAS,
+  TRILHAS_ESPECIALIZACAO,
+  trilhaEspecializacao,
+} from "@/lib/trilhas-especializacao";
+import {
   periodoDisciplina,
   type AjusteDificuldade,
   type Disciplina,
@@ -39,6 +44,9 @@ interface Props {
   tentativas?: Record<string, TentativaResumo[]>;
   /** Observações da leitura do histórico, por disciplina. */
   observacoes?: Record<string, string>;
+  /** Ramo de aprofundamento escolhido para as Optativas I, II e III (`null` = nenhum). */
+  especializacao?: string | null;
+  onEscolherEspecializacao?: (id: string | null) => void;
   ajustesDificuldade: Record<string, AjusteDificuldade>;
   onAjustarDificuldade: (codigo: string, ajuste: AjusteDificuldade | null) => void;
   sugestoes: Sugestao[];
@@ -132,6 +140,8 @@ export function TrilhaComputacao({
   status,
   tentativas = {},
   observacoes = {},
+  especializacao = null,
+  onEscolherEspecializacao,
   ajustesDificuldade,
   onAjustarDificuldade,
   sugestoes,
@@ -172,9 +182,25 @@ export function TrilhaComputacao({
     }).length;
     return { total: vagas.length, preenchidas };
   }, [disciplinas, status]);
+  // Inclui a vaga genérica (ex.: Optativa I) quando a sugestão é a optativa do ramo escolhido.
   const sugeridasSet = useMemo(
-    () => new Set(sugestoes.map((s) => s.disciplina.codigo)),
+    () =>
+      new Set(
+        sugestoes.flatMap((s) => (s.vaga ? [s.disciplina.codigo, s.vaga] : [s.disciplina.codigo])),
+      ),
     [sugestoes],
+  );
+  const ramo = trilhaEspecializacao(especializacao);
+  const nomeDe = (c: string) => porCodigo.get(c)?.nome ?? c;
+  const optativasOrdenadas = useMemo(
+    () =>
+      ramo
+        ? [
+            ...ramo.optativas.flatMap((c) => optativas.filter((d) => d.codigo === c)),
+            ...optativas.filter((d) => !ramo.optativas.includes(d.codigo)),
+          ]
+        : optativas,
+    [optativas, ramo],
   );
   const concluidasOuCursando = useMemo(() => {
     const set = new Set<string>();
@@ -738,12 +764,70 @@ export function TrilhaComputacao({
             </span>
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Ofertas cadastradas no PPC de Computação. Cada optativa aprovada ou em curso preenche
-            uma das vagas genéricas do 10º período; a lista definitiva será especificada depois.
+            Optativas do PPC de Computação. Cada optativa aprovada ou em curso preenche uma das
+            vagas genéricas do 10º período. Se quiser, escolha um ramo de aprofundamento: as 3
+            optativas dele passam a ser sugeridas no lugar das vagas genéricas.
           </p>
+          {onEscolherEspecializacao && (
+            <div className="mt-3">
+              <p className="text-xs font-medium">Ramo de aprofundamento (opcional)</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {[{ id: null, nome: "Nenhum" }, ...TRILHAS_ESPECIALIZACAO].map((t) => {
+                  const ativo = (t.id ?? null) === (ramo?.id ?? null);
+                  return (
+                    <button
+                      key={t.id ?? "nenhum"}
+                      type="button"
+                      aria-pressed={ativo}
+                      onClick={() => onEscolherEspecializacao(t.id)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition ${ativo ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50"}`}
+                    >
+                      {t.nome}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {ramo && (
+            <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs animate-rise">
+              <p className="font-semibold text-foreground">
+                {ramo.nome}
+                <span className="font-normal text-muted-foreground">
+                  {" "}
+                  · {ramo.posicao}ª área na pesquisa de mercado: {ramo.area}
+                </span>
+              </p>
+              <p className="mt-1 text-muted-foreground">{ramo.justificativa}</p>
+              <ol className="mt-2.5 grid gap-2 md:grid-cols-3">
+                {ramo.optativas.map((c, i) => {
+                  const b = BASES_OPTATIVAS[c];
+                  return (
+                    <li key={c} className="rounded-md border bg-card p-2">
+                      <p className="font-mono text-[11px] text-muted-foreground">
+                        Optativa {["I", "II", "III"][i]} · {c} · 60h
+                      </p>
+                      <p className="mt-0.5 font-medium text-foreground">{nomeDe(c)}</p>
+                      {b && (
+                        <p className="mt-1 text-[11px] text-muted-foreground">
+                          <span className="font-medium text-foreground">Base no PPC:</span>{" "}
+                          {b.ppc.length ? b.ppc.map(nomeDe).join(", ") : "não informada"}
+                          <br />
+                          <span className="font-medium text-foreground">Recomendadas:</span>{" "}
+                          {b.recomendadas.map(nomeDe).join(", ")}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          )}
           <div className="mt-3 grid gap-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-            {optativas.map((d) => {
+            {optativasOrdenadas.map((d) => {
               const st = visivel(status[d.codigo]);
+              const posRamo = ramo?.optativas.indexOf(d.codigo) ?? -1;
+              const sugeridaOpt = st === "pendente" && sugeridasSet.has(d.codigo);
               const semBase =
                 st === "pendente" && faltaBaseAconselhada(d.codigo, concluidasOuCursando);
               const estilo =
@@ -751,7 +835,11 @@ export function TrilhaComputacao({
                   ? "border-trilha-cursada bg-trilha-cursada/15"
                   : st === "cursando"
                     ? "border-trilha-cursando bg-trilha-cursando/15"
-                    : "bg-card";
+                    : sugeridaOpt
+                      ? "border-trilha-sugerida bg-trilha-sugerida/10"
+                      : posRamo >= 0
+                        ? "border-primary/50 bg-card"
+                        : "bg-card";
               return (
                 <div key={d.codigo} className={`rounded-lg border p-2.5 ${estilo}`}>
                   <div className="flex justify-between font-mono text-[11px] opacity-80">
@@ -759,6 +847,16 @@ export function TrilhaComputacao({
                     <span>{d.cargaHoraria}h</span>
                   </div>
                   <p className="mt-1 text-xs font-medium leading-snug">{d.nome}</p>
+                  {posRamo >= 0 && (
+                    <p className="mt-1 text-[11px] font-medium text-primary">
+                      Optativa {["I", "II", "III"][posRamo]} do ramo
+                      {sugeridaOpt && (
+                        <span className="ml-1 inline-flex items-center gap-0.5 text-trilha-sugerida">
+                          <Star className="size-3" aria-hidden="true" /> Sugerida
+                        </span>
+                      )}
+                    </p>
+                  )}
                   {semBase && (
                     <p className="mt-1 text-[11px] text-muted-foreground">Falta base aconselhada</p>
                   )}

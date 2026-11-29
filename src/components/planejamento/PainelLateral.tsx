@@ -8,6 +8,7 @@ import {
   type TurnoCurso,
 } from "@/lib/grade";
 import type { Planejamento } from "@/hooks/use-planejamento";
+import { trilhaEspecializacao } from "@/lib/trilhas-especializacao";
 
 function Row({ k, v }: { k: string; v: string }) {
   return (
@@ -96,6 +97,12 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
           v={`${plano.turnoCurso === "matutino" ? "Matutino" : "Noturno"} (${DURACAO_BICT[plano.turnoCurso]} sem.)`}
         />
         <Row k="Engenharia" v={ENGENHARIAS.find((e) => e.id === plano.engenharia)?.curto ?? ""} />
+        {plano.engenharia === "computacao" && (
+          <Row
+            k="Ramo"
+            v={trilhaEspecializacao(plano.especializacao)?.nome ?? "Nenhum (optativas genéricas)"}
+          />
+        )}
         <Row k="Horário" v={DISPONIBILIDADES.find((d) => d.id === plano.disp)?.nome ?? ""} />
         <Row k="Reprovações" v={String(plano.reprovadas.length)} />
         <Row k="Créditos máx." v={String(plano.maxCreditos)} />

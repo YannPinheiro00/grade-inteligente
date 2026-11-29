@@ -53,6 +53,7 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 6. TCC e estágio dependem de normas do colegiado; atividades complementares não viram aula.
 7. Período opcional: com "Prefiro não informar", o período de referência é estimado pelo histórico (períodos da matriz com pelo menos metade da carga obrigatória concluída ou em curso, + 1).
 8. Dificuldade e disciplinas pesadas: cada componente tem uma classificação revisada em três níveis (leve, moderada, pesada; matemática pesada, física e química moderadas) em `src/lib/dificuldade.ts`, com o motivo de cada uma. É uma estimativa, não um dado do PPC. Reprovação anterior faz uma leve virar moderada (nunca a torna pesada, para não tirar da sugestão uma disciplina a refazer), e o aluno pode escolher o nível de cada disciplina para si, o que prevalece. O aluno escolhe um limite de pesadas por semestre (padrão: até 3); só as pesadas contam nesse limite. Componentes sem classificação revisada (ex.: outras engenharias) usam uma estimativa de reserva em `src/lib/grade.ts`.
+9. Ramos de aprofundamento (opcional, só Computação): em `src/lib/trilhas-especializacao.ts`, 5 ramos ligados às áreas da pesquisa de mercado do projeto, cada um com 3 optativas de 60 h do rol do PPC e as bases aconselhadas (citadas no PPC × recomendadas pelo projeto). Sem ramo escolhido, as Optativas I, II e III seguem genéricas; com ramo, a sugestão do 10º período indica as optativas dele.
 
 ## Pendências que dependem de fonte oficial
 

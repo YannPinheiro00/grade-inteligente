@@ -1,3 +1,4 @@
+import { trilhaEspecializacao } from "@/lib/trilhas-especializacao";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   calcularGrade,
@@ -38,6 +39,8 @@ interface Salvo {
   observacoes: Record<string, string>;
   /** Oferta de turma conferida pelo aluno, por disciplina e turno. */
   oferta: Record<string, Partial<Record<Turno, OfertaTurno>>>;
+  /** Ramo de aprofundamento para as Optativas I, II e III; `null` = nenhum (vagas genéricas). */
+  especializacao: string | null;
 }
 
 const TURNOS_VALIDOS = new Set<string>(["manha", "tarde", "noite"]);
@@ -67,6 +70,7 @@ const PADRAO: Salvo = {
   tentativas: {},
   observacoes: {},
   oferta: {},
+  especializacao: null,
 };
 
 const STATUS_VALIDOS = new Set<StatusDisciplina>([
@@ -144,6 +148,7 @@ function carregar(): Salvo | null {
         ),
       ),
       oferta: validarOferta(v.oferta),
+      especializacao: trilhaEspecializacao(v.especializacao as string | null)?.id ?? null,
     };
   } catch {
     return null;
@@ -211,6 +216,8 @@ export function usePlanejamento() {
     [estado.tentativas],
   );
 
+  const ramo = trilhaEspecializacao(estado.especializacao);
+
   /** Nenhuma disciplina marcada nem histórico importado: ainda não há base para sugerir nada. */
   const semHistorico = useMemo(
     () =>
@@ -235,6 +242,11 @@ export function usePlanejamento() {
         indeterminadas,
         reprovacoesAnteriores,
         oferta: estado.oferta,
+        // O ramo só vale para Computação, onde existem as vagas de Optativa I, II e III.
+        optativasPreferidas:
+          engenharia === "computacao" && ramo
+            ? { codigos: ramo.optativas, rotulo: ramo.nome }
+            : undefined,
       }),
     [
       periodo,
@@ -250,6 +262,7 @@ export function usePlanejamento() {
       indeterminadas,
       reprovacoesAnteriores,
       estado.oferta,
+      ramo,
     ],
   );
   const progresso = useMemo(
@@ -349,6 +362,9 @@ export function usePlanejamento() {
         return { ...e, oferta };
       }),
     limparOferta: () => setEstado((e) => ({ ...e, oferta: {} })),
+    /** Escolhe (ou tira, com `null`) o ramo de aprofundamento das Optativas I, II e III. */
+    setEspecializacao: (id: string | null) =>
+      setEstado((e) => ({ ...e, especializacao: trilhaEspecializacao(id)?.id ?? null })),
     /** Volta ao ponto zero (sem histórico e sem sugestões), mantendo só o turno do curso. */
     limparHistorico: () => {
       periodoEscolhido.current = false;

@@ -1,3 +1,8 @@
+import {
+  BASES_OPTATIVAS,
+  TRILHAS_ESPECIALIZACAO,
+  trilhaEspecializacao,
+} from "./trilhas-especializacao";
 import { describe, it, expect } from "vitest";
 import {
   avaliarDificuldade,
@@ -689,5 +694,68 @@ describe("sugestão para o período seguinte", () => {
     expect(r.grade.find((s) => s.disciplina.codigo === pendente1)?.motivo).toMatch(/Atrasada \(1º/);
     // E o limite de créditos continua valendo só para as sugeridas.
     expect(r.creditos).toBeLessThanOrEqual(20);
+  });
+});
+
+describe("ramos de aprofundamento (Optativas I, II e III)", () => {
+  const cur = curriculo("computacao");
+  const ate9 = cur
+    .filter((d) => !d.optativa && !d.vagaOptativa && periodoDisciplina(d, "matutino") <= 9)
+    .map((d) => d.codigo);
+
+  it("cada ramo tem 3 optativas de 60 h do rol do PPC e bases obrigatórias existentes", () => {
+    expect(TRILHAS_ESPECIALIZACAO).toHaveLength(5);
+    for (const t of TRILHAS_ESPECIALIZACAO) {
+      expect(new Set(t.optativas).size, t.id).toBe(3);
+      for (const c of t.optativas) {
+        const d = cur.find((x) => x.codigo === c);
+        expect(d?.grupo, c).toBe("optativa-computacao");
+        expect(d?.cargaHoraria, c).toBe(60);
+        const b = BASES_OPTATIVAS[c]!;
+        for (const base of [...b.ppc, ...b.recomendadas]) {
+          const db = cur.find((x) => x.codigo === base);
+          expect(db, `${c} → ${base}`).toBeDefined();
+          expect(db?.optativa, `${c} → ${base}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("sem ramo, as vagas genéricas continuam genéricas", () => {
+    const r = calcularGrade({ ...base, periodo: 9, aprovadas: ate9, maxCreditos: 40 });
+    expect(r.grade.some((s) => s.disciplina.vagaOptativa)).toBe(true);
+    expect(r.grade.some((s) => s.disciplina.grupo === "optativa-computacao")).toBe(false);
+  });
+
+  it("com ramo, cada vaga é sugerida como a optativa do ramo", () => {
+    const ramo = trilhaEspecializacao("dados")!;
+    const r = calcularGrade({
+      ...base,
+      periodo: 9,
+      aprovadas: ate9,
+      maxCreditos: 40,
+      optativasPreferidas: { codigos: ramo.optativas, rotulo: ramo.nome },
+    });
+    const porVaga = Object.fromEntries(r.grade.filter((s) => s.vaga).map((s) => [s.vaga!, s]));
+    expect(porVaga["OP001"]?.disciplina.codigo).toBe("CO009");
+    expect(porVaga["OP002"]?.disciplina.codigo).toBe("CO010");
+    expect(porVaga["OP003"]?.disciplina.codigo).toBe("CO005");
+    expect(porVaga["OP001"]?.motivo).toContain("Optativa I do ramo Engenharia de Dados");
+    expect(r.grade.some((s) => s.disciplina.vagaOptativa)).toBe(false);
+  });
+
+  it("optativa do ramo já aprovada preenche a vaga e não é sugerida de novo", () => {
+    const ramo = trilhaEspecializacao("ia")!;
+    const r = calcularGrade({
+      ...base,
+      periodo: 9,
+      aprovadas: [...ate9, "CO010", "OP001"],
+      maxCreditos: 40,
+      optativasPreferidas: { codigos: ramo.optativas, rotulo: ramo.nome },
+    });
+    const porVaga = Object.fromEntries(
+      r.grade.filter((s) => s.vaga).map((s) => [s.vaga!, s.disciplina.codigo]),
+    );
+    expect(porVaga).toEqual({ OP002: "CO012", OP003: "CO006" });
   });
 });

@@ -156,27 +156,30 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   // 10º período
   CE017: [{ codigo: "CE016", tipo: "ppc" }],
+  // Optativas: "ppc" só para o que o PPC cita na ementa (seção 8.2); o resto é sugestão do app.
+  // As bases iniciais citadas pelo PPC (Fundamentos da Computação, AED I) ficam fora daqui para não
+  // inflar a prioridade dessas disciplinas no 1º ciclo; aparecem no quadro do ramo de aprofundamento.
   CO001: [
-    { codigo: "CT010", tipo: "ppc" },
+    { codigo: "CT010", tipo: "complementar" },
     { codigo: "BC016", tipo: "complementar" },
   ],
-  CO002: [{ codigo: "CT001", tipo: "ppc" }],
-  CO003: [{ codigo: "CE006", tipo: "ppc" }],
-  CO004: [{ codigo: "CE005", tipo: "ppc" }],
+  CO002: [{ codigo: "CT001", tipo: "complementar" }],
+  CO003: [{ codigo: "CE006", tipo: "complementar" }],
+  CO004: [{ codigo: "CE005", tipo: "complementar" }],
   CO005: [{ codigo: "BC020", tipo: "ppc" }],
   CO006: [
-    { codigo: "CT003", tipo: "ppc" },
+    { codigo: "CT003", tipo: "complementar" },
     { codigo: "CT004", tipo: "complementar" },
   ],
-  CO008: [{ codigo: "CT003", tipo: "ppc" }],
-  CO009: [{ codigo: "CT004", tipo: "ppc" }],
+  CO008: [{ codigo: "CT003", tipo: "complementar" }],
+  CO009: [{ codigo: "CT004", tipo: "complementar" }],
   CO010: [
-    { codigo: "CT004", tipo: "ppc" },
+    { codigo: "CT004", tipo: "complementar" },
     { codigo: "BC016", tipo: "complementar" },
   ],
   CO011: [
-    { codigo: "CT002", tipo: "ppc" },
+    { codigo: "CT002", tipo: "complementar" },
     { codigo: "CT007", tipo: "complementar" },
   ],
-  CO012: [{ codigo: "BC009", tipo: "ppc" }],
+  CO012: [{ codigo: "BC009", tipo: "complementar" }],
 };
