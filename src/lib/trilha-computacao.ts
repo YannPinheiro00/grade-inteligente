@@ -1,5 +1,5 @@
 import type { Disciplina, TurnoCurso } from "./grade";
-import { periodoDisciplina } from "./grade";
+import { FORMATIVAS_OBRIGATORIAS_ENGENHARIAS, periodoDisciplina } from "./grade";
 
 import { BASE_ACONSELHADA, type TipoLigacao } from "./bases-aconselhadas";
 
@@ -83,7 +83,7 @@ export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
 };
 
 /** Roxo na trilha: necessárias para formar no BICT e obrigatórias para as engenharias de 2º ciclo. */
-const OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
+const OBRIGATORIAS_ENGENHARIAS = FORMATIVAS_OBRIGATORIAS_ENGENHARIAS;
 /** Azul na trilha fora do subnúcleo tecnológico: obrigatórias da Computação cursadas durante o BICT. */
 const ELETIVAS_COMPUTACAO = new Set(["BF011"]);
 

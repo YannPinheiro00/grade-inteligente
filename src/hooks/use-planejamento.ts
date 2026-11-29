@@ -5,7 +5,7 @@ import {
   calcularProgresso,
   curriculo,
   DISPONIBILIDADES,
-  DURACAO_TRILHA,
+  duracaoPercurso,
   preencherVagasOptativas,
   ENGENHARIAS,
   LIMITE_CR_UFMA,
@@ -296,9 +296,20 @@ export function usePlanejamento() {
         turnoCurso: t,
         // O matutino tem um semestre a menos na trilha: não deixa o período fora da matriz.
         periodo:
-          e.periodo !== null && e.periodo > DURACAO_TRILHA[t] ? DURACAO_TRILHA[t] : e.periodo,
+          e.periodo !== null && e.periodo > duracaoPercurso(e.engenharia, t)
+            ? duracaoPercurso(e.engenharia, t)
+            : e.periodo,
       })),
-    setEngenharia: set("engenharia"),
+    /** Muda o percurso; só o BICT tem menos semestres, então o período é ajustado à matriz. */
+    setEngenharia: (eng: Engenharia) =>
+      setEstado((e) => {
+        const max = duracaoPercurso(eng, e.turnoCurso);
+        return {
+          ...e,
+          engenharia: eng,
+          periodo: e.periodo !== null && e.periodo > max ? max : e.periodo,
+        };
+      }),
     setDisp: set("disp"),
     setMaxCreditos: set("maxCreditos"),
     setMaxPesadas: set("maxPesadas"),

@@ -15,8 +15,10 @@ import {
   ehOpcaoDeOptativa,
   DISCIPLINAS,
   DURACAO_BICT,
+  duracaoPercurso,
   estimarPeriodo,
   exigenciasEletivas,
+  horasEletivasFaltando,
   ordenarPorPeriodo,
   periodoDisciplina,
   preencherVagasOptativas,
@@ -960,5 +962,65 @@ describe("Engenharia Aeroespacial (PPC Aeroespacial 2020)", () => {
   it("não traz disciplinas próprias da Computação nem de Transportes, exceto Resistência dos Materiais", () => {
     expect(cur.some((d) => /^(CT|CE|CO)\d/.test(d.codigo))).toBe(false);
     expect(cur.filter((d) => d.codigo.startsWith("TR")).map((d) => d.codigo)).toEqual(["TR003"]);
+  });
+});
+
+describe("formação generalista (só concluir o BICT)", () => {
+  const cur = curriculo("bict");
+  const ch = (ds: { cargaHoraria?: number }[]) => ds.reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+
+  it("não inclui nada do 2º ciclo e oferece o tecnológico como livre escolha", () => {
+    expect(cur.some((d) => d.grupo === "especifico" || d.grupo === "optativa-computacao")).toBe(
+      false,
+    );
+    const tec = cur.filter((d) => d.grupo === "tecnologico");
+    expect(tec.length).toBeGreaterThan(0);
+    expect(tec.every((d) => d.optativa)).toBe(true);
+  });
+
+  it("só as formativas comuns a todas as engenharias são obrigatórias", () => {
+    expect(
+      cur
+        .filter((d) => d.grupo === "formativo" && !d.optativa)
+        .map((d) => d.codigo)
+        .sort(),
+    ).toEqual(["BF008", "BF009", "BF010"]);
+    expect(cur.find((d) => d.codigo === "BF011")?.optativa).toBe(true);
+  });
+
+  it("soma 2.400 h como no PPC: obrigatórias + formativo + 180 limitada + 540 livre", () => {
+    const obrig = ch(cur.filter((d) => !d.optativa));
+    const eletivas = exigenciasEletivas("bict").reduce((a, e) => a + e.horas, 0);
+    expect(obrig + eletivas).toBe(2400);
+    expect(exigenciasEletivas("bict").find((e) => e.grupo === "generalista")?.horas).toBe(180);
+    expect(exigenciasEletivas("bict").find((e) => e.grupo === "livre")?.horas).toBe(540);
+  });
+
+  it("eletivas além do mínimo de cada núcleo contam na livre escolha", () => {
+    const bg = cur.filter((d) => d.grupo === "generalista").slice(0, 5); // 5 × 60 h = 300 h
+    const ct = cur.find((d) => d.codigo === "CT004")!; // 90 h
+    const f = horasEletivasFaltando("bict", new Set([...bg.map((d) => d.codigo), ct.codigo]));
+    expect(f.get("generalista")).toBe(Math.max(0, 180 - ch(bg)));
+    expect(f.get("livre")).toBe(540 - (ch(bg) - 180) - 90);
+  });
+
+  it("recomenda eletivas do BICT e nunca disciplinas da engenharia", () => {
+    const comum = cur.filter((d) => !d.optativa && d.grupo === "comum").map((d) => d.codigo);
+    const r = calcularGrade({
+      ...base,
+      engenharia: "bict",
+      periodo: 5,
+      aprovadas: comum,
+      maxCreditos: 26,
+    });
+    expect(r.grade.length).toBeGreaterThan(0);
+    expect(r.grade.every((s) => cur.some((d) => d.codigo === s.disciplina.codigo))).toBe(true);
+    expect(r.grade.some((s) => s.disciplina.optativa)).toBe(true);
+  });
+
+  it("matriz de 6 semestres no matutino e 7 no noturno", () => {
+    expect(duracaoPercurso("bict", "matutino")).toBe(6);
+    expect(duracaoPercurso("bict", "noturno")).toBe(7);
+    expect(duracaoPercurso("computacao", "matutino")).toBe(10);
   });
 });

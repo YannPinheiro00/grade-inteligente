@@ -11,8 +11,9 @@ export type Turno = "manha" | "tarde" | "noite";
 export type TurnoCurso = "matutino" | "noturno";
 export type Disponibilidade =
   "integral" | "manha-tarde" | "noite" | "trabalha-manha" | "trabalha-tarde";
+/** "bict" = concluir só o BICT, na formação generalista (Núcleo Eletivo Generalista, PPC BICT p. 34). */
 export type Engenharia =
-  "civil" | "computacao" | "transportes" | "aeroespacial" | "eletrica" | "mecanica" | "producao";
+  "bict" | "civil" | "computacao" | "transportes" | "aeroespacial" | "ambiental" | "mecanica";
 
 export interface Disciplina {
   codigo: string;
@@ -63,6 +64,10 @@ export const DURACAO_BICT: Record<TurnoCurso, number> = { matutino: 6, noturno: 
 
 /** Semestres da trilha BICT + Engenharia da Computação (4 semestres de 2º ciclo após o BICT). */
 export const DURACAO_TRILHA: Record<TurnoCurso, number> = { matutino: 10, noturno: 11 };
+/** Semestres da matriz para o percurso escolhido: só o BICT ou a trilha até a engenharia. */
+export function duracaoPercurso(eng: Engenharia, turno: TurnoCurso): number {
+  return eng === "bict" ? DURACAO_BICT[turno] : DURACAO_TRILHA[turno];
+}
 
 /** `temPPC`: há PPC do 2º ciclo cadastrado; as demais mostram só o BICT. */
 export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC: boolean }[] = [
@@ -70,9 +75,19 @@ export const ENGENHARIAS: { id: Engenharia; nome: string; curto: string; temPPC:
   { id: "transportes", nome: "Engenharia de Transportes", curto: "Transportes", temPPC: true },
   { id: "aeroespacial", nome: "Engenharia Aeroespacial", curto: "Aeroespacial", temPPC: true },
   { id: "civil", nome: "Engenharia Civil", curto: "Civil", temPPC: false },
-  { id: "eletrica", nome: "Engenharia Elétrica", curto: "Elétrica", temPPC: false },
   { id: "mecanica", nome: "Engenharia Mecânica", curto: "Mecânica", temPPC: false },
-  { id: "producao", nome: "Engenharia de Produção", curto: "Produção", temPPC: false },
+  {
+    id: "ambiental",
+    nome: "Engenharia Ambiental e Sanitária",
+    curto: "Ambiental e Sanitária",
+    temPPC: false,
+  },
+  {
+    id: "bict",
+    nome: "Só concluir o BICT (formação generalista)",
+    curto: "BICT generalista",
+    temPPC: true,
+  },
 ];
 
 export const DISPONIBILIDADES: {
@@ -257,7 +272,23 @@ function noPeriodoDa(eng: Engenharia, d0: Disciplina): Disciplina {
     : d;
 }
 
+/**
+ * Formativas necessárias para formar no BICT e obrigatórias para todas as engenharias (roxo na
+ * trilha formativa). As demais formativas obrigatórias são de uma engenharia específica.
+ */
+export const FORMATIVAS_OBRIGATORIAS_ENGENHARIAS = new Set(["BF008", "BF009", "BF010"]);
+
 export function curriculo(eng: Engenharia): Disciplina[] {
+  // Formação generalista: componentes do BICT e, como livre escolha (PPC BICT p. 46), o Núcleo
+  // Tecnológico de Computação oferecido pelo curso. Nada do 2º ciclo.
+  if (eng === "bict")
+    return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.grupo === "tecnologico").map(
+      (d) =>
+        d.grupo === "tecnologico" ||
+        (d.grupo === "formativo" && !FORMATIVAS_OBRIGATORIAS_ENGENHARIAS.has(d.codigo))
+          ? { ...d, optativa: true }
+          : d,
+    );
   if (eng === "aeroespacial")
     return DISCIPLINAS.filter((d) => d.engenharias === "bict" || d.engenharias.includes(eng)).map(
       (d) => {
@@ -293,8 +324,11 @@ export function curriculo(eng: Engenharia): Disciplina[] {
 
 /** Carga eletiva exigida por núcleo. Eletivas só contam para o próprio núcleo. */
 export interface ExigenciaEletiva {
-  grupo: NonNullable<Disciplina["grupo"]>;
+  /** Núcleo das eletivas, ou "livre" para a livre escolha da formação generalista. */
+  grupo: NonNullable<Disciplina["grupo"]> | "livre";
   horas: number;
+  /** Só para "livre": núcleos cujas eletivas (além do mínimo de cada um) contam aqui. */
+  aceita?: NonNullable<Disciplina["grupo"]>[];
 }
 
 export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
@@ -309,6 +343,14 @@ export function exigenciasEletivas(eng: Engenharia): ExigenciaEletiva[] {
   const formativasObrigatorias = curriculo(eng)
     .filter((d) => d.grupo === "formativo" && !d.optativa)
     .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  if (eng === "bict")
+    // Formação generalista (PPC BICT p. 32–34 e 45–46): formativo de 330 h (descontadas as
+    // formativas obrigatórias), 180 h de opção limitada (Tabela 6) e 540 h de livre escolha.
+    return [
+      { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
+      { grupo: "generalista", horas: 180 },
+      { grupo: "livre", horas: 540, aceita: ["formativo", "generalista", "tecnologico"] },
+    ];
   return [
     { grupo: "formativo", horas: Math.max(0, 330 - formativasObrigatorias) },
     // Computação: as 180 h de optativas estão nas vagas Optativa I, II e III da trilha.
@@ -325,13 +367,33 @@ export function horasEletivasFaltando(
 ): Map<string, number> {
   const cur = curriculo(eng);
   const faltam = new Map<string, number>();
-  for (const ex of exigenciasEletivas(eng)) {
-    const feitas = cur
-      .filter((d) => d.optativa && d.grupo === ex.grupo && concluidas.has(d.codigo))
+  const excedente = new Map<string, number>();
+  const exigencias = exigenciasEletivas(eng);
+  const feitasNo = (grupo: string) =>
+    cur
+      .filter((d) => d.optativa && d.grupo === grupo && concluidas.has(d.codigo))
       .reduce((a, d) => a + (d.cargaHoraria ?? 0), 0);
+  for (const ex of exigencias) {
+    if (ex.grupo === "livre") continue;
+    const feitas = feitasNo(ex.grupo);
     faltam.set(ex.grupo, Math.max(0, ex.horas - feitas));
+    excedente.set(ex.grupo, Math.max(0, feitas - ex.horas));
+  }
+  // Livre escolha: o que passou do mínimo de cada núcleo e as eletivas de núcleos sem mínimo próprio.
+  for (const ex of exigencias) {
+    if (ex.grupo !== "livre") continue;
+    const feitas = (ex.aceita ?? []).reduce(
+      (a, g) => a + (excedente.has(g) ? excedente.get(g)! : feitasNo(g)),
+      0,
+    );
+    faltam.set("livre", Math.max(0, ex.horas - feitas));
   }
   return faltam;
+}
+
+/** Núcleos que alimentam a livre escolha (vazio fora da formação generalista). */
+export function nucleosLivreEscolha(eng: Engenharia): Set<string> {
+  return new Set(exigenciasEletivas(eng).find((e) => e.grupo === "livre")?.aceita ?? []);
 }
 
 /** Bases aconselhadas pelo PPC ou pela trilha formativa (não as complementares) e pré-requisitos formais, se houver. */
@@ -377,14 +439,19 @@ export function calcularProgresso(
     faltaCredOpt = 0,
     optFeitas = 0;
   const horasFaltando = horasEletivasFaltando(eng, aprovadas);
+  const contadas = new Set<string>();
   for (const exigencia of exigenciasEletivas(eng)) {
-    const opts = cur.filter((d) => d.optativa && d.grupo === exigencia.grupo);
-    optFeitas += opts.filter((d) => aprovadas.has(d.codigo)).length;
+    const doNucleo = (g: Disciplina["grupo"]) =>
+      exigencia.grupo === "livre" ? !!g && !!exigencia.aceita?.includes(g) : g === exigencia.grupo;
+    const opts = cur.filter((d) => d.optativa && doNucleo(d.grupo));
+    optFeitas += opts.filter((d) => aprovadas.has(d.codigo) && !contadas.has(d.codigo)).length;
+    opts.forEach((d) => aprovadas.has(d.codigo) && contadas.add(d.codigo));
     let horasRestantes = horasFaltando.get(exigencia.grupo) ?? 0;
     for (const d of opts
-      .filter((d) => !aprovadas.has(d.codigo))
+      .filter((d) => !aprovadas.has(d.codigo) && !contadas.has(d.codigo))
       .sort((a, b) => (b.cargaHoraria ?? 0) - (a.cargaHoraria ?? 0))) {
       if (horasRestantes <= 0) break;
+      contadas.add(d.codigo);
       horasRestantes -= d.cargaHoraria ?? 0;
       faltaCredOpt += d.creditos;
       faltamOpt++;
@@ -608,7 +675,9 @@ const ORDEM_TURNOS: Record<TurnoCurso, Turno[]> = {
 
 const ROTULO_GRUPO: Record<string, string> = {
   formativo: "formativa",
-  generalista: "generalista",
+  generalista: "generalista (opção limitada)",
+  tecnologico: "do núcleo tecnológico",
+  livre: "de livre escolha",
   "optativa-computacao": "optativa de Computação",
   "optativa-transportes": "optativa de Transportes",
   "optativa-aeroespacial": "optativa da Aeroespacial",
@@ -629,6 +698,14 @@ export function calcularGrade(p: Perfil): Resultado {
   const cur = curriculo(p.engenharia);
   const porCodigo = new Map(cur.map((d) => [d.codigo, d]));
   const horasFaltando = horasEletivasFaltando(p.engenharia, concluidas);
+  const livreAceita = nucleosLivreEscolha(p.engenharia);
+  /** Núcleo onde a eletiva ainda conta: o próprio (se faltar) ou a livre escolha. */
+  const nucleoQueConta = (horas: Map<string, number>, grupo: string): string | null =>
+    (horas.get(grupo) ?? 0) > 0
+      ? grupo
+      : livreAceita.has(grupo) && (horas.get("livre") ?? 0) > 0
+        ? "livre"
+        : null;
   const periodoEstimado = p.periodo == null;
   // A sugestão é sempre para o semestre seguinte: período atual + 1. Sem o período informado, usa
   // só uma referência interna pelo histórico; as pendências mais antigas vêm primeiro de todo modo.
@@ -655,7 +732,7 @@ export function calcularGrade(p: Perfil): Resultado {
     const d = substitutas.get(original.codigo) ?? original;
     const periodo = periodoDisciplina(d, turnoCurso);
     if (periodo > periodoRef + 1) continue;
-    if (d.optativa && !((horasFaltando.get(d.grupo ?? "") ?? 0) > 0)) continue;
+    if (d.optativa && !nucleoQueConta(horasFaltando, d.grupo ?? "")) continue;
     if (d.exigeNorma) {
       bloqueadas.push({
         disciplina: d,
@@ -696,9 +773,14 @@ export function calcularGrade(p: Perfil): Resultado {
     let prioridade = destrava * 5;
     let motivo: string;
     if (d.optativa) {
-      const faltam = horasFaltando.get(d.grupo ?? "") ?? 0;
-      prioridade += 15;
-      motivo = `Eletiva ${ROTULO_GRUPO[d.grupo ?? ""] ?? ""} · faltam ${faltam}h no núcleo`;
+      const nucleo = nucleoQueConta(horasFaltando, d.grupo ?? "")!;
+      const faltam = horasFaltando.get(nucleo) ?? 0;
+      // Mínimo do próprio núcleo antes da livre escolha.
+      prioridade += nucleo === "livre" ? 10 : 15;
+      motivo =
+        nucleo === "livre"
+          ? `Eletiva de livre escolha (${ROTULO_GRUPO[d.grupo ?? ""] ?? ""}) · faltam ${faltam}h`
+          : `Eletiva ${ROTULO_GRUPO[d.grupo ?? ""] ?? ""} · faltam ${faltam}h no núcleo`;
       if (reprovadas.has(d.codigo)) motivo += " · já cursada sem aprovação (pode trocar por outra)";
     } else if (reprovadas.has(d.codigo)) {
       prioridade += 100;
@@ -764,15 +846,16 @@ export function calcularGrade(p: Perfil): Resultado {
       });
       continue;
     }
-    if (d.optativa && !((horasEletivas.get(d.grupo ?? "") ?? 0) > 0)) continue;
+    const nucleoEletiva = d.optativa ? nucleoQueConta(horasEletivas, d.grupo ?? "") : null;
+    if (d.optativa && !nucleoEletiva) continue;
     const aulas = aulasSemanais(d);
     const turno = c.turnos.find((t) => aulasPorTurno[t] + aulas <= CAPACIDADE_TURNO[t]);
     if (!turno) continue;
     aulasPorTurno[turno] += aulas;
-    if (d.optativa)
+    if (nucleoEletiva)
       horasEletivas.set(
-        d.grupo ?? "",
-        (horasEletivas.get(d.grupo ?? "") ?? 0) - (d.cargaHoraria ?? 0),
+        nucleoEletiva,
+        (horasEletivas.get(nucleoEletiva) ?? 0) - (d.cargaHoraria ?? 0),
       );
     let motivo = c.motivo;
     const ofertaTurno = p.oferta?.[d.codigo]?.[turno];

@@ -4,6 +4,7 @@ import {
   DISPONIBILIDADES,
   DURACAO_BICT,
   DURACAO_TRILHA,
+  duracaoPercurso,
   ENGENHARIAS,
   LIMITE_CR_UFMA,
   type Sugestao,
@@ -12,6 +13,7 @@ import { usePlanejamento } from "@/hooks/use-planejamento";
 import { TrilhaComputacao } from "@/components/TrilhaComputacao";
 import { Chip, OfertasIndisponiveis, SeletorOferta, Step } from "@/components/planejamento/basicos";
 import { ImportarHistorico } from "@/components/planejamento/ImportarHistorico";
+import { RequisitosGeneralista } from "@/components/planejamento/RequisitosGeneralista";
 import { ListaDisciplinas } from "@/components/planejamento/ListaDisciplinas";
 import { BotaoGerar, PrevisaoFormatura, Resumo } from "@/components/planejamento/PainelLateral";
 import { ResultadoGrade } from "@/components/planejamento/ResultadoGrade";
@@ -100,7 +102,10 @@ function Index() {
           <div className="min-w-0 space-y-6">
             <Step n={1} title="Seu período atual e turno no BICT">
               <div className="flex flex-wrap gap-2">
-                {Array.from({ length: DURACAO_TRILHA[turnoCurso] }, (_, i) => i + 1).map((p) => (
+                {Array.from(
+                  { length: duracaoPercurso(engenharia, turnoCurso) },
+                  (_, i) => i + 1,
+                ).map((p) => (
                   <Chip key={p} active={periodo === p} onClick={() => plano.setPeriodo(p)}>
                     {p}º período
                   </Chip>
@@ -146,7 +151,7 @@ function Index() {
               </div>
             </Step>
 
-            <Step n={2} title="Engenharia pretendida">
+            <Step n={2} title="Engenharia pretendida ou só o BICT">
               <div className="grid gap-2 sm:grid-cols-2">
                 {ENGENHARIAS.map((e) => (
                   <Chip
@@ -155,10 +160,16 @@ function Index() {
                     onClick={() => plano.setEngenharia(e.id)}
                   >
                     <span className="block font-medium">{e.nome}</span>
-                    {!e.temPPC && (
+                    {e.id === "bict" ? (
                       <span className="text-xs opacity-75">
-                        Sem PPC do 2º ciclo: só disciplinas do BICT
+                        Sem 2º ciclo: Núcleo Generalista do PPC do BICT
                       </span>
+                    ) : (
+                      !e.temPPC && (
+                        <span className="text-xs opacity-75">
+                          Sem PPC do 2º ciclo: só disciplinas do BICT
+                        </span>
+                      )
                     )}
                   </Chip>
                 ))}
@@ -203,8 +214,10 @@ function Index() {
 
             <Step n={3} title="Seu histórico de disciplinas">
               <p className="mb-3 text-sm text-muted-foreground">
-                PPC BICT 2017{engAtual?.temPPC ? ` e PPC de ${engAtual.curto}` : ""} ·{" "}
-                {cursadas.length} componentes
+                PPC BICT 2017
+                {engAtual?.temPPC && engenharia !== "bict"
+                  ? ` e PPC de ${engAtual.curto}`
+                  : ""} · {cursadas.length} componentes
               </p>
               <ImportarHistorico
                 disciplinas={cursadas}
@@ -224,8 +237,9 @@ function Index() {
               ) : (
                 <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/40 p-4 text-xs text-muted-foreground">
                   <span>
-                    A trilha visual está disponível para as Engenharias de Computação, de
-                    Transportes e Aeroespacial (UFMA).
+                    {engenharia === "bict"
+                      ? "Formação generalista: a lista abaixo traz todo o BICT e os núcleos tecnológicos, que contam como livre escolha."
+                      : "A trilha visual está disponível para as Engenharias de Computação, de Transportes e Aeroespacial (UFMA)."}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -247,6 +261,9 @@ function Index() {
                     </Button>
                   </div>
                 </div>
+              )}
+              {engenharia === "bict" && (
+                <RequisitosGeneralista disciplinas={cursadas} status={status} />
               )}
               {!temTrilha && (
                 <ListaDisciplinas
