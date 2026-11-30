@@ -660,9 +660,9 @@ export function TrilhaFormativa({
                       stroke={cor}
                       strokeWidth={emFoco ? 2.4 : 1.15}
                       strokeOpacity={emFoco ? 0.95 : ativo ? 0.14 : 0.45}
-                      strokeDasharray={
-                        l.tipo === "complementar" ? "5 4" : emFoco ? "8 6" : undefined
-                      }
+                      // O tipo de linha não muda com o foco: contínua para base do PPC ou da
+                      // trilha formativa, tracejada para sugestão complementar (como na legenda).
+                      strokeDasharray={l.tipo === "complementar" ? "5 4" : undefined}
                       className={emFoco ? "animate-trilha-flow" : undefined}
                     />
                     {ehEntrada && !menosMovimento && (
