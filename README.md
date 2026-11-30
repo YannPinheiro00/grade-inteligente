@@ -74,7 +74,8 @@ Cada arquivo começa com um comentário, em português, que explica o seu papel;
 - Períodos das disciplinas do subnúcleo tecnológico na matriz noturna.
 - Desenho Computacional no noturno (ajustado para o 2º período; o PPC indica o 3º).
 - Equivalências entre BF015/CO005 (Computação Científica) e BG002/CO007 (Governança de TI).
-- PPCs de Civil, Elétrica, Mecânica e Produção.
+- PPCs do 2º ciclo de Civil, Mecânica e Ambiental e Sanitária.
+- Eletricidade Aplicada entre as formativas comuns: a Tabela 5 do PPC do BICT (p. 43–44) a lista com Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos, mas o app usa só as três últimas.
 
 ## Desenvolvimento
 

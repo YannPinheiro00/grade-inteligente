@@ -1,16 +1,19 @@
 # Fontes e limites do catálogo
 
-O catálogo usa os dois PDFs anexados, não uma matriz atual consultada no SIGAA.
+O catálogo usa os PDFs dos quatro PPCs recebidos (BICT, Computação, Transportes e Aeroespacial), não uma matriz atual consultada no SIGAA.
 
-- **PPC BICT 2017:** tabelas 2–3, páginas 40–41 (23 componentes comuns e períodos matutino/noturno); tabela 4, página 42 (24 formativos); tabela 5, página 44 (quatro formativos obrigatórios para engenharias); tabela 6, página 45 (19 eletivos generalistas).
+- **PPC BICT 2017:** tabelas 2–3, páginas 40–41 (23 componentes comuns e períodos matutino/noturno); tabela 4, página 42 (24 formativos); tabela 5, páginas 43–44 (temas das diretrizes de engenharia; fora do núcleo comum, lista quatro formativos obrigatórios para as engenharias de dois ciclos: Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos e Eletricidade Aplicada); tabela 6, página 45 (19 eletivos generalistas).
 - **PPC de Engenharia da Computação:** documento cuja capa indica 2014, recebido com nome `engenhariadacomputacao_ppc_final_2015.pdf`; páginas impressas 28–29 (núcleo específico e 14 optativas), apêndice I, página impressa 56 / página 51 do PDF (12 componentes tecnológicos).
+- **PPC de Engenharia de Transportes (2022):** tabelas 05 a 08, páginas 25 e 48–52 (núcleo tecnológico, 2º ciclo e 23 optativas sugeridas). O PDF não está versionado em `docs/ppc/`.
+- **PPC de Engenharia Aeroespacial (reformulado em 2020):** tabelas 01 a 06, páginas 32–36 (formativo, núcleo tecnológico, matriz e 23 optativas). O PDF não está versionado em `docs/ppc/`.
+- **Fluxo BICT (fluxo.figma.site):** as trajetórias exportadas em PDF serviram só para conferir a distribuição por período de Transportes e Aeroespacial; quando divergem do PPC, vale o PPC.
 - Créditos são a soma T + P das **tabelas das matrizes**. Um crédito prático corresponde a 30h e um teórico a 15h; por isso créditos não são simplesmente CH / 15. Existem divergências com ementas, como Desenho Computacional, Instrumentação e Tópicos em Engenharia da Computação.
-- Os códigos BC/BF/BG/CT/CE/CO são identificadores locais, não códigos oficiais.
+- Os códigos BC/BF/BG/CT/CE/CO/OP/TR/AE são identificadores locais, não códigos oficiais.
 - Períodos são recomendações. O BICT tem oferta matutina e noturna; Computação indica oferta noturna. Não há quadro de horários ou oferta real do semestre nos anexos.
 - Conhecimentos prévios aconselhados não são pré-requisitos mandatórios. TCC I/II e Estágio de Computação dependem de normas específicas não anexadas e não recebem recomendação automática.
 - Há uma mudança curricular entre o BICT 2017 e o primeiro ciclo referenciado pelo PPC de Computação; não se infere equivalência automática ou validade atual do conjunto.
 - A previsão é parcial, não certificação de formatura: falta validar equivalências, requisitos complementares do BICT, regras de ingresso no segundo ciclo e normas do colegiado. A carga eletiva é separada por núcleo; não se exige concluir todas as opções do catálogo.
-- Outros PPCs de engenharia não foram anexados: essas seleções exibem somente os componentes documentados do BICT.
+- Civil, Mecânica e Ambiental e Sanitária não têm PPC do 2º ciclo cadastrado: essas seleções exibem só o BICT, com o núcleo comum e as três formativas de `FORMATIVAS_COMUNS_AS_ENGENHARIAS`. A Tabela 5 do PPC do BICT lista também Eletricidade Aplicada; a escolha de três é do autor e está registrada como pendência.
 
 ## Códigos SIGAA, nomes e equivalências (nov/2026)
 
