@@ -3,7 +3,7 @@
 O catálogo usa os PDFs dos quatro PPCs recebidos (BICT, Computação, Transportes e Aeroespacial), não uma matriz atual consultada no SIGAA.
 
 - **PPC BICT 2017:** tabelas 2–3, páginas 40–41 (23 componentes comuns e períodos matutino/noturno); tabela 4, página 42 (24 formativos); tabela 5, páginas 43–44 (temas das diretrizes de engenharia; fora do núcleo comum, lista quatro formativos obrigatórios para as engenharias de dois ciclos: Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos e Eletricidade Aplicada); tabela 6, página 45 (19 eletivos generalistas).
-- **PPC de Engenharia da Computação:** documento cuja capa indica 2014, recebido com nome `engenhariadacomputacao_ppc_final_2015.pdf`; páginas impressas 28–29 (núcleo específico e 14 optativas), apêndice I, página impressa 56 / página 51 do PDF (12 componentes tecnológicos).
+- **PPC de Engenharia da Computação:** versão final de 2015 (publicada pela UFMA como `engenhariadacomputacao_ppc_final_2015.pdf`) do projeto elaborado em 2014, ano da capa; páginas impressas 28–29 (núcleo específico e 14 optativas), apêndice I, página impressa 56 / página 51 do PDF (12 componentes tecnológicos).
 - **PPC de Engenharia de Transportes (2022):** tabelas 05 a 08, páginas 25 e 48–52 (núcleo tecnológico, 2º ciclo e 23 optativas sugeridas). O PDF não está versionado em `docs/ppc/`.
 - **PPC de Engenharia Aeroespacial (reformulado em 2020):** tabelas 01 a 06, páginas 32–36 (formativo, núcleo tecnológico, matriz e 23 optativas). O PDF não está versionado em `docs/ppc/`.
 - **Fluxo BICT (fluxo.figma.site):** as trajetórias exportadas em PDF serviram só para conferir a distribuição por período de Transportes e Aeroespacial; quando divergem do PPC, vale o PPC.
