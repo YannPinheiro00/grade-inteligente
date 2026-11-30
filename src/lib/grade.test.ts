@@ -1138,3 +1138,19 @@ describe("limite de disciplinas para quem estuda só à noite", () => {
       if (d.id !== "noite") expect(d.maxDisciplinas, d.id).toBeUndefined();
   });
 });
+
+// As vagas Optativa I, II e III contam na barra de optativas da previsão, e não em "demais".
+describe("previsão: optativas pelas vagas", () => {
+  const opt = (eng: Parameters<typeof calcularProgresso>[0], aprovadas: string[]) =>
+    calcularProgresso(eng, aprovadas, 26).porCategoria.find((c) => c.categoria === "optativa")!;
+  it("sem histórico, a Computação mostra as 3 optativas que faltam", () => {
+    expect(opt("computacao", [])).toMatchObject({ faltam: 3, total: 3, feitas: 0 });
+  });
+  it("vaga preenchida conta como feita, sem contar a optativa de novo", () => {
+    expect(opt("computacao", ["OP001", "CO009"])).toMatchObject({ faltam: 2, total: 3, feitas: 1 });
+  });
+  it("Transportes e Aeroespacial também contam as vagas", () => {
+    expect(opt("transportes", []).faltam).toBeGreaterThanOrEqual(3);
+    expect(opt("aeroespacial", []).faltam).toBeGreaterThanOrEqual(3);
+  });
+});

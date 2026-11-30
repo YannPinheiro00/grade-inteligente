@@ -419,10 +419,12 @@ export function calcularProgresso(
   const aprovadas = new Set(aprovadasLista);
   const cur = curriculo(eng);
   const obrig = cur.filter((d) => !d.optativa);
+  // As vagas Optativa I, II e III são obrigatórias na matriz, mas contam na barra de optativas.
+  const vagas = obrig.filter((d) => d.vagaOptativa);
   // Obrigatórias: quantas feitas e quantas faltam em cada categoria.
   const ordem: Categoria[] = ["calculo", "fisica", "quimica", "obrigatoria"];
   const porCategoria: Progresso["porCategoria"] = ordem.map((c) => {
-    const ds = obrig.filter((d) => categoria(d) === c);
+    const ds = obrig.filter((d) => !d.vagaOptativa && categoria(d) === c);
     const feitas = ds.filter((d) => aprovadas.has(d.codigo)).length;
     return { categoria: c, feitas, total: ds.length, faltam: ds.length - feitas };
   });
@@ -436,7 +438,10 @@ export function calcularProgresso(
   for (const exigencia of exigenciasEletivas(eng)) {
     const doNucleo = (g: Disciplina["grupo"]) =>
       exigencia.grupo === "livre" ? !!g && !!exigencia.aceita?.includes(g) : g === exigencia.grupo;
-    const opts = cur.filter((d) => d.optativa && doNucleo(d.grupo));
+    // Optativas do 2º ciclo já são contadas pelas vagas que preenchem; aqui ficam as demais eletivas.
+    const opts = cur.filter(
+      (d) => d.optativa && doNucleo(d.grupo) && !(vagas.length && ehOpcaoDeOptativa(d)),
+    );
     optFeitas += opts.filter((d) => aprovadas.has(d.codigo) && !contadas.has(d.codigo)).length;
     opts.forEach((d) => aprovadas.has(d.codigo) && contadas.add(d.codigo));
     let horasRestantes = horasFaltando.get(exigencia.grupo) ?? 0;
@@ -450,11 +455,13 @@ export function calcularProgresso(
       faltamOpt++;
     }
   }
+  // Vagas Optativa I, II e III: preenchidas quando uma optativa do 2º ciclo é aprovada.
+  const vagasFeitas = vagas.filter((d) => aprovadas.has(d.codigo)).length;
   porCategoria.push({
     categoria: "optativa",
-    feitas: optFeitas,
-    total: optFeitas + faltamOpt,
-    faltam: faltamOpt,
+    feitas: optFeitas + vagasFeitas,
+    total: optFeitas + faltamOpt + vagas.length,
+    faltam: faltamOpt + vagas.length - vagasFeitas,
   });
 
   // Obrigatórias pendentes e créditos que faltam no total.

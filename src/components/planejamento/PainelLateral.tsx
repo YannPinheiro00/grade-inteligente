@@ -54,27 +54,30 @@ export function PrevisaoFormatura({
       </p>
       {/* Uma barra de progresso por categoria (núcleos, optativas, atividades). */}
       <ul className="mt-5 space-y-3">
-        {progresso.porCategoria.map((c) => (
-          <li key={c.categoria}>
-            <div className="flex justify-between text-sm">
-              <span>{CATEGORIA_LABEL[c.categoria]}</span>
-              <span className="font-mono">faltam {c.faltam}</span>
-            </div>
-            <div
-              className="mt-1 h-1.5 overflow-hidden rounded-full bg-primary-foreground/20"
-              role="progressbar"
-              aria-label={CATEGORIA_LABEL[c.categoria]}
-              aria-valuemin={0}
-              aria-valuemax={c.total}
-              aria-valuenow={c.feitas}
-            >
+        {/* Categoria sem nenhuma disciplina no percurso não aparece. */}
+        {progresso.porCategoria
+          .filter((c) => c.total > 0)
+          .map((c) => (
+            <li key={c.categoria}>
+              <div className="flex justify-between text-sm">
+                <span>{CATEGORIA_LABEL[c.categoria]}</span>
+                <span className="font-mono">faltam {c.faltam}</span>
+              </div>
               <div
-                className="h-full rounded-full bg-accent transition-all"
-                style={{ width: `${c.total ? (c.feitas / c.total) * 100 : 100}%` }}
-              />
-            </div>
-          </li>
-        ))}
+                className="mt-1 h-1.5 overflow-hidden rounded-full bg-primary-foreground/20"
+                role="progressbar"
+                aria-label={CATEGORIA_LABEL[c.categoria]}
+                aria-valuemin={0}
+                aria-valuemax={c.total}
+                aria-valuenow={c.feitas}
+              >
+                <div
+                  className="h-full rounded-full bg-accent transition-all"
+                  style={{ width: `${c.total ? (c.feitas / c.total) * 100 : 100}%` }}
+                />
+              </div>
+            </li>
+          ))}
       </ul>
       <p className="mt-4 text-xs text-primary-foreground/70">
         Estimativa com {maxCreditos} créditos por semestre e a sequência das bases aconselhadas do
