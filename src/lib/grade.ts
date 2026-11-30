@@ -123,9 +123,11 @@ export const DISPONIBILIDADES: {
   desc: string;
   turnos: Turno[];
   /**
-   * Máximo de disciplinas sugeridas por semestre. Os horários fixos das turmas se chocam, e quem
-   * estuda só à noite não consegue encaixar mais de 5 disciplinas, mesmo que caibam nos créditos
-   * e nas aulas da semana (observação do autor na oferta do BICT).
+   * Máximo de disciplinas sugeridas por semestre. Não é regra da UFMA, e sim um teto prático:
+   * a noite tem 4 horários por dia, 20 por semana, e uma disciplina de 60 h ocupa 4 deles (dois
+   * horários em duas noites, ou os quatro de uma noite só). Cinco disciplinas de 60 h enchem a
+   * semana, e como as turmas têm dia e horário fixos, mais que isso quase nunca se encaixa,
+   * mesmo quando disciplinas menores caberiam na conta de aulas (observação do autor no BICT).
    */
   maxDisciplinas?: number;
 }[] = [

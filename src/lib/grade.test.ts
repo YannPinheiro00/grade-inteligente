@@ -1101,7 +1101,7 @@ describe("engenharias sem PPC do 2º ciclo", () => {
   }
 });
 
-// Quem estuda só à noite: os horários das turmas se chocam, então a sugestão tem no máximo 5.
+// Quem estuda só à noite: 20 horários por semana, 4 por disciplina de 60 h; a sugestão tem no máximo 5.
 describe("limite de disciplinas para quem estuda só à noite", () => {
   // Aluno do noturno da Computação com o 1º e o 2º períodos aprovados (cenário da simulação).
   const cur = curriculo("computacao");
