@@ -1037,7 +1037,7 @@ describe("formação generalista (só concluir o BICT)", () => {
     expect(tec.every((d) => d.optativa)).toBe(true);
   });
 
-  it("trilha com as três formativas comuns às engenharias e 150 h de formativo à escolha", () => {
+  it("trilha com as três formativas da Tabela 5 do BICT e 150 h de formativo à escolha", () => {
     expect(
       cur
         .filter((d) => d.grupo === "formativo" && !d.optativa)

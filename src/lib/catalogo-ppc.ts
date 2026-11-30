@@ -4147,7 +4147,13 @@ export const EQUIVALENCIAS: EquivalenciaCurricular[] = [
   },
 ];
 
-/** Formativas exigidas por todas as engenharias: Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos. */
+/**
+ * Formativas que a Tabela 5 do PPC do BICT (p. 43–44) indica como obrigatórias para as engenharias de
+ * dois ciclos: Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos. A tabela
+ * lista também Eletricidade Aplicada, que ficou de fora por escolha do autor (pendência no README).
+ * Não valem para todo PPC do 2º ciclo: o de Transportes (2022) troca Mecânica dos Sólidos por
+ * Resistência dos Materiais (TR003), por isso as regras de Transportes não usam esta lista.
+ */
 export const FORMATIVAS_COMUNS_AS_ENGENHARIAS = ["BF008", "BF009", "BF010"] as const;
 
 /** O que pode variar de um percurso para outro. */
@@ -4175,7 +4181,7 @@ export interface RegrasEngenharia {
 export const REGRAS_ENGENHARIAS: Partial<Record<Engenharia, RegrasEngenharia>> = {
   // Formação generalista (PPC BICT p. 32–34 e 45–46). O PPC classifica todas as formativas como
   // eletivas, mas o fluxograma segue o das engenharias sem PPC, por escolha do autor: as três
-  // formativas comuns a todas as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos
+  // formativas da Tabela 5 do PPC do BICT (Ciência e Tecnologia dos Materiais, Mecânica dos
   // Fluidos e Mecânica dos Sólidos) entram na trilha e contam nas 330 h do formativo, que ficam com
   // 150 h à escolha. Mais 180 h de opção limitada (Tab. 6) e 540 h de livre escolha, que aceita o que
   // passar do mínimo das formativas, das generalistas e os núcleos tecnológicos.
@@ -4190,7 +4196,7 @@ export const REGRAS_ENGENHARIAS: Partial<Record<Engenharia, RegrasEngenharia>> =
   },
 
   // Engenharias sem PPC do 2º ciclo cadastrado: a trilha cobre só o BICT, com o núcleo comum e as
-  // três formativas exigidas por todas as engenharias. As demais formativas são eletivas.
+  // três formativas da Tabela 5 do PPC do BICT. As demais formativas são eletivas.
   civil: { formativasExigidas: [...FORMATIVAS_COMUNS_AS_ENGENHARIAS] },
   mecanica: { formativasExigidas: [...FORMATIVAS_COMUNS_AS_ENGENHARIAS] },
   ambiental: { formativasExigidas: [...FORMATIVAS_COMUNS_AS_ENGENHARIAS] },

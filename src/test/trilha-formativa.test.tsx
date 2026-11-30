@@ -115,7 +115,7 @@ describe("RequisitosGeneralista", () => {
     const { rerender } = render(<RequisitosGeneralista disciplinas={disciplinas} status={{}} />);
     for (const linha of [
       "Núcleo comum (obrigatórias)",
-      "Formativas comuns às engenharias",
+      "Formativas obrigatórias para as engenharias (Tabela 5)",
       "Formativo (formativas à escolha)",
       "Generalista: opção limitada",
       "Generalista: livre escolha",

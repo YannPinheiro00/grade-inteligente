@@ -429,8 +429,8 @@ export function TrilhaFormativa({
           {soBict && (
             <p className="mt-1.5 max-w-2xl rounded-md bg-muted px-2.5 py-1.5 text-xs">
               {generalista
-                ? "Formação generalista: a trilha traz o núcleo comum e as três formativas exigidas por todas as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos). As formativas à escolha, a opção limitada e a livre escolha ficam no painel do passo 3 e na lista abaixo."
-                : `Sem PPC do 2º ciclo de ${curto}: a trilha cobre só o BICT, com o núcleo comum e as três formativas exigidas por todas as engenharias (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos).`}
+                ? "Formação generalista: a trilha traz o núcleo comum e as três formativas que o PPC do BICT indica como obrigatórias para as engenharias de dois ciclos (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos). As formativas à escolha, a opção limitada e a livre escolha ficam no painel do passo 3 e na lista abaixo."
+                : `Sem PPC do 2º ciclo de ${curto}: a trilha cobre só o BICT, com o núcleo comum e as três formativas que o PPC do BICT indica como obrigatórias para as engenharias de dois ciclos (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos e Mecânica dos Sólidos).`}
             </p>
           )}
         </div>
