@@ -125,7 +125,8 @@ export const DISPONIBILIDADES: {
   /**
    * Máximo de disciplinas sugeridas por semestre. Não é regra da UFMA, e sim um teto prático:
    * a noite tem 4 horários por dia, 20 por semana, e uma disciplina de 60 h ocupa 4 deles (dois
-   * horários em duas noites, ou os quatro de uma noite só). Cinco disciplinas de 60 h enchem a
+   * horários em duas noites; laboratórios como Eletrônica Aplicada e Circuitos Digitais costumam
+   * ocupar os quatro de uma noite só). Cinco disciplinas de 60 h enchem a
    * semana, e como as turmas têm dia e horário fixos, mais que isso quase nunca se encaixa,
    * mesmo quando disciplinas menores caberiam na conta de aulas (observação do autor no BICT).
    */
