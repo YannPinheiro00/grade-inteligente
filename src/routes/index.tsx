@@ -281,6 +281,8 @@ function Index() {
                 Como a oferta real só aparece na matrícula, você informa em cada disciplina sugerida
                 se há turma no seu horário. Os limites de créditos e de horários por turno da UFMA
                 valem sempre.
+                {disp === "noite" &&
+                  " Só à noite, os horários das turmas se chocam: a sugestão traz no máximo 5 disciplinas."}
               </p>
               <div className="mt-6">
                 <label htmlFor="max-creditos" className="flex justify-between text-sm font-medium">

@@ -1100,3 +1100,41 @@ describe("engenharias sem PPC do 2º ciclo", () => {
     });
   }
 });
+
+// Quem estuda só à noite: os horários das turmas se chocam, então a sugestão tem no máximo 5.
+describe("limite de disciplinas para quem estuda só à noite", () => {
+  // Aluno do noturno da Computação com o 1º e o 2º períodos aprovados (cenário da simulação).
+  const cur = curriculo("computacao");
+  const aprovadas = cur
+    .filter((d) => !d.optativa && periodoDisciplina(d, "noturno") <= 2)
+    .map((d) => d.codigo);
+  const perfil = {
+    ...base,
+    periodo: 2,
+    turnoCurso: "noturno" as const,
+    aprovadas,
+    maxCreditos: 26,
+    maxPesadas: 3,
+  };
+
+  it("sugere no máximo 5 disciplinas e adia as demais com o motivo", () => {
+    const sem = calcularGrade({ ...perfil, disponibilidade: "integral" });
+    expect(sem.grade.length).toBeGreaterThan(5);
+    const r = calcularGrade({ ...perfil, disponibilidade: "noite" });
+    expect(r.grade).toHaveLength(5);
+    // Entram as 5 de maior prioridade, na mesma ordem da sugestão sem limite.
+    expect(r.grade.map((s) => s.disciplina.codigo)).toEqual(
+      calcularGrade({ ...perfil, disponibilidade: "noite", maxCreditos: 36, maxPesadas: null })
+        .grade.slice(0, 5)
+        .map((s) => s.disciplina.codigo),
+    );
+    expect(r.bloqueadas.some((b) => b.motivo.includes("limite de 5 disciplinas no semestre"))).toBe(
+      true,
+    );
+  });
+
+  it("as outras disponibilidades não têm esse limite", () => {
+    for (const d of DISPONIBILIDADES)
+      if (d.id !== "noite") expect(d.maxDisciplinas, d.id).toBeUndefined();
+  });
+});

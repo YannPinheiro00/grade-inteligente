@@ -122,6 +122,12 @@ export const DISPONIBILIDADES: {
   nome: string;
   desc: string;
   turnos: Turno[];
+  /**
+   * Máximo de disciplinas sugeridas por semestre. Os horários fixos das turmas se chocam, e quem
+   * estuda só à noite não consegue encaixar mais de 5 disciplinas, mesmo que caibam nos créditos
+   * e nas aulas da semana (observação do autor na oferta do BICT).
+   */
+  maxDisciplinas?: number;
 }[] = [
   {
     id: "integral",
@@ -142,7 +148,13 @@ export const DISPONIBILIDADES: {
     desc: "Manhã e noite livres",
     turnos: ["manha", "noite"],
   },
-  { id: "noite", nome: "Só à noite", desc: "Trabalho o dia todo", turnos: ["noite"] },
+  {
+    id: "noite",
+    nome: "Só à noite",
+    desc: "Trabalho o dia todo",
+    turnos: ["noite"],
+    maxDisciplinas: 5,
+  },
 ];
 
 /** UFMA: 26 CR por semestre sem pedido à coordenação. */
@@ -845,8 +857,21 @@ export function calcularGrade(p: Perfil): Resultado {
   const horasEletivas = new Map(horasFaltando);
   const maxPesadas = p.maxPesadas ?? Infinity;
   let pesadas = 0;
+  // Limite de disciplinas da disponibilidade escolhida (hoje só "Só à noite": 5).
+  const maxDisciplinas =
+    DISPONIBILIDADES.find((x) => x.id === p.disponibilidade)?.maxDisciplinas ?? Infinity;
   for (const c of candidatas) {
     const d = c.disciplina;
+    if (grade.length >= maxDisciplinas) {
+      // Só avisa das que são do período de referência ou atrasadas; adiantamentos saem em silêncio,
+      // como acontece no limite de créditos.
+      if (periodoDisciplina(d, turnoCurso) <= periodoRef)
+        bloqueadas.push({
+          disciplina: d,
+          motivo: `Adiada: limite de ${maxDisciplinas} disciplinas no semestre para quem estuda só à noite`,
+        });
+      continue;
+    }
     if (creditos + d.creditos > p.maxCreditos) continue;
     if (c.dificuldade.pesada && pesadas >= maxPesadas) {
       bloqueadas.push({
