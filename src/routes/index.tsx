@@ -302,8 +302,8 @@ function Index() {
                   className={`mt-1 text-xs ${maxCreditos > LIMITE_CR_UFMA ? "text-destructive" : "text-muted-foreground"}`}
                 >
                   {maxCreditos > LIMITE_CR_UFMA
-                    ? `Acima de ${LIMITE_CR_UFMA} CR: é preciso solicitar créditos extras à coordenação.`
-                    : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre sem pedido à coordenação.`}
+                    ? `Acima de ${LIMITE_CR_UFMA} CR: créditos extras só com pedido à secretaria, concedidos em casos específicos.`
+                    : `Limite UFMA: ${LIMITE_CR_UFMA} CR por semestre. Mais que isso, só com pedido à secretaria, em casos específicos.`}
                 </p>
               </div>
               <div className="mt-6 border-t pt-4">

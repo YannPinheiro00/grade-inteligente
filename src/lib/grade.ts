@@ -160,7 +160,7 @@ export const DISPONIBILIDADES: {
   },
 ];
 
-/** UFMA: 26 CR por semestre sem pedido à coordenação. */
+/** UFMA: 26 CR por semestre; mais que isso só com pedido à secretaria, em casos específicos. */
 export const LIMITE_CR_UFMA = 26;
 /** Horários de 50 min por dia (Guia do Estudante UFMA), seg–sex. */
 export const HORARIOS_POR_DIA: Record<Turno, number> = { manha: 6, tarde: 6, noite: 4 };
@@ -664,7 +664,7 @@ export interface Resultado {
   creditos: number;
   /** Aulas semanais ocupadas em cada turno. */
   aulasPorTurno: Record<Turno, number>;
-  /** A grade passa do limite de créditos da UFMA. */
+  /** A grade passa do limite de créditos da UFMA (exige pedido à secretaria; o nome do campo é antigo). */
   precisaCoordenacao: boolean;
   /**
    * Âncora interna da prioridade: o período para o qual a sugestão é feita. Com o período informado

@@ -78,10 +78,11 @@ export function ResultadoGrade({
               " As marcadas com aviso têm turma prevista em outro turno no PPC."}
           </p>
         )}
-        {/* Mais créditos que o limite da UFMA exige pedido à coordenação. */}
+        {/* Mais créditos que o limite da UFMA exige pedido à secretaria, concedido em casos específicos. */}
         {r.precisaCoordenacao && (
           <p className="mt-2 text-sm text-destructive">
-            Acima de {LIMITE_CR_UFMA} créditos: é preciso pedir créditos extras à coordenação.
+            Acima de {LIMITE_CR_UFMA} créditos: créditos extras só com pedido à secretaria,
+            concedidos em casos específicos.
           </p>
         )}
       </div>
