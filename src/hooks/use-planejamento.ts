@@ -25,7 +25,7 @@ import type { StatusDisciplina } from "@/components/TrilhaFormativa";
 import { SITUACAO_SIGAA_ROTULO, type SituacaoSigaa, type TentativaResumo } from "@/lib/historico";
 
 /** Chave usada para guardar o planejamento no armazenamento da aba. */
-const CHAVE = "degree-path-compass:planejamento:v1";
+const CHAVE = "grade-inteligente:planejamento:v1";
 
 /** Tudo o que é salvo do planejamento. */
 interface Salvo {

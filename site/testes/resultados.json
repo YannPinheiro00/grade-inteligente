@@ -1,0 +1,1214 @@
+{
+  "resumo": {
+    "site": "site/public/index.html",
+    "chromium": "158.0.8127.36",
+    "node": "v22.23.5",
+    "data": "2026-12-01T18:52:10.688Z",
+    "duracaoMs": 15002,
+    "total": 150,
+    "aprovados": 150,
+    "falhas": 0
+  },
+  "resultados": [
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "prioriza disciplinas reprovadas",
+      "ok": true,
+      "erro": null,
+      "ms": 12
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "não transforma conhecimentos aconselhados em pré-requisitos",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "só noite: todas as sugestões ficam à noite, em qualquer período",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "oferta sem turma no turno: refaz a recomendação sem a disciplina naquele turno",
+      "ok": true,
+      "erro": null,
+      "ms": 3
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "oferta sem turma em todos os turnos livres: entra a próxima da fila",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "turma confirmada vem marcada na sugestão",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "as sugestões ficam sempre nos turnos livres do aluno",
+      "ok": true,
+      "erro": null,
+      "ms": 3
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "turno previsto no PPC não bloqueia: quem só pode de dia recebe o 2º ciclo de dia, com aviso",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "entre os turnos livres, prefere o previsto no PPC e depois a turma confirmada pelo aluno",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "respeita o limite de créditos",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "não recomenda componentes que dependem de norma do colegiado nem atividades sem crédito",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Motor da grade",
+      "nome": "horário do SIGAA informado evita conflito de horário",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "inclui os 23 componentes comuns e as 1.200 h do BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "inclui TCC e atividades complementares do BICT (150 h)",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "classifica as disciplinas pela legenda da trilha",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "o BICT tem um único TCC",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "inclui as 24 formativas e as 19 generalistas do BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "subnúcleo tecnológico Computação com 11 disciplinas e 720 h",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "Computação soma 3.940 h (PPC de 3.910 h ajustado ao BICT 2017)",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "inclui as 14 optativas do 2º ciclo da Computação",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "distingue a matriz noturna da matutina",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "noturno: BICT em até 7 semestres com até 360 h, 2º ciclo do 8º ao 11º",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "noturno balanceado na Computação e em Transportes: até 330 h por período e bases antes",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "noturno: as bases da trilha vêm antes (ou no mesmo período, quando já era assim no matutino)",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "não mistura o núcleo da Computação com outras engenharias",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Catálogo dos PPCs",
+      "nome": "cada disciplina guarda a página do PPC de onde veio",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "contabiliza os cinco cálculos obrigatórios do BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "todas as disciplinas aprovadas zeram o que falta",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "as três optativas da Computação são vagas da trilha no 10º (11º à noite)",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "optativas cursadas preenchem as vagas I, II e III; marcação manual é respeitada",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "o motor sugere as vagas de optativa, não optativas específicas",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "TCC, estágio e atividades pendentes mantêm o curso em aberto",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Progresso e previsão",
+      "nome": "previsão realista simula semestre a semestre até a formatura",
+      "ok": true,
+      "erro": null,
+      "ms": 3
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Limites de créditos e horários",
+      "nome": "limite padrão de 26 CR; acima disso só com confirmação, até 36",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Limites de créditos e horários",
+      "nome": "horários por turno: seis de manhã e à tarde, quatro à noite",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Limites de créditos e horários",
+      "nome": "a noite comporta no máximo 20 aulas semanais",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Limites de créditos e horários",
+      "nome": "quem estuda só à noite recebe no máximo 5 disciplinas, e as demais saem com o motivo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Limites de créditos e horários",
+      "nome": "as outras disponibilidades não têm limite de disciplinas",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ordem do currículo e trilha",
+      "nome": "lista do 1º ao último período, e não em ordem alfabética",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ordem do currículo e trilha",
+      "nome": "dentro do mesmo período ordena pelo nome",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ordem do currículo e trilha",
+      "nome": "usa a matriz noturna para quem é do noturno",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ordem do currículo e trilha",
+      "nome": "as ligações de base aconselhada começam no 2º período",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ordem do currículo e trilha",
+      "nome": "sinaliza base aconselhada pendente quando o conhecimento prévio não foi cursado",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "6º período noturno em dia recebe o tecnológico, não eletivas do BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "7º período em dia recebe o núcleo específico",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "eletivas nunca passam à frente de obrigatórias nem são chamadas de atrasadas",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "respeita o teto de horas eletivas por núcleo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "não sugere optativas do 2º ciclo no início do curso",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "quem só pode de dia recebe o tecnológico da Computação no seu horário, com aviso",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Cenários de regressão do motor",
+      "nome": "base aconselhada pendente reduz a prioridade, sem bloquear",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Período não informado",
+      "nome": "sem histórico, parte do 1º período",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Período não informado",
+      "nome": "estima o período pelo que já foi cursado",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Período não informado",
+      "nome": "continua respeitando créditos e aulas por turno",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Período não informado",
+      "nome": "com o período informado, a sugestão é para o seguinte",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Período não informado",
+      "nome": "aluno indo para o 4º com reprovações: reprovadas e pendências antigas vêm antes",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "não passa do limite de pesadas e explica o que foi adiado",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "sem limite de pesadas, nada é adiado por dificuldade",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "o ajuste do aluno prevalece sobre a classificação",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "reprovação anterior sobe um nível, mas só até moderada",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "reprovada moderada não vira pesada nem sai pelo limite de pesadas",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "classificação revisada das disciplinas",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "toda disciplina da Computação tem classificação com motivo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Dificuldade e limite de pesadas",
+      "nome": "atividades não contam como pesadas, e Libras não é confundida com Processamento de Sinais",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Histórico importado no motor",
+      "nome": "disciplina a confirmar continua elegível e vem sinalizada",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Histórico importado no motor",
+      "nome": "reprovação anterior pesa na dificuldade mesmo depois de aprovada em outra tentativa",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "cinco ramos, cada um com 3 optativas de 60 h do rol do PPC",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "as bases das optativas dos ramos existem e são obrigatórias",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "sem ramo, as vagas continuam genéricas",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "com ramo, cada vaga é sugerida como a optativa do ramo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "optativa do ramo já aprovada preenche a vaga e não é sugerida de novo",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Ramos de aprofundamento",
+      "nome": "nomes das vagas no fluxograma: sem ramo não mudam; com ramo seguem a ordem",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "2º ciclo soma 1.390 h, com 1.050 h de disciplinas conferidas pelos créditos",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "formativo do BICT para Transportes: 270 h, com Resistência dos Materiais no 4º",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "as 23 optativas sugeridas pela Tabela 08 preenchem as vagas",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "núcleo tecnológico de Transportes (5º e 6º): 10 disciplinas, 600 h",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "não traz nada da Computação e recomenda disciplinas de Transportes",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia de Transportes",
+      "nome": "cobra as 180 h que faltam para fechar o BICT: 60 h de formativo e 120 h de generalista",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "soma 3.880 h: 2.400 h de BICT + 1.480 h de 2º ciclo",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "formativo de 330 h com as seis disciplinas da Tabela 01",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "núcleo tecnológico de 720 h, com Laboratório de Programação no 5º",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "2º ciclo: 1.020 h de disciplinas + 180 h de optativas + estágio, TCC e atividades",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "as 23 optativas da Tabela 06 preenchem as vagas",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "noturno balanceado em horas, quantidade e peso, com as bases antes",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharia Aeroespacial",
+      "nome": "não traz disciplinas da Computação nem de Transportes, exceto Resistência dos Materiais",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "não inclui nada do 2º ciclo e oferece o tecnológico como livre escolha",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "trilha com as quatro formativas da Tabela 5 e 90 h de formativo à escolha",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "soma 2.400 h: obrigatórias + formativo + 180 h limitada + 540 h livre",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "eletivas além do mínimo de cada núcleo contam na livre escolha",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "recomenda eletivas do BICT e nunca disciplinas da engenharia",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Formação generalista (só o BICT)",
+      "nome": "matriz de 6 semestres no matutino e 7 no noturno; trilhas de 10 e 11",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharias sem PPC do 2º ciclo",
+      "nome": "civil: núcleo comum e só as quatro formativas comuns, tudo no BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharias sem PPC do 2º ciclo",
+      "nome": "mecanica: núcleo comum e só as quatro formativas comuns, tudo no BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Engenharias sem PPC do 2º ciclo",
+      "nome": "ambiental: núcleo comum e só as quatro formativas comuns, tudo no BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Previsão: optativas pelas vagas",
+      "nome": "sem histórico, a Computação mostra as 3 optativas que faltam",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Previsão: optativas pelas vagas",
+      "nome": "vaga preenchida conta como feita, sem contar a optativa de novo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "motor.test.js",
+      "grupo": "Previsão: optativas pelas vagas",
+      "nome": "Transportes e Aeroespacial também contam as vagas",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "encontra as disciplinas e lê a situação de cada uma",
+      "ok": true,
+      "erro": null,
+      "ms": 4
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "não inventa disciplinas que não estão no arquivo",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "normaliza acentos, pontuação e espaços",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "não marca a disciplina I quando o arquivo só tem a II",
+      "ok": true,
+      "erro": null,
+      "ms": 3
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "sem situação reconhecível, a disciplina fica a confirmar (nunca aprovada)",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "cancelamento e trancamento não contam como aprovação",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Leitura de texto (reserva)",
+      "nome": "aceita códigos e siglas da legenda do SIGAA",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Situações do SIGAA",
+      "nome": "distingue os tipos de reprovação",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Situações do SIGAA",
+      "nome": "reconhece as formas de aproveitamento de estudos",
+      "ok": true,
+      "erro": null,
+      "ms": 1
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Situações do SIGAA",
+      "nome": "turno do curso pela sigla no fim da linha do curso",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Aluno já matriculado na engenharia",
+      "nome": "TCC e atividades complementares do BICT contam como aprovados",
+      "ok": true,
+      "erro": null,
+      "ms": 8
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Aluno já matriculado na engenharia",
+      "nome": "aluno do BICT não recebe esse ajuste",
+      "ok": true,
+      "erro": null,
+      "ms": 7
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Aproveitamento de estudos",
+      "nome": "aproveitamento com o código do curso conta como aprovada",
+      "ok": true,
+      "erro": null,
+      "ms": 3
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Aproveitamento de estudos",
+      "nome": "aproveitamento de componente de outro curso (outro código, mesmo nome) conta como aprovada",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Aproveitamento de estudos",
+      "nome": "aprovação comum em outro código continua a confirmar",
+      "ok": true,
+      "erro": null,
+      "ms": 2
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "lê todas as linhas da tabela e o cabeçalho do curso",
+      "ok": true,
+      "erro": null,
+      "ms": 20
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "aprovação depois de reprovações conta como aprovada e preserva as tentativas",
+      "ok": true,
+      "erro": null,
+      "ms": 12
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "reprovações sem aprovação continuam reprovadas",
+      "ok": true,
+      "erro": null,
+      "ms": 12
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "reprovação, reprovação por média e falta e matrícula atual resultam em cursando",
+      "ok": true,
+      "erro": null,
+      "ms": 12
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "situação quebrada em duas linhas não contamina a linha vizinha",
+      "ok": true,
+      "erro": null,
+      "ms": 13
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "cancelamento não é aprovação",
+      "ok": true,
+      "erro": null,
+      "ms": 10
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "aprovação só em componente de outro código, sem equivalência, fica a confirmar",
+      "ok": true,
+      "erro": null,
+      "ms": 9
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "usa as equivalências registradas no histórico",
+      "ok": true,
+      "erro": null,
+      "ms": 13
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "reconhece nomes do SIGAA diferentes do PPC",
+      "ok": true,
+      "erro": null,
+      "ms": 11
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "lista de pendentes do SIGAA nunca vira aprovação",
+      "ok": true,
+      "erro": null,
+      "ms": 10
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "segundo histórico da engenharia: tudo o que foi cumprido vira aprovação",
+      "ok": true,
+      "erro": null,
+      "ms": 8
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "segundo histórico da engenharia: matrículas e pendências seguem o SIGAA",
+      "ok": true,
+      "erro": null,
+      "ms": 8
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "atividades complementares do BICT não contam como as da engenharia",
+      "ok": true,
+      "erro": null,
+      "ms": 8
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "componente de outro curso com nome parecido não marca disciplina do catálogo",
+      "ok": true,
+      "erro": null,
+      "ms": 9
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "nenhum conflito com a lista de pendentes do próprio SIGAA",
+      "ok": true,
+      "erro": null,
+      "ms": 8
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Históricos reais do SIGAA (anonimizados)",
+      "nome": "todas as disciplinas citadas existem no catálogo",
+      "ok": true,
+      "erro": null,
+      "ms": 7
+    },
+    {
+      "arquivo": "historico.test.js",
+      "grupo": "Conferência antes de aplicar",
+      "nome": "monta a conferência com curso, turno e contagens",
+      "ok": true,
+      "erro": null,
+      "ms": 4
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Rotas e navegação",
+      "nome": "primeira visita numa aba nova abre as boas-vindas",
+      "ok": true,
+      "erro": null,
+      "ms": 351
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Rotas e navegação",
+      "nome": "todas as áreas abrem sem erro e com o título certo",
+      "ok": true,
+      "erro": null,
+      "ms": 1222
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Rotas e navegação",
+      "nome": "a configuração tem 3 etapas, e o ramo aparece na etapa 1 só para a Computação",
+      "ok": true,
+      "erro": null,
+      "ms": 660
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Rotas e navegação",
+      "nome": "rota de disciplina abre o detalhe da disciplina",
+      "ok": true,
+      "erro": null,
+      "ms": 740
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Computação: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
+      "ok": true,
+      "erro": null,
+      "ms": 571
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Computação: 11 colunas no noturno",
+      "ok": true,
+      "erro": null,
+      "ms": 450
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Transportes: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
+      "ok": true,
+      "erro": null,
+      "ms": 522
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Transportes: 11 colunas no noturno",
+      "ok": true,
+      "erro": null,
+      "ms": 508
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Aeroespacial: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
+      "ok": true,
+      "erro": null,
+      "ms": 496
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Aeroespacial: 11 colunas no noturno",
+      "ok": true,
+      "erro": null,
+      "ms": 505
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Civil: só o BICT, com as quatro formativas comuns e sem 2º ciclo",
+      "ok": true,
+      "erro": null,
+      "ms": 473
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "Formação generalista: só o BICT, com as quatro formativas comuns e sem 2º ciclo",
+      "ok": true,
+      "erro": null,
+      "ms": 514
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "o fluxograma marca aprovadas, sugeridas e falta de base pela cor e pelo rótulo",
+      "ok": true,
+      "erro": null,
+      "ms": 531
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Fluxograma da trilha",
+      "nome": "com ramo escolhido, as vagas mostram as optativas do ramo",
+      "ok": true,
+      "erro": null,
+      "ms": 473
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Grade e progresso",
+      "nome": "a grade mostra os cartões sugeridos e o que ficou de fora",
+      "ok": true,
+      "erro": null,
+      "ms": 467
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Grade e progresso",
+      "nome": "o seletor de ramo aparece na Grade só para a Computação",
+      "ok": true,
+      "erro": null,
+      "ms": 643
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Grade e progresso",
+      "nome": "o painel da formação generalista mostra as cargas do PPC do BICT",
+      "ok": true,
+      "erro": null,
+      "ms": 522
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Dados, privacidade e desfazer",
+      "nome": "o plano fica só na aba (sessionStorage); localStorage guarda só tema e movimento",
+      "ok": true,
+      "erro": null,
+      "ms": 931
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Dados, privacidade e desfazer",
+      "nome": "nada é enviado para fora: a página só busca fontes e, ao importar PDF, o pdf.js",
+      "ok": true,
+      "erro": null,
+      "ms": 322
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Dados, privacidade e desfazer",
+      "nome": "desfazer volta a alteração anterior (até 20 passos)",
+      "ok": true,
+      "erro": null,
+      "ms": 476
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Dados, privacidade e desfazer",
+      "nome": "estado salvo inválido é descartado campo a campo",
+      "ok": true,
+      "erro": null,
+      "ms": 294
+    },
+    {
+      "arquivo": "interface.test.js",
+      "grupo": "Importação do histórico",
+      "nome": "importa um histórico do SIGAA, mostra a conferência e aplica as disciplinas",
+      "ok": true,
+      "erro": null,
+      "ms": 1900
+    }
+  ]
+}
