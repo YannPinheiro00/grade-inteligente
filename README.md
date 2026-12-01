@@ -1,5 +1,5 @@
 # Grade Inteligente - BICT
-
+#Professor esteve aqui.
 Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e Tecnologia (BICT) da UFMA, com a trilha de Engenharia da Computação. O aluno informa período, turno de matrícula, engenharia pretendida, histórico e disponibilidade; o app sugere a grade do semestre e estima a formatura.
 
 **App publicado:** https://gradeinteligente.yann-pinhero.workers.dev/#/inicio · **Editor Lovable:** https://lovable.dev/projects/2be22a1c-4717-4eb1-be7a-eaca212ad0d0
