@@ -92,7 +92,7 @@ describe("TrilhaFormativa sem 2º ciclo", () => {
     ["bict", "Só concluir o BICT (formação generalista)", /^Formação generalista: a trilha/],
   ];
   for (const [eng, nome, aviso] of casos) {
-    it(`${nome}: só o BICT, com as três formativas comuns`, () => {
+    it(`${nome}: só o BICT, com as quatro formativas comuns`, () => {
       renderTrilha(eng, nome, "noturno");
       expect(screen.getByText(aviso)).toBeTruthy();
       for (let p = 1; p <= 6; p++) expect(cartoes(p).length, `${p}º`).toBeGreaterThan(0);
@@ -101,6 +101,7 @@ describe("TrilhaFormativa sem 2º ciclo", () => {
         "Ciência e Tecnologia dos Materiais",
         "Mecânica dos Fluidos",
         "Mecânica dos Sólidos",
+        "Eletricidade Aplicada",
       ])
         expect(within(fluxograma()).getAllByLabelText(new RegExp(`^${n},`)).length).toBe(1);
       expect(screen.queryByText("Núcleo específico (2º ciclo)")).toBeNull();

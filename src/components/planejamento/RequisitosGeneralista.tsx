@@ -31,7 +31,7 @@ export function RequisitosGeneralista({
   const atividade = (c: string) => obrig((d) => d.codigo === c);
   // Núcleo comum sem TCC (BC024) e atividades complementares (BC025), que têm linha própria.
   const comum = obrig((d) => d.grupo === "comum" && d.codigo !== "BC024" && d.codigo !== "BC025");
-  // Formativas obrigatórias neste percurso: as três da Tabela 5 do PPC do BICT.
+  // Formativas obrigatórias neste percurso: as quatro da Tabela 5 do PPC do BICT.
   const formativasComuns = obrig((d) => d.grupo === "formativo");
   // Horas eletivas que faltam por núcleo e quanto cada núcleo exige, pelas regras do motor.
   const faltam = horasEletivasFaltando("bict", aprovadas);
@@ -70,7 +70,7 @@ export function RequisitosGeneralista({
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
         Pelo PPC do BICT, quem não segue para o 2º ciclo cumpre o núcleo comum, 330 h de formativo
-        (aqui, as três formativas que a Tabela 5 do PPC indica para as engenharias e mais 150 h à
+        (aqui, as quatro formativas que a Tabela 5 do PPC indica para as engenharias e mais 90 h à
         escolha) e 720 h no Núcleo Generalista: no mínimo 180 h de opção limitada e 540 h de livre
         escolha (eletivas do BICT e disciplinas do núcleo tecnológico), além de AAC e TCC.
       </p>

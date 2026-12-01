@@ -174,8 +174,9 @@ describe("catálogo dos PPCs anexados", () => {
     const cur = curriculo("computacao");
     const cat = (c: string) => categoriaTrilha(cur.find((d) => d.codigo === c)!);
     expect(cat("BC001")).toBe("obrigatoria-bict");
-    for (const c of ["BF008", "BF009", "BF010"]) expect(cat(c), c).toBe("obrigatoria-engenharias");
-    for (const c of ["BF007", "BF011", "BF012", "BF013", "CT001"])
+    for (const c of ["BF008", "BF009", "BF010", "BF011"])
+      expect(cat(c), c).toBe("obrigatoria-engenharias");
+    for (const c of ["BF007", "BF012", "BF013", "CT001"])
       expect(cat(c), c).toBe("engenharia-no-bict");
     expect(cat("CE001")).toBe("segundo-ciclo");
     expect(cat("OP001")).toBe("segundo-ciclo");
@@ -467,8 +468,8 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
     );
     const horas = formativas.reduce((a, s) => a + (s.disciplina.cargaHoraria ?? 0), 0);
     expect(horas).toBeGreaterThan(0);
-    // Civil exige as três formativas comuns (180 h); faltam 150 h de formativo à escolha.
-    expect(horas - (formativas.at(-1)?.disciplina.cargaHoraria ?? 0)).toBeLessThan(150);
+    // Civil exige as quatro formativas comuns (240 h); faltam 90 h de formativo à escolha.
+    expect(horas - (formativas.at(-1)?.disciplina.cargaHoraria ?? 0)).toBeLessThan(90);
     const comp = calcularGrade({
       ...base,
       periodo: 5,
@@ -1037,14 +1038,14 @@ describe("formação generalista (só concluir o BICT)", () => {
     expect(tec.every((d) => d.optativa)).toBe(true);
   });
 
-  it("trilha com as três formativas da Tabela 5 do BICT e 150 h de formativo à escolha", () => {
+  it("trilha com as quatro formativas da Tabela 5 do BICT e 90 h de formativo à escolha", () => {
     expect(
       cur
         .filter((d) => d.grupo === "formativo" && !d.optativa)
         .map((d) => d.codigo)
         .sort(),
-    ).toEqual(["BF008", "BF009", "BF010"]);
-    expect(horasEletivasFaltando("bict", new Set()).get("formativo")).toBe(150);
+    ).toEqual(["BF008", "BF009", "BF010", "BF011"]);
+    expect(horasEletivasFaltando("bict", new Set()).get("formativo")).toBe(90);
   });
 
   it("soma 2.400 h como no PPC: obrigatórias + formativo + 180 limitada + 540 livre", () => {
@@ -1087,7 +1088,7 @@ describe("formação generalista (só concluir o BICT)", () => {
 // Civil, Mecânica e Ambiental e Sanitária: só o BICT com as formativas comuns.
 describe("engenharias sem PPC do 2º ciclo", () => {
   for (const eng of ["civil", "mecanica", "ambiental"] as const) {
-    it(`${eng}: trilha com o núcleo comum e só as três formativas comuns, tudo no BICT`, () => {
+    it(`${eng}: trilha com o núcleo comum e só as quatro formativas comuns, tudo no BICT`, () => {
       const cur = curriculo(eng).filter((d) => !d.optativa);
       expect(cur.every((d) => d.engenharias === "bict")).toBe(true);
       expect(
@@ -1095,8 +1096,8 @@ describe("engenharias sem PPC do 2º ciclo", () => {
           .filter((d) => d.grupo !== "comum")
           .map((d) => d.codigo)
           .sort(),
-      ).toEqual(["BF008", "BF009", "BF010"]);
-      expect(exigenciasEletivas(eng).find((e) => e.grupo === "formativo")?.horas).toBe(150);
+      ).toEqual(["BF008", "BF009", "BF010", "BF011"]);
+      expect(exigenciasEletivas(eng).find((e) => e.grupo === "formativo")?.horas).toBe(90);
     });
   }
 });

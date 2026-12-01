@@ -13,7 +13,7 @@ O catálogo usa os PDFs dos quatro PPCs recebidos (BICT, Computação, Transport
 - Conhecimentos prévios aconselhados não são pré-requisitos mandatórios. TCC I/II e Estágio de Computação dependem de normas específicas não anexadas e não recebem recomendação automática.
 - Há uma mudança curricular entre o BICT 2017 e o primeiro ciclo referenciado pelo PPC de Computação; não se infere equivalência automática ou validade atual do conjunto.
 - A previsão é parcial, não certificação de formatura: falta validar equivalências, requisitos complementares do BICT, regras de ingresso no segundo ciclo e normas do colegiado. A carga eletiva é separada por núcleo; não se exige concluir todas as opções do catálogo.
-- Civil, Mecânica e Ambiental e Sanitária não têm PPC do 2º ciclo cadastrado: essas seleções exibem só o BICT, com o núcleo comum e as três formativas de `FORMATIVAS_COMUNS_AS_ENGENHARIAS`. A Tabela 5 do PPC do BICT lista também Eletricidade Aplicada; a escolha de três é do autor e está registrada como pendência.
+- Civil, Mecânica e Ambiental e Sanitária não têm PPC do 2º ciclo cadastrado: essas seleções exibem só o BICT, com o núcleo comum e as quatro formativas de `FORMATIVAS_COMUNS_AS_ENGENHARIAS`, todas da Tabela 5 do PPC do BICT.
 
 ## Códigos SIGAA, nomes e equivalências (nov/2026)
 
@@ -37,7 +37,7 @@ O catálogo usa os PDFs dos quatro PPCs recebidos (BICT, Computação, Transport
 ## Química na trilha da Computação (nov/2026)
 
 - Fundamentos de Química Orgânica e Biotecnologia é apenas optativa (fora da trilha). Físico-Química Fundamental é obrigatória da Computação cursada no BICT (azul).
-- Categorias exibidas seguem a legenda da trilha: obrigatória para o BICT, obrigatória para as engenharias pela Tabela 5 do PPC do BICT (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos; o PPC de Transportes troca Mecânica dos Sólidos por Resistência dos Materiais), eletiva do BICT para a Computação, disciplina da Engenharia da Computação e atividades. Eletricidade Aplicada aparece em azul na imagem, embora a Tabela 5 do PPC BICT (p. 43–44) a liste entre as obrigatórias para as engenharias.
+- Categorias exibidas seguem a legenda da trilha: obrigatória para o BICT, obrigatória para as engenharias pela Tabela 5 do PPC do BICT (Ciência e Tecnologia dos Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos e Eletricidade Aplicada; o PPC de Transportes troca Mecânica dos Sólidos por Resistência dos Materiais), eletiva do BICT para a Computação, disciplina da Engenharia da Computação e atividades. Eletricidade Aplicada aparece em azul na imagem, mas o app a mostra em roxo, porque a Tabela 5 do PPC BICT (p. 43–44) a lista entre as obrigatórias para as engenharias.
 
 ## Optativas do 2º ciclo (nov/2026)
 

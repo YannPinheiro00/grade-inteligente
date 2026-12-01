@@ -89,7 +89,7 @@ export const CATEGORIA_TRILHA_COR: Record<CategoriaTrilha, string> = {
   optativa: "#b8b8b8",
 };
 
-/** Roxo na trilha: formativas da Tabela 5 do PPC do BICT (Materiais, Mecânica dos Fluidos e dos Sólidos). */
+/** Roxo na trilha: formativas da Tabela 5 do PPC do BICT (Materiais, Mecânica dos Fluidos, Mecânica dos Sólidos e Eletricidade Aplicada). */
 const OBRIGATORIAS_ENGENHARIAS = new Set<string>(FORMATIVAS_COMUNS_AS_ENGENHARIAS);
 
 /** Categoria (cor da legenda) de uma disciplina no currículo do percurso escolhido. */
