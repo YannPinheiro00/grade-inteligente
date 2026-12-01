@@ -102,14 +102,14 @@ ficaram como estão: são de bibliotecas ou gerados automaticamente.
 
 ## 5. Versão em HTML, testes e novo nome (01/12/2026)
 
-Nesta data o repositório passou a se chamar `grade-inteligente`, e o projeto, Grade Inteligente BICT. O
+Nesta data o repositório passou a se chamar `grade-inteligente`, e o projeto, Grade Inteligente - BICT. O
 nome antigo (`degree-path-compass`) continua nas mensagens dos commits já publicados, que não são
 reescritas pelo motivo explicado no início deste arquivo; nos arquivos, ele foi trocado.
 
 | Data       | Commit    | A que o commit se refere                                                                                                   |
 | ---------- | --------- | -------------------------------------------------------------------------------------------------------------------------- |
 | 01/12/2026 | `a26023a` | Protótipo em HTML (`site/public/index.html`) com as correções do período estimado e da barra de Optativas, e a nova suíte de 150 testes. |
-| 01/12/2026 | `2e1bee9` | Novo nome: README com o título Grade Inteligente BICT e o link do site publicado; nova chave do armazenamento da aba.          |
+| 01/12/2026 | `2e1bee9` | Novo nome: README com o título Grade Inteligente - BICT e o link do site publicado; nova chave do armazenamento da aba.          |
 | 01/12/2026 | `8531095` | Diagrama: níveis de apoio à decisão no Fluxo BICT e no protótipo.                                                           |
 | 01/12/2026 | `739f252` | Diagrama: fluxograma do algoritmo de recomendação.                                                                          |
 | 01/12/2026 | `4c677cd` | Diagrama: etapas da leitura do histórico.                                                                                   |
