@@ -23,6 +23,7 @@ Registradas, e não corrigidas por conta própria. Regra: quando dois valores di
 - **Transportes, créditos práticos:** o total da Tab. 07 indica 4; as linhas somam 5. Valem as linhas.
 - **Transportes, ementas fora da matriz:** Processos Costeiros Aplicados à Engenharia e Saneamento e Instalações Hidrossanitárias têm ementa marcada como obrigatória, mas só aparecem como optativas sugeridas (Tab. 08). Tratadas como optativas.
 - **Transportes, optativas:** a Tab. 08 lista 23 optativas só pelo nome, sem código nem carga; cada uma conta 60 h.
+- **Transportes, complemento do 1º ciclo:** as disciplinas do BICT exigidas somam 2.220 h. Pelo PPC do BICT, faltam 180 h de eletivas (60 h de formativo e 120 h de generalista), e é o que o motor cobra. A Tab. 03 do PPC de Transportes acrescenta, em vez disso, 240 h de Unidades de Curricularização da Extensão (1º ciclo de 2.460 h). Sem definição da coordenação, vale o PPC do BICT.
 - **Transportes, nome:** matriz "Ciência, Tecnologia e Sociedade"; ementa "Ciência, Tecnologia e Sustentabilidade". Vale a matriz.
 - **BICT, Desenho Computacional:** matriz 4T; ementa 2T + 1P (60 h nos dois). Vale a matriz. No noturno, o curso a oferece no 2º período (a Tab. 3 indica o 3º).
 - **BICT, Eletricidade Aplicada:** a Tab. 5 a lista entre as formativas obrigatórias para as engenharias; a imagem da trilha da Computação a mostra em azul. Vale a Tab. 5.
