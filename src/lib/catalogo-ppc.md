@@ -15,6 +15,24 @@ O catálogo usa os PDFs dos quatro PPCs recebidos (BICT, Computação, Transport
 - A previsão é parcial, não certificação de formatura: falta validar equivalências, requisitos complementares do BICT, regras de ingresso no segundo ciclo e normas do colegiado. A carga eletiva é separada por núcleo; não se exige concluir todas as opções do catálogo.
 - Civil, Mecânica e Ambiental e Sanitária não têm PPC do 2º ciclo cadastrado: essas seleções exibem só o BICT, com o núcleo comum e as quatro formativas de `FORMATIVAS_COMUNS_AS_ENGENHARIAS`, todas da Tabela 5 do PPC do BICT.
 
+## Inconsistências dos PPCs (dez/2026)
+
+Registradas, e não corrigidas por conta própria. Regra: quando dois valores divergem, vale o que fecha com a soma dos créditos da matriz. O TCC traz o mesmo levantamento em quadro (seção 3.2).
+
+- **Transportes, carga do 2º ciclo:** 1.480 h pela soma da Tab. 03; 1.360 h no total da Tab. 07 e no quadro-resumo (seção 4.6); 1.020 h para as disciplinas da engenharia na Tab. 04 e no quadro-resumo. As linhas da Tab. 07 somam 1.390 h, a carga adotada.
+- **Transportes, créditos práticos:** o total da Tab. 07 indica 4; as linhas somam 5. Valem as linhas.
+- **Transportes, ementas fora da matriz:** Processos Costeiros Aplicados à Engenharia e Saneamento e Instalações Hidrossanitárias têm ementa marcada como obrigatória, mas só aparecem como optativas sugeridas (Tab. 08). Tratadas como optativas.
+- **Transportes, optativas:** a Tab. 08 lista 23 optativas só pelo nome, sem código nem carga; cada uma conta 60 h.
+- **Transportes, nome:** matriz "Ciência, Tecnologia e Sociedade"; ementa "Ciência, Tecnologia e Sustentabilidade". Vale a matriz.
+- **BICT, Desenho Computacional:** matriz 4T; ementa 2T + 1P (60 h nos dois). Vale a matriz. No noturno, o curso a oferece no 2º período (a Tab. 3 indica o 3º).
+- **BICT, Eletricidade Aplicada:** a Tab. 5 a lista entre as formativas obrigatórias para as engenharias; a imagem da trilha da Computação a mostra em azul. Vale a Tab. 5.
+- **Computação, Instrumentação:** matriz 2T + 1P; ementa 3T + 1P (60 h nas duas). Vale a matriz.
+- **Computação, Tópicos em Engenharia da Computação I e II:** lista de optativas 4T; ementas 2T + 1P (60 h). Vale a lista.
+- **Computação, versão do 1º ciclo:** o PPC usa o BICT de 2013 (núcleo comum de 1.140 h, formativas de 390 h, total de 3.910 h); o catálogo usa o BICT de 2017 (1.200 h, 360 h, total de 3.940 h).
+- **Aeroespacial, Instrumentação:** matriz 3T + 1P; ementa 2T + 1P, que fecha as 60 h. Vale a ementa.
+- **Aeroespacial, cargas:** Processamento Digital de Sinais, Planejamento Estratégico e Governança de TI têm 60 h na matriz e 90 h, 90 h e 30 h nas ementas. Vale a matriz, que fecha as 1.020 h de disciplinas do 2º ciclo.
+- **Aeroespacial, TCC:** a matriz o agrupa no bloco 9º–10º; o catálogo o põe no 9º, como o fluxograma do Fluxo BICT.
+
 ## Códigos SIGAA, nomes e equivalências (nov/2026)
 
 - `codigosSigaa` e `nomesAlternativos` vêm de históricos SIGAA/UFMA reais (quatro, hoje) (currículos BICT 25 – 2017.2 e Engenharia da Computação 10 – 2016.2), anonimizados em `src/lib/__fixtures__/`.
