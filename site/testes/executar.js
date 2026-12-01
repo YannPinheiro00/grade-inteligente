@@ -59,7 +59,7 @@ async function novaPagina(browser) {
   }
   await browser.close();
 
-  const resumo = { site: SITE, chromium: versao, node: process.version, data: new Date().toISOString(), duracaoMs: Date.now() - inicio,
+  const resumo = { site: path.relative(process.cwd(), path.resolve(SITE)), chromium: versao, node: process.version, data: new Date().toISOString(), duracaoMs: Date.now() - inicio,
     total: resultados.length, aprovados: resultados.filter((r) => r.ok).length, falhas: resultados.filter((r) => !r.ok).length };
   fs.writeFileSync(SAIDA, JSON.stringify({ resumo, resultados }, null, 2));
   for (const r of resultados) console.log(`${r.ok ? "✓" : "✗"} [${r.arquivo}] ${r.grupo} › ${r.nome}${r.ok ? "" : "\n    → " + r.erro}`);

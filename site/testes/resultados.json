@@ -1,6 +1,6 @@
 {
   "resumo": {
-    "site": "/home/user/degree-path-compass/site/public/index.html",
+    "site": "site/public/index.html",
     "chromium": "158.0.8127.36",
     "node": "v22.23.5",
     "data": "2026-12-01T18:52:10.688Z",
