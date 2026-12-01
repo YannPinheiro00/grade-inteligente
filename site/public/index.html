@@ -386,9 +386,16 @@ try { var p = JSON.parse(localStorage.getItem("grade-inteligente:preferencias"))
 
   /* Boas-vindas */
   .boas-vindas { min-height: 100dvh; display: grid; place-items: center; padding: var(--e-6) var(--gutter); }
-  .boas-vindas__in { max-width: 560px; display: grid; gap: var(--e-5); }
+  .boas-vindas__in { max-width: 600px; display: grid; gap: var(--e-5); }
   .boas-vindas h1 { font-size: var(--fs-h1); }
   .boas-vindas .acoes { display: grid; gap: var(--e-3); }
+  .jornada { display: grid; gap: var(--e-3); padding-top: var(--e-5); border-top: 1px solid var(--cor-borda); }
+  .jornada h2 { font-size: var(--fs-h3); }
+  .jornada__passos { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-3); counter-reset: passo; }
+  .jornada__passos li { counter-increment: passo; display: grid; grid-template-columns: 32px 1fr; gap: var(--e-3); align-items: start; background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); }
+  .jornada__passos li::before { content: counter(passo); width: 32px; height: 32px; border-radius: var(--r-pill); background: var(--cor-primaria-suave); color: var(--cor-primaria); font: 600 var(--fs-pequeno)/32px var(--fonte-mono); text-align: center; }
+  .jornada__passos strong { display: block; margin-bottom: 2px; }
+  .jornada__problema { background: var(--cor-superficie); border: 1px solid var(--cor-borda); border-left: 4px solid var(--cor-acento); border-radius: var(--r-2); padding: var(--e-3) var(--e-4); display: grid; gap: var(--e-2); }
   .marca { display: flex; align-items: center; gap: var(--e-3); }
   .marca__logo { width: 40px; height: 40px; border-radius: var(--r-2); background: var(--cor-primaria); color: var(--cor-sobre-primaria); display: grid; place-items: center; }
   .marca__logo svg { width: 22px; height: 22px; }
@@ -2203,7 +2210,27 @@ function telaBoasVindas() {
     h("div", { class: "acoes" },
       h("button", { class: "botao botao--primario botao--largo", type: "button", onclick: () => ir("#/historico") }, icone("arquivo"), "Começar com meu histórico"),
       h("button", { class: "botao botao--largo", type: "button", onclick: () => ir("#/configurar/1") }, "Preencher manualmente")),
-    h("p", { class: "pequeno texto-2 linha" }, icone("cadeado"), "Tudo fica no seu navegador. Nada é enviado para servidor nenhum.")));
+    h("p", { class: "pequeno texto-2 linha" }, icone("cadeado"), "Tudo fica no seu navegador. Nada é enviado para servidor nenhum."),
+    h("section", { class: "jornada", "aria-labelledby": "jornada-problema" },
+      h("h2", { id: "jornada-problema" }, "Para que serve"),
+      h("div", { class: "jornada__problema" },
+        h("p", {}, "No BICT, uma reprovação ou um semestre fora do fluxo desorganiza o plano: os pré-requisitos travam disciplinas e fica difícil saber o que dá para cursar."),
+        h("p", { class: "texto-2" }, "A Grade Inteligente lê o seu histórico, aplica as regras dos PPCs (pré-requisitos, equivalências e limite de créditos) e monta uma grade possível, explicando o motivo de cada escolha. A decisão final é sempre sua."))),
+    h("section", { class: "jornada", "aria-labelledby": "jornada-passos" },
+      h("h2", { id: "jornada-passos" }, "Como funciona, passo a passo"),
+      h("ol", { class: "jornada__passos" },
+        h("li", {}, h("div", {}, h("strong", {}, "Envie o seu histórico"), h("span", { class: "texto-2" }, "Baixe o PDF no SIGAA (Ensino › Emitir Histórico) e anexe aqui. Se preferir, pule e preencha manualmente."))),
+        h("li", {}, h("div", {}, h("strong", {}, "Confira a leitura"), h("span", { class: "texto-2" }, "Veja o que foi lido como aprovado, reprovado ou em andamento e corrija o que estiver errado antes de aplicar."))),
+        h("li", {}, h("div", {}, h("strong", {}, "Diga o seu caminho"), h("span", { class: "texto-2" }, "Escolha o percurso (só o BICT ou BICT + engenharia), o ramo quando houver, o turno e o período em que você está."))),
+        h("li", {}, h("div", {}, h("strong", {}, "Informe a sua rotina"), h("span", { class: "texto-2" }, "Diga em que turnos pode ter aula. Se quiser, ajuste o limite de créditos e de disciplinas pesadas."))),
+        h("li", {}, h("div", {}, h("strong", {}, "Receba a grade sugerida"), h("span", { class: "texto-2" }, "Cada disciplina vem com o motivo da escolha. Acompanhe também a trilha do curso e a previsão de formatura."))))),
+    h("section", { class: "jornada", "aria-labelledby": "jornada-dicas" },
+      h("h2", { id: "jornada-dicas" }, "Dicas de uso"),
+      h("ul", { class: "lista-simples texto-2" },
+        h("li", {}, "Marque “sem turma” nas disciplinas que não serão ofertadas e a grade é refeita na hora."),
+        h("li", {}, "Errou algum ajuste? Use Desfazer: as últimas 20 ações podem ser revertidas."),
+        h("li", {}, "Exporte ou imprima a grade para levar à coordenação na matrícula."),
+        h("li", {}, "A sugestão é um apoio: confira sempre a oferta real de turmas no SIGAA.")))));
 }
 function topoOnb(rotulo, passo) {
   return h("div", { class: "onb__topo" },
