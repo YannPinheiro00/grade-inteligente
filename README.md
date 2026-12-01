@@ -16,7 +16,7 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 - **Todas as tentativas** de cada disciplina são consideradas e guardadas. Cada tentativa é ligada ao catálogo por três verificações: **código SIGAA**, **nome** (inclusive como o SIGAA escreve) e **equivalência** (Apêndice B do PPC do BICT e seção "Equivalências" do próprio histórico).
 - Situação consolidada: **aprovada** se houver aprovação confirmada em qualquer tentativa; **em andamento** se houver matrícula ativa; **reprovada** se só houver reprovações; **pendente** sem tentativa válida (cancelamento e trancamento não contam); **a confirmar** quando a única aprovação vem de componente de outro código sem equivalência registrada, quando a situação não é reconhecida ou quando o SIGAA ainda lista a disciplina como pendente. Nenhuma aprovação é presumida.
 - A lista "Componentes Curriculares Obrigatórios Pendentes" do SIGAA é usada como conferência, nunca como aprovação.
-- Testes com três históricos reais **anonimizados** em `src/lib/__fixtures__/` (BICT formando, BICT ativo e Engenharia da Computação).
+- Testes com quatro históricos reais **anonimizados** em `src/lib/__fixtures__/` (BICT formando, BICT ativo e dois alunos da Engenharia da Computação).
 
 ## Organização
 

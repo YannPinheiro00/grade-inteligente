@@ -1,6 +1,6 @@
 /**
- * Testes da leitura do histórico do SIGAA, inclusive com três históricos reais anonimizados
- * (formando do BICT, aluno ativo do BICT e aluno da engenharia).
+ * Testes da leitura do histórico do SIGAA, inclusive com quatro históricos reais anonimizados
+ * (formando do BICT, aluno ativo do BICT e dois alunos da engenharia).
  */
 import { describe, it, expect } from "vitest";
 import {
@@ -19,6 +19,7 @@ import { curriculo, DISCIPLINAS } from "./grade";
 import bictFormando from "./__fixtures__/historico-bict-formando.json";
 import bictAtivo from "./__fixtures__/historico-bict-ativo.json";
 import engenharia from "./__fixtures__/historico-engenharia.json";
+import engenharia2 from "./__fixtures__/historico-engenharia-2.json";
 
 // Atalhos: currículo de referência, leitura + consolidação de um histórico e consultas ao resultado.
 const cur = curriculo("computacao");
@@ -165,6 +166,7 @@ describe("históricos SIGAA reais (anonimizados)", () => {
   const formando = consolidar(bictFormando as { itens: ItemPdf[] });
   const ativo = consolidar(bictAtivo as { itens: ItemPdf[] });
   const eng = consolidar(engenharia as { itens: ItemPdf[] });
+  const eng2 = consolidar(engenharia2 as { itens: ItemPdf[] });
 
   it("lê todas as linhas da tabela e o cabeçalho do curso", () => {
     const l1 = lerHistoricoSigaa((bictFormando as { itens: ItemPdf[] }).itens);
@@ -257,6 +259,33 @@ describe("históricos SIGAA reais (anonimizados)", () => {
     for (const c of ["CE009", "CE011", "CE015"]) expect(situacao(eng, c), c).toBe("em_andamento");
   });
 
+  // Segundo aluno da engenharia: reingresso no 2º ciclo, com o BICT inteiro registrado como
+  // "cumpriu" num único período letivo e sem nenhuma reprovação no histórico.
+  it("segundo histórico da engenharia: tudo o que foi cumprido vira aprovação", () => {
+    const aprovadas = eng2.disciplinas.filter((d) => d.situacao === "aprovada");
+    expect(aprovadas).toHaveLength(48);
+    // Toda aprovação tem uma tentativa aprovada, salvo o TCC e as atividades do BICT,
+    // que contam como cumpridos para quem já está na engenharia.
+    for (const d of aprovadas)
+      if (!["BC024", "BC025"].includes(d.codigo))
+        expect(
+          d.tentativas.some((t) => t.situacao === "cumpriu" || t.situacao === "aprovado"),
+          d.codigo,
+        ).toBe(true);
+    expect(eng2.disciplinas.some((d) => d.situacao === "reprovada")).toBe(false);
+    expect(eng2.disciplinas.some((d) => d.situacao === "indeterminada")).toBe(false);
+  });
+
+  it("segundo histórico da engenharia: matrículas e pendências seguem o SIGAA", () => {
+    for (const c of ["CE004", "CE009", "CE011", "CE018"])
+      expect(situacao(eng2, c), c).toBe("em_andamento");
+    // Funções de Várias Variáveis do currículo de 2013 (90 h) equivale às duas disciplinas de 2017.
+    for (const c of ["BC017", "BC021", "CE001", "CE002", "CE003", "CE005", "CE016", "CE019"])
+      expect(situacao(eng2, c), c).toBe("pendente");
+    // Optativa que o SIGAA aceita, mas que não está no rol do PPC, fica fora do catálogo.
+    expect(eng2.foraDoCatalogo.map((t) => t.codigo)).toContain("EECP0033");
+  });
+
   it("atividades complementares do BICT não contam como as da engenharia", () => {
     expect(situacao(formando, "BC025")).toBe("aprovada");
     expect(situacao(formando, "CE019")).toBe("não cursada");
@@ -269,7 +298,7 @@ describe("históricos SIGAA reais (anonimizados)", () => {
   });
 
   it("nenhum conflito com a lista de pendentes do próprio SIGAA", () => {
-    for (const r of [formando, ativo, eng]) {
+    for (const r of [formando, ativo, eng, eng2]) {
       const conflitos = r.disciplinas.filter((d) => d.pendenteNoSigaa && d.situacao === "aprovada");
       expect(conflitos).toEqual([]);
     }
@@ -277,7 +306,7 @@ describe("históricos SIGAA reais (anonimizados)", () => {
 
   it("todas as disciplinas citadas existem no catálogo", () => {
     const codigos = new Set(DISCIPLINAS.map((d) => d.codigo));
-    for (const r of [formando, ativo, eng])
+    for (const r of [formando, ativo, eng, eng2])
       expect(r.disciplinas.every((d) => codigos.has(d.codigo))).toBe(true);
   });
 });
