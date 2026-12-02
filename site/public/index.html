@@ -1759,7 +1759,7 @@ function fluxograma(todos) {
 function controlesFluxo() {
   const cheio = !!ui.fluxoCheio;
   return [
-    h("button", { class: "botao" + (ui.fluxoAnimando ? " botao--primario" : ""), type: "button", onclick: alternarAnimacao }, icone(ui.fluxoAnimando ? "pausa" : "play"), ui.fluxoAnimando ? "Parar animação" : "Animar pré-requisitos"),
+    h("button", { class: "botao" + (ui.fluxoAnimando ? " botao--primario" : ""), type: "button", onclick: alternarAnimacao }, icone(ui.fluxoAnimando ? "pausa" : "play"), ui.fluxoAnimando ? "Parar animação" : "Animar bases aconselhadas"),
     h("label", { class: "chip", style: { cursor: "pointer" } }, h("input", { type: "checkbox", checked: ui.fluxoTodas !== false, style: { "accent-color": "var(--cor-primaria)" }, onchange: (e) => { ui.fluxoTodas = e.target.checked; document.getElementById("fluxo")?.setAttribute("data-todas", e.target.checked ? "1" : "0"); } }), "Todas as ligações"),
     h("button", { class: "botao", type: "button", onclick: marcarAnterioresComConfirmacao }, "Marcar períodos anteriores"),
     h("button", { class: "botao", type: "button", "aria-pressed": cheio ? "true" : "false", onclick: alternarTelaCheia }, icone(cheio ? "reduzir" : "expandir"), cheio ? "Sair da tela cheia" : "Tela cheia"),
@@ -2265,8 +2265,8 @@ function telaBoasVindas() {
     h("section", { class: "jornada", "aria-labelledby": "jornada-problema" },
       h("h2", { id: "jornada-problema" }, "Para que serve"),
       h("div", { class: "jornada__problema" },
-        h("p", {}, "No BICT, uma reprovação ou um semestre fora do fluxo desorganiza o plano: os pré-requisitos travam disciplinas e fica difícil saber o que dá para cursar."),
-        h("p", { class: "texto-2" }, "A Grade Inteligente lê o seu histórico, aplica as regras dos PPCs (pré-requisitos, equivalências e limite de créditos) e monta uma grade possível, explicando o motivo de cada escolha. A decisão final é sempre sua."))),
+        h("p", {}, "No BICT, uma reprovação ou um semestre fora do fluxo desorganiza o plano: as disciplinas dependem umas das outras e fica difícil saber o que vale a pena cursar agora. As bases são só aconselhadas e não impedem a matrícula, mas cursar sem elas aumenta o risco de nova reprovação."),
+        h("p", { class: "texto-2" }, "A Grade Inteligente lê o seu histórico, aplica as regras dos PPCs (bases aconselhadas, equivalências e limite de créditos) e monta uma grade possível, explicando o motivo de cada escolha. A decisão final é sempre sua."))),
     h("section", { class: "jornada", "aria-labelledby": "jornada-passos" },
       h("h2", { id: "jornada-passos" }, "Como funciona, passo a passo"),
       h("ol", { class: "jornada__passos" },
