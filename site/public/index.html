@@ -192,6 +192,15 @@ try { var p = JSON.parse(localStorage.getItem("grade-inteligente:preferencias"))
   .selo--pesada { background: var(--cor-erro-suave); color: var(--cor-erro); }
   .selo--moderada { background: var(--cor-atencao-suave); color: var(--cor-atencao); }
   .selo--parcial { background: var(--cor-info-suave); color: var(--cor-info); }
+  .selo--leve { background: var(--cor-sucesso-suave); color: var(--cor-sucesso); }
+  .criterios { font-size: var(--fs-pequeno); }
+  .criterios > summary { min-height: 40px; padding: 0 var(--e-3); font-weight: 500; gap: var(--e-2); }
+  .criterios .acordeao__corpo { padding: 0 var(--e-3) var(--e-3); }
+  .criterios__niveis { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-2); }
+  .criterios__nivel { border: 1px solid var(--cor-borda); border-radius: var(--r-2); padding: var(--e-2) var(--e-3); display: grid; gap: 2px; }
+  .criterios__nivel[data-atual="1"] { border-color: var(--cor-primaria); box-shadow: 0 0 0 1px var(--cor-primaria); }
+  .criterios__nivel .linha { flex-wrap: wrap; gap: 6px; }
+  .criterios__marca { font-weight: 600; color: var(--cor-primaria); }
   .led { width: 8px; height: 8px; border-radius: 50%; background: var(--led, var(--cor-texto-3)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--led, var(--cor-texto-3)) 22%, transparent); flex: none; }
   [data-estado="aprovada"] { --led: var(--cor-sucesso); }
   [data-estado="cursando"] { --led: var(--cor-info); }
@@ -1859,6 +1868,8 @@ function atualizarDetalheFluxo(cod) {
       selecionado ? h("button", { class: "botao botao--icone botao--fantasma fx-detalhe__fechar", type: "button", "aria-label": "Fechar detalhes", onclick: () => { ui.fluxoSel = null; marcarSelecionado(); focarFluxo(null); } }, icone("fechar")) : null),
     h("p", {}, bases.length ? ["Base aconselhada: ", h("strong", {}, bases.map((b) => V.ctx.mapa.get(b.codigo).nome + (b.tipo === "complementar" ? " (sugestão)" : "")).join(", "))] : "Sem base aconselhada cadastrada",
       lib ? h("span", { class: "texto-2" }, ` · base de ${plural(lib, "disciplina")} adiante`) : null),
+    (() => { const d = dificuldade(V.ctx, st, c); return h("p", { class: "linha fx-detalhe__dif" }, h("span", { class: "texto-2" }, "Dificuldade estimada:"), seloDificuldade(d, true),
+      selecionado ? h("button", { class: "link", type: "button", onclick: () => { ui.criterios.add("disciplina:" + cod); ir("#/disciplina/" + cod); } }, "Como classificamos?") : null); })(),
     st.obs[cod] ? h("p", { class: "texto-2" }, st.obs[cod]) : null,
     V.naGrade.has(cod) ? h("div", { class: "linha" }, h("span", { class: "texto-2" }, `Sugerida para a ${P.turnos[V.grade.itens.find((i) => i.codigo === cod).turno].nome}:`), seletorOferta(V.grade.itens.find((i) => i.codigo === cod))) : null,
     st.tentativas[cod] ? h("p", { class: "texto-2 mono" }, st.tentativas[cod]) : null,
@@ -2084,6 +2095,46 @@ function seloDificuldade(d, mostrarLeve = false) {
   if (d.nivel === "leve" && !mostrarLeve) return null;
   return h("span", { class: `selo selo--${d.nivel}`, title: d.motivo }, NIVEL_ROTULO[d.nivel]);
 }
+/** Números da classificação, calculados dos próprios dados: quantas disciplinas há em cada nível, os motivos
+ *  mais comuns de cada um e quantas componentes do catálogo ficam sem classificação revisada (usam a regra de reserva). */
+let RESUMO_DIF = null;
+function resumoDificuldade() {
+  if (RESUMO_DIF) return RESUMO_DIF;
+  const niveis = { leve: { n: 0, motivos: new Map() }, moderada: { n: 0, motivos: new Map() }, pesada: { n: 0, motivos: new Map() } };
+  for (const d of Object.values(D.dificuldade)) { const x = niveis[d.nivel]; if (!x) continue; x.n++; x.motivos.set(d.motivo, (x.motivos.get(d.motivo) || 0) + 1); }
+  const semClass = D.catalogo.filter((c) => !D.dificuldade[c.codigo]);
+  RESUMO_DIF = { niveis, semClass: semClass.length, semClassOptativas: semClass.every((c) => c.optativa) };
+  return RESUMO_DIF;
+}
+const NIVEL_DESCRICAO = {
+  leve: "Leitura, escrita, gestão, laboratórios e atividades sem aula regular.",
+  moderada: "Conteúdo técnico com cálculos, física, química, programação e projetos práticos.",
+  pesada: "Teoria matemática avançada, bases de matemática com muita reprovação e teoria da computação abstrata.",
+};
+/** Caixa recolhível "Como classificamos a dificuldade?". Com `dif`, destaca o nível da disciplina ("Esta disciplina",
+ *  ou "Sua escolha" quando o aluno ajustou). O estado aberto fica em ui.criterios pela `chave`, gravado já no clique
+ *  do título: assim a caixa não fecha quando o painel é redesenhado logo depois (ex.: ao escolher a dificuldade). */
+function criteriosDificuldade(chave, dif = null) {
+  const R = resumoDificuldade(), Pr = P.dificuldadeReserva;
+  const aberta = ui.criterios.has(chave);
+  const titulo = dif ? "Como classificamos a dificuldade desta disciplina?" : "Como classificamos a dificuldade?";
+  const el = h("details", { class: "acordeao criterios", open: aberta || null, "data-criterios": chave, ontoggle: (e) => { e.currentTarget.open ? ui.criterios.add(chave) : ui.criterios.delete(chave); } },
+    h("summary", { onclick: (e) => { const d = e.currentTarget.parentElement; d.open ? ui.criterios.delete(chave) : ui.criterios.add(chave); } }, titulo, icone("chevron")),
+    h("div", { class: "acordeao__corpo" },
+      h("p", {}, "Cada disciplina recebe um de três níveis, revisado a partir da ementa do PPC e do tipo de conteúdo. É uma estimativa do app, não um dado do PPC."),
+      h("ul", { class: "criterios__niveis" }, ["leve", "moderada", "pesada"].map((n) => {
+        const x = R.niveis[n], atual = dif && dif.nivel === n;
+        const exemplos = [...x.motivos.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([m]) => m);
+        return h("li", { class: "criterios__nivel", "data-nivel": n, "data-atual": atual ? "1" : "0" },
+          h("div", { class: "linha" }, seloDificuldade({ nivel: n, motivo: "" }, true), h("span", { class: "texto-2 mono" }, plural(x.n, "disciplina")),
+            atual ? h("span", { class: "criterios__marca" }, dif.ajustada ? "Sua escolha" : "Esta disciplina") : null),
+          h("span", {}, NIVEL_DESCRICAO[n]),
+          exemplos.length ? h("span", { class: "texto-2" }, "Motivos mais comuns: " + exemplos.join("; ") + ".") : null);
+      })),
+      R.semClass ? h("p", { class: "texto-2" }, `${R.semClass} ${R.semClassOptativas ? "optativas" : "componentes"} ainda não têm classificação revisada. Nelas o app soma pontos: conteúdo denso (+${Pr.pontosConteudoDenso}), carga de ${Pr.cargaAlta} h ou mais (+${Pr.pontosCargaAlta}) e cadeia de ${Pr.profundidadeAlta} ou mais bases (+${Pr.pontosProfundidade}). Com ${Pr.pontosPesada} pontos ou mais é Difícil; com ${Pr.pontosModerada}, Intermediária; sem pontos, Fácil.`) : null,
+      h("p", { class: "texto-2" }, "Se você já reprovou numa disciplina Fácil, ela passa a Intermediária. Em \"Dificuldade para mim\" você pode escolher outro nível, e a sua escolha vale para a grade.")));
+  return el;
+}
 function aviso(texto, acaoRotulo, acaoFn, tipo = "") {
   return h("div", { class: "aviso " + (tipo ? "aviso--" + tipo : ""), role: "note" }, icone(tipo === "info" ? "info" : "alerta"), h("span", {}, texto),
     acaoRotulo ? h("button", { class: "aviso__acao", type: "button", onclick: acaoFn }, acaoRotulo) : null);
@@ -2155,7 +2206,7 @@ function aoMudarRota() {
 
 /* ---------- Render principal ---------- */
 const raiz = () => document.getElementById("app");
-const ui = { expandidos: new Set(), porQue: new Set(), trilhaModo: null, trilhaFiltro: "todas", trilhaPeriodo: null, buscaCurriculo: "", leitura: null, conferencia: null, onbPeriodoAtalho: null, onbCursando: null, menuAberto: false };
+const ui = { expandidos: new Set(), porQue: new Set(), criterios: new Set(), trilhaModo: null, trilhaFiltro: "todas", trilhaPeriodo: null, buscaCurriculo: "", leitura: null, conferencia: null, onbPeriodoAtalho: null, onbCursando: null, menuAberto: false };
 
 function render() {
   const r = rotaAtual.area === "disciplina" ? { area: ultimaArea } : rotaAtual;
@@ -2327,7 +2378,8 @@ function controlesLimites() {
     h("div", { class: "campo" }, h("div", { class: "linha" }, h("span", { class: "campo__rotulo" }, "Limite de créditos"), h("span", { class: "espaco" }), valor), range, confirmarLbl),
     h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Disciplinas difíceis por semestre"),
       radiogroup("Limite de difíceis", [...L.pesadasOpcoes.map((n) => ({ valor: n, rotulo: String(n) })), { valor: "sem", rotulo: "Sem limite" }], st.maxPesadas ?? "sem", (v) => acao((s) => (s.maxPesadas = v === "sem" ? null : v))),
-      h("p", { class: "dica" }, "A dificuldade é uma estimativa do app, não um dado do PPC.")),
+      h("p", { class: "dica" }, "A dificuldade é uma estimativa do app, não um dado do PPC."),
+      criteriosDificuldade("limites")),
   ];
 }
 
@@ -2423,6 +2475,7 @@ function cartaoGrade(it) {
     it.detalhes.length ? h("ul", { class: "lista-simples" }, it.detalhes.map((t) => h("li", {}, t))) : null,
     it.alerta ? h("p", { class: "cartao__alerta linha" }, icone("alerta"), it.alerta) : null,
     h("p", { class: "texto-2" }, `Dificuldade estimada: ${NIVEL_ROTULO[it.dificuldade.nivel]} (${it.dificuldade.motivo}).`),
+    criteriosDificuldade("grade:" + it.codigo, it.dificuldade),
     h("div", { class: "cartao__acoes" },
       h("button", { class: "botao botao--fantasma", type: "button", "aria-expanded": ui.porQue.has(it.codigo) ? "true" : "false", onclick: () => { ui.porQue.has(it.codigo) ? ui.porQue.delete(it.codigo) : ui.porQue.add(it.codigo); render(); } }, "Por que esta?")),
     ui.porQue.has(it.codigo) ? h("div", { class: "por-que" }, h("div", { class: "rotulo" }, "O que contou na escolha"), h("ul", { class: "lista-simples" }, it.prioridade.partes.map((p) => h("li", {}, p.valor < 0 ? `${p.rotulo} (puxa para baixo)` : p.rotulo)))) : null,
@@ -2595,7 +2648,8 @@ function abrirDisciplina(cod) {
       })),
     h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Dificuldade para mim"),
       radiogroup("Dificuldade para mim", [{ valor: "", rotulo: "Automática" }, ...["leve", "moderada", "pesada"].map((n) => ({ valor: n, rotulo: NIVEL_ROTULO[n] }))], st.dif[cod] || "", (v) => acao((s) => { if (v) s.dif[cod] = v; else delete s.dif[cod]; })),
-      h("p", { class: "dica" }, `Estimativa: ${NIVEL_ROTULO[dif.nivel]} · ${dif.motivo}. É uma estimativa do app, não um dado do PPC.`)),
+      h("p", { class: "dica" }, `Estimativa: ${NIVEL_ROTULO[dif.nivel]} · ${dif.motivo}. É uma estimativa do app, não um dado do PPC.`),
+      criteriosDificuldade("disciplina:" + cod, dif)),
     bases.length ? h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Depende de"), h("ul", { class: "lista-simples" }, bases.map(linkDisc))) : null,
     libera.length ? h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Libera"), h("ul", { class: "lista-simples" }, libera.map(linkDisc))) : null,
     st.tentativas[cod] ? h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Tentativas no histórico"), h("p", { class: "mono pequeno" }, st.tentativas[cod])) : null,

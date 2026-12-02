@@ -1123,6 +1123,66 @@ t(g, "o painel da formação generalista mostra as cargas do PPC do BICT", async
   for (const x of ["Formação generalista", "Núcleo formativo", "Eletivas generalistas", "Livre escolha"]) if (!txt.includes(x)) throw new Error(`"${x}" ausente`);
 });
 
+g = "Critérios de dificuldade";
+/** Lê a caixa de critérios: aberta ou não, contagem por nível e qual nível está marcado. */
+const lerCriterios = (page, sel) => page.$eval(sel, (d) => ({
+  aberta: d.open,
+  niveis: [...d.querySelectorAll(".criterios__nivel")].map((li) => ({ nivel: li.dataset.nivel, texto: li.textContent, atual: li.dataset.atual === "1" })),
+  marca: d.querySelector(".criterios__marca")?.textContent || null,
+}));
+t(g, "o painel da disciplina tem a caixa fechada; aberta, mostra os três níveis com as contagens dos dados e marca o da disciplina", async (page) => {
+  await plano(page, { status: { BC001: "aprovada" } }, "#/disciplina/BC010");
+  const sel = '#sheet details[data-criterios="disciplina:BC010"]';
+  if ((await lerCriterios(page, sel)).aberta) throw new Error("a caixa deveria começar fechada");
+  await page.click(sel + " > summary");
+  const c = await lerCriterios(page, sel);
+  const esperado = await page.evaluate(() => { const n = { leve: 0, moderada: 0, pesada: 0 }; for (const d of Object.values(D.dificuldade)) n[d.nivel]++; return { n, nivel: dificuldade(V.ctx, st, V.ctx.mapa.get("BC010")).nivel }; });
+  if (!c.aberta) throw new Error("a caixa não abriu");
+  if (c.niveis.map((x) => x.nivel).join() !== "leve,moderada,pesada") throw new Error("níveis: " + JSON.stringify(c.niveis));
+  for (const x of c.niveis) if (!x.texto.includes(`${esperado.n[x.nivel]} disciplinas`)) throw new Error(`${x.nivel}: contagem errada em "${x.texto}"`);
+  if (!/Fácil/.test(c.niveis[0].texto) || !/Intermediária/.test(c.niveis[1].texto) || !/Difícil/.test(c.niveis[2].texto)) throw new Error("rótulos dos níveis");
+  if (c.niveis.find((x) => x.atual)?.nivel !== esperado.nivel || c.marca !== "Esta disciplina") throw new Error("nível marcado: " + JSON.stringify(c));
+  const txt = await page.textContent(sel);
+  if (!/optativas ainda não têm classificação revisada/.test(txt)) throw new Error("falta a regra das optativas sem classificação");
+});
+t(g, "a caixa continua aberta ao escolher a dificuldade logo depois de abrir, e marca \"Sua escolha\"", async (page) => {
+  await plano(page, { status: { BC001: "aprovada" } }, "#/disciplina/BC010");
+  const sel = '#sheet details[data-criterios="disciplina:BC010"]';
+  // Os dois cliques no mesmo instante: o evento "toggle" do <details> só chega depois, e a caixa não pode fechar.
+  await page.evaluate((sel) => {
+    document.querySelector(sel + " > summary").click();
+    [...document.querySelectorAll('#sheet [role="radiogroup"][aria-label="Dificuldade para mim"] [role="radio"]')].find((b) => b.textContent === "Fácil").click();
+  }, sel);
+  await page.waitForTimeout(100);
+  const c = await lerCriterios(page, sel);
+  if (!c.aberta) throw new Error("a caixa fechou ao mudar a dificuldade");
+  if (c.niveis.find((x) => x.atual)?.nivel !== "leve" || c.marca !== "Sua escolha") throw new Error("marca: " + JSON.stringify(c));
+});
+t(g, "o cartão expandido da Grade e o painel Ajustar carga também têm a caixa", async (page) => {
+  await plano(page, { periodo: 1, status: { BC001: "aprovada" } }, "#/grade");
+  const cod = await page.$eval("#principal .turnos .cartao[data-codigo]", (el) => el.dataset.codigo);
+  await page.evaluate((cod) => { ui.expandidos.add(cod); render(); }, cod);
+  await page.waitForTimeout(100);
+  if (!(await page.$(`#principal details[data-criterios="grade:${cod}"]`))) throw new Error("caixa ausente no cartão " + cod);
+  await page.evaluate(() => abrirAjustarCarga());
+  await page.waitForTimeout(100);
+  const sel = '#sheet details[data-criterios="limites"]';
+  await page.click(sel + " > summary");
+  const c = await lerCriterios(page, sel);
+  if (!c.aberta || c.niveis.length !== 3 || c.marca) throw new Error("caixa em Ajustar carga: " + JSON.stringify(c));
+});
+t(g, "no fluxograma, a disciplina selecionada mostra a dificuldade e o link \"Como classificamos?\" abre o painel com a caixa aberta", async (page) => {
+  await plano(page, { status: { BC001: "aprovada" } }, "#/trilha", { trilhaModo: "diagrama" });
+  await page.evaluate(() => { pararAnimacao(); ui.fluxoSel = "BC010"; marcarSelecionado(); atualizarDetalheFluxo("BC010"); });
+  await page.waitForTimeout(100);
+  const linha = await page.textContent("#fluxo-detalhe .fx-detalhe__dif");
+  if (!/Dificuldade estimada:/.test(linha) || !/Como classificamos\?/.test(linha)) throw new Error("linha: " + linha);
+  await page.click('#fluxo-detalhe button:text-is("Como classificamos?")');
+  await page.waitForTimeout(200);
+  const c = await lerCriterios(page, '#sheet details[data-criterios="disciplina:BC010"]');
+  if (!c.aberta || c.marca !== "Esta disciplina") throw new Error("painel: " + JSON.stringify(c));
+});
+
 g = "Dados, privacidade e desfazer";
 t(g, "o plano fica só na aba (sessionStorage); localStorage guarda só tema e movimento", async (page) => {
   await plano(page, { status: { BC001: "aprovada" } }, "#/grade");
@@ -1219,7 +1279,7 @@ A nova suíte roda o próprio \`index.html\` num navegador real (Chromium) e cha
 
 | Arquivo | O que testa | Testes | Aprovados |
 | --- | --- | ---: | ---: |
-${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos e previsão", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
+${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos e previsão", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, critérios de dificuldade, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
 | **Total** | | **${resumo.total}** | **${resumo.aprovados}** |
 
 Os casos da suíte antiga foram portados um a um, com as mesmas expectativas sempre que a regra continua a mesma. Os testes de interface, que antes renderizavam componentes React isolados, agora abrem o site numa aba nova e navegam pelas rotas. Foram acrescentados casos para o que só existe nesta versão: horário do SIGAA (conflito), validação do estado salvo, armazenamento só na aba, ausência de envio de dados, pilha de desfazer e importação completa do histórico pela tela.

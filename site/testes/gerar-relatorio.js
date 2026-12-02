@@ -40,7 +40,7 @@ A nova suíte roda o próprio \`index.html\` num navegador real (Chromium) e cha
 
 | Arquivo | O que testa | Testes | Aprovados |
 | --- | --- | ---: | ---: |
-${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos e previsão", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
+${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos e previsão", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, critérios de dificuldade, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
 | **Total** | | **${resumo.total}** | **${resumo.aprovados}** |
 
 Os casos da suíte antiga foram portados um a um, com as mesmas expectativas sempre que a regra continua a mesma. Os testes de interface, que antes renderizavam componentes React isolados, agora abrem o site numa aba nova e navegam pelas rotas. Foram acrescentados casos para o que só existe nesta versão: horário do SIGAA (conflito), validação do estado salvo, armazenamento só na aba, ausência de envio de dados, pilha de desfazer e importação completa do histórico pela tela.
