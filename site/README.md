@@ -6,7 +6,7 @@ Esta pasta guarda a versão atual do protótipo, um único arquivo HTML com o mo
 | --- | --- |
 | `public/index.html` | O site. Abre direto no navegador, sem build nem dependências. |
 | `wrangler.jsonc` | Publicação no Cloudflare Workers (gradeinteligente.yann-pinhero.workers.dev). |
-| `testes/` | Suíte de 150 testes automáticos, executada no Chromium com o Playwright. |
+| `testes/` | Suíte de 154 testes automáticos, executada no Chromium com o Playwright. |
 
 O relatório da última execução está em [`docs/relatorio-testes-html`](../docs/relatorio-testes-html/relatorio-testes.md).
 
