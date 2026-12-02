@@ -444,7 +444,7 @@ export function TrilhaFormativa({
             className="gap-1.5"
           >
             {animando ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-            {animando ? "Parar animação" : "Animar pré-requisitos (2º+)"}
+            {animando ? "Parar animação" : "Animar bases aconselhadas (2º+)"}
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={onMarcarAnteriores}>
             Marcar períodos anteriores
