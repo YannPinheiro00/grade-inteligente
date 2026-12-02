@@ -649,7 +649,8 @@ describe("limite de disciplinas difíceis", () => {
     expect(nivel("Banco de Dados")).toBe("moderada");
     expect(nivel("Paradigmas de Programação")).toBe("moderada");
     expect(nivel("Vetores e Geometria Analítica")).toBe("pesada");
-    expect(nivel("Comunicação de Dados e Redes de Computadores")).toBe("moderada");
+    // 90 h no fim de uma cadeia longa de bases (Arquitetura de Computadores, Sistemas Operacionais)
+    expect(nivel("Comunicação de Dados e Redes de Computadores")).toBe("pesada");
     // eram leves, mas exigem bastante
     expect(nivel("Algoritmos e Estruturas de Dados I")).toBe("moderada");
     expect(nivel("Eletrônica Aplicada")).toBe("moderada");
