@@ -25,6 +25,7 @@ const M = {
   programacao: "programação e lógica",
   tecnica: "conteúdo técnico com cálculos",
   sistemas: "sistemas computacionais com projeto prático",
+  cargaCadeia: "carga de 90 h e cadeia longa de bases",
   matematica: "matemática aplicada",
   quimica: "química com cálculos",
   laboratorio: "laboratório ou prática",
@@ -130,7 +131,7 @@ export const DIFICULDADE: Record<string, Entrada> = {
   CE002: ["pesada", M.teoriaAvancada], // Análise de Sistemas Lineares
   CE003: ["pesada", M.teoriaAvancada], // Computação Gráfica
   CE004: ["pesada", M.teoriaComputacao], // Lógica e Matemática Discreta
-  CE005: ["moderada", M.sistemas], // Comunicação de Dados e Redes de Computadores
+  CE005: ["pesada", M.cargaCadeia], // Comunicação de Dados e Redes de Computadores
   CE006: ["pesada", M.teoriaAvancada], // Engenharia de Controle
   CE007: ["pesada", M.teoriaAvancada], // Processamento Digital de Sinais
   CE008: ["pesada", M.teoriaComputacao], // Métodos Formais

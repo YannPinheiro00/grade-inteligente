@@ -608,7 +608,7 @@ t(g, "classificação revisada das disciplinas", () => {
   const n = (nome) => T.dif(T.porNome(nome).codigo).nivel;
   const esperado = {
     "Banco de Dados": "moderada", "Paradigmas de Programação": "moderada", "Vetores e Geometria Analítica": "pesada",
-    "Comunicação de Dados e Redes de Computadores": "moderada", "Algoritmos e Estruturas de Dados I": "moderada",
+    "Comunicação de Dados e Redes de Computadores": "pesada", "Algoritmos e Estruturas de Dados I": "moderada",
     "Eletrônica Aplicada": "moderada", "Cálculo Numérico": "pesada", "Álgebra Linear": "pesada",
     "Fenômenos Mecânicos": "moderada", "Fenômenos Eletromagnéticos": "moderada", "Mecânica dos Sólidos": "moderada",
     "Mecânica dos Fluidos": "moderada", "Introdução à Probabilidade e Estatística": "pesada", "Lógica e Matemática Discreta": "pesada",
