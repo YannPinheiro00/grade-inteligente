@@ -81,9 +81,22 @@ Cada arquivo começa com um comentário, em português, que explica o seu papel;
 ```sh
 bun install
 bun run dev      # servidor local
-bun run test     # testes (vitest)
 bun run lint
 bun run build
 ```
+
+## Testes
+
+São duas suítes: 136 testes da versão em React (Vitest) e 154 do site em HTML (`site/public/index.html`), que abrem o próprio arquivo num Chromium controlado pelo Playwright. Pré-requisito: Node 20 ou mais novo, e o Bun (recomendado) ou o npm.
+
+```sh
+bun install                  # ou: npm install
+bun run test:navegador       # só na primeira vez: baixa o Chromium do Playwright
+bun run test                 # roda as duas suítes (136 + 154)
+```
+
+Também dá para rodar uma suíte só, com `bun run test:react` ou `bun run test:site`, e gerar o relatório em `docs/relatorio-testes-html` com `bun run test:relatorio`. Com o npm, troque `bun run` por `npm run`. O arquivo `.npmrc` liga a opção `legacy-peer-deps`, que contorna um erro do npm ("Cannot read properties of null (reading 'edgesOut')") com as dependências deste projeto.
+
+As duas suítes também rodam no GitHub Actions (`.github/workflows/testes.yml`) a cada envio à `main` e em cada pull request; o resultado aparece na aba Actions e no próprio pull request.
 
 Alterações enviadas para `main` no GitHub sincronizam com o Lovable. Para atualizar o site publicado, use **Publish → Update** no Lovable.

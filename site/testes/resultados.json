@@ -3,8 +3,8 @@
     "site": "site/public/index.html",
     "chromium": "158.0.8127.36",
     "node": "v22.23.5",
-    "data": "2026-12-02T14:39:12.859Z",
-    "duracaoMs": 20357,
+    "data": "2026-12-02T14:49:37.556Z",
+    "duracaoMs": 19561,
     "total": 154,
     "aprovados": 154,
     "falhas": 0
@@ -16,7 +16,7 @@
       "nome": "prioriza disciplinas reprovadas",
       "ok": true,
       "erro": null,
-      "ms": 15
+      "ms": 11
     },
     {
       "arquivo": "motor.test.js",
@@ -40,7 +40,7 @@
       "nome": "oferta sem turma no turno: refaz a recomendação sem a disciplina naquele turno",
       "ok": true,
       "erro": null,
-      "ms": 4
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -64,7 +64,7 @@
       "nome": "as sugestões ficam sempre nos turnos livres do aluno",
       "ok": true,
       "erro": null,
-      "ms": 6
+      "ms": 4
     },
     {
       "arquivo": "motor.test.js",
@@ -96,7 +96,7 @@
       "nome": "não recomenda componentes que dependem de norma do colegiado nem atividades sem crédito",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -104,7 +104,7 @@
       "nome": "horário do SIGAA informado evita conflito de horário",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -120,7 +120,7 @@
       "nome": "inclui TCC e atividades complementares do BICT (150 h)",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -144,7 +144,7 @@
       "nome": "inclui as 24 formativas e as 19 generalistas do BICT",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -152,7 +152,7 @@
       "nome": "subnúcleo tecnológico Computação com 11 disciplinas e 720 h",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -176,7 +176,7 @@
       "nome": "distingue a matriz noturna da matutina",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -184,7 +184,7 @@
       "nome": "noturno: BICT em até 7 semestres com até 360 h, 2º ciclo do 8º ao 11º",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -224,7 +224,7 @@
       "nome": "contabiliza os cinco cálculos obrigatórios do BICT",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -240,7 +240,7 @@
       "nome": "as três optativas da Computação são vagas da trilha no 10º (11º à noite)",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -248,7 +248,7 @@
       "nome": "optativas cursadas preenchem as vagas I, II e III; marcação manual é respeitada",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -256,7 +256,7 @@
       "nome": "o motor sugere as vagas de optativa, não optativas específicas",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -288,7 +288,7 @@
       "nome": "horários por turno: seis de manhã e à tarde, quatro à noite",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -312,7 +312,7 @@
       "nome": "as outras disponibilidades não têm limite de disciplinas",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -320,7 +320,7 @@
       "nome": "lista do 1º ao último período, e não em ordem alfabética",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -328,7 +328,7 @@
       "nome": "dentro do mesmo período ordena pelo nome",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "arquivo": "motor.test.js",
@@ -336,7 +336,7 @@
       "nome": "usa a matriz noturna para quem é do noturno",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 4
     },
     {
       "arquivo": "motor.test.js",
@@ -344,7 +344,7 @@
       "nome": "as ligações de base aconselhada começam no 2º período",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 3
     },
     {
       "arquivo": "motor.test.js",
@@ -368,7 +368,7 @@
       "nome": "7º período em dia recebe o núcleo específico",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -384,7 +384,7 @@
       "nome": "respeita o teto de horas eletivas por núcleo",
       "ok": true,
       "erro": null,
-      "ms": 4
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -456,7 +456,7 @@
       "nome": "não passa do limite de difíceis e explica o que foi adiado",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -464,7 +464,7 @@
       "nome": "sem limite de difíceis, nada é adiado por dificuldade",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -472,7 +472,7 @@
       "nome": "o ajuste do aluno prevalece sobre a classificação",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -480,7 +480,7 @@
       "nome": "reprovação anterior sobe um nível, mas só até intermediária",
       "ok": true,
       "erro": null,
-      "ms": 4
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -488,7 +488,7 @@
       "nome": "reprovada intermediária não vira difícil nem sai pelo limite de difíceis",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -512,7 +512,7 @@
       "nome": "atividades não contam como difíceis, e Libras não é confundida com Processamento de Sinais",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -528,7 +528,7 @@
       "nome": "reprovação anterior pesa na dificuldade mesmo depois de aprovada em outra tentativa",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -536,7 +536,7 @@
       "nome": "cinco ramos, cada um com 3 optativas de 60 h do rol do PPC",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -552,7 +552,7 @@
       "nome": "sem ramo, as vagas continuam genéricas",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -560,7 +560,7 @@
       "nome": "com ramo, cada vaga é sugerida como a optativa do ramo",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -576,7 +576,7 @@
       "nome": "nomes das vagas no fluxograma: sem ramo não mudam; com ramo seguem a ordem",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -584,7 +584,7 @@
       "nome": "2º ciclo soma 1.390 h, com 1.050 h de disciplinas conferidas pelos créditos",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -592,7 +592,7 @@
       "nome": "formativo do BICT para Transportes: 270 h, com Resistência dos Materiais no 4º",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -600,7 +600,7 @@
       "nome": "as 23 optativas sugeridas pela Tabela 08 preenchem as vagas",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -624,7 +624,7 @@
       "nome": "cobra as 180 h que faltam para fechar o BICT: 60 h de formativo e 120 h de generalista",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -648,7 +648,7 @@
       "nome": "núcleo tecnológico de 720 h, com Laboratório de Programação no 5º",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -656,7 +656,7 @@
       "nome": "2º ciclo: 1.020 h de disciplinas + 180 h de optativas + estágio, TCC e atividades",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -672,7 +672,7 @@
       "nome": "noturno balanceado em horas, quantidade e peso, com as bases antes",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -704,7 +704,7 @@
       "nome": "soma 2.400 h: obrigatórias + formativo + 180 h limitada + 540 h livre",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -712,7 +712,7 @@
       "nome": "eletivas além do mínimo de cada núcleo contam na livre escolha",
       "ok": true,
       "erro": null,
-      "ms": 1
+      "ms": 2
     },
     {
       "arquivo": "motor.test.js",
@@ -736,7 +736,7 @@
       "nome": "civil: núcleo comum e só as quatro formativas comuns, tudo no BICT",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -744,7 +744,7 @@
       "nome": "mecanica: núcleo comum e só as quatro formativas comuns, tudo no BICT",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 4
     },
     {
       "arquivo": "motor.test.js",
@@ -760,7 +760,7 @@
       "nome": "sem histórico, a Computação mostra as 3 optativas que faltam",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "motor.test.js",
@@ -776,7 +776,7 @@
       "nome": "Transportes e Aeroespacial também contam as vagas",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "historico.test.js",
@@ -784,7 +784,7 @@
       "nome": "encontra as disciplinas e lê a situação de cada uma",
       "ok": true,
       "erro": null,
-      "ms": 9
+      "ms": 6
     },
     {
       "arquivo": "historico.test.js",
@@ -792,7 +792,7 @@
       "nome": "não inventa disciplinas que não estão no arquivo",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "historico.test.js",
@@ -800,7 +800,7 @@
       "nome": "normaliza acentos, pontuação e espaços",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "historico.test.js",
@@ -816,7 +816,7 @@
       "nome": "sem situação reconhecível, a disciplina fica a confirmar (nunca aprovada)",
       "ok": true,
       "erro": null,
-      "ms": 4
+      "ms": 3
     },
     {
       "arquivo": "historico.test.js",
@@ -824,7 +824,7 @@
       "nome": "cancelamento e trancamento não contam como aprovação",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "historico.test.js",
@@ -832,7 +832,7 @@
       "nome": "aceita códigos e siglas da legenda do SIGAA",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "historico.test.js",
@@ -848,7 +848,7 @@
       "nome": "reconhece as formas de aproveitamento de estudos",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 1
     },
     {
       "arquivo": "historico.test.js",
@@ -856,7 +856,7 @@
       "nome": "turno do curso pela sigla no fim da linha do curso",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 2
     },
     {
       "arquivo": "historico.test.js",
@@ -864,7 +864,7 @@
       "nome": "TCC e atividades complementares do BICT contam como aprovados",
       "ok": true,
       "erro": null,
-      "ms": 9
+      "ms": 6
     },
     {
       "arquivo": "historico.test.js",
@@ -872,7 +872,7 @@
       "nome": "aluno do BICT não recebe esse ajuste",
       "ok": true,
       "erro": null,
-      "ms": 10
+      "ms": 6
     },
     {
       "arquivo": "historico.test.js",
@@ -880,7 +880,7 @@
       "nome": "aproveitamento com o código do curso conta como aprovada",
       "ok": true,
       "erro": null,
-      "ms": 3
+      "ms": 1
     },
     {
       "arquivo": "historico.test.js",
@@ -896,7 +896,7 @@
       "nome": "aprovação comum em outro código continua a confirmar",
       "ok": true,
       "erro": null,
-      "ms": 2
+      "ms": 3
     },
     {
       "arquivo": "historico.test.js",
@@ -904,7 +904,7 @@
       "nome": "lê todas as linhas da tabela e o cabeçalho do curso",
       "ok": true,
       "erro": null,
-      "ms": 29
+      "ms": 16
     },
     {
       "arquivo": "historico.test.js",
@@ -920,7 +920,7 @@
       "nome": "reprovações sem aprovação continuam reprovadas",
       "ok": true,
       "erro": null,
-      "ms": 13
+      "ms": 9
     },
     {
       "arquivo": "historico.test.js",
@@ -928,7 +928,7 @@
       "nome": "reprovação, reprovação por média e falta e matrícula atual resultam em cursando",
       "ok": true,
       "erro": null,
-      "ms": 11
+      "ms": 12
     },
     {
       "arquivo": "historico.test.js",
@@ -936,7 +936,7 @@
       "nome": "situação quebrada em duas linhas não contamina a linha vizinha",
       "ok": true,
       "erro": null,
-      "ms": 13
+      "ms": 9
     },
     {
       "arquivo": "historico.test.js",
@@ -944,7 +944,7 @@
       "nome": "cancelamento não é aprovação",
       "ok": true,
       "erro": null,
-      "ms": 14
+      "ms": 11
     },
     {
       "arquivo": "historico.test.js",
@@ -952,7 +952,7 @@
       "nome": "aprovação só em componente de outro código, sem equivalência, fica a confirmar",
       "ok": true,
       "erro": null,
-      "ms": 12
+      "ms": 8
     },
     {
       "arquivo": "historico.test.js",
@@ -960,7 +960,7 @@
       "nome": "usa as equivalências registradas no histórico",
       "ok": true,
       "erro": null,
-      "ms": 8
+      "ms": 10
     },
     {
       "arquivo": "historico.test.js",
@@ -968,7 +968,7 @@
       "nome": "reconhece nomes do SIGAA diferentes do PPC",
       "ok": true,
       "erro": null,
-      "ms": 9
+      "ms": 8
     },
     {
       "arquivo": "historico.test.js",
@@ -976,7 +976,7 @@
       "nome": "lista de pendentes do SIGAA nunca vira aprovação",
       "ok": true,
       "erro": null,
-      "ms": 8
+      "ms": 9
     },
     {
       "arquivo": "historico.test.js",
@@ -984,7 +984,7 @@
       "nome": "segundo histórico da engenharia: tudo o que foi cumprido vira aprovação",
       "ok": true,
       "erro": null,
-      "ms": 9
+      "ms": 10
     },
     {
       "arquivo": "historico.test.js",
@@ -992,7 +992,7 @@
       "nome": "segundo histórico da engenharia: matrículas e pendências seguem o SIGAA",
       "ok": true,
       "erro": null,
-      "ms": 7
+      "ms": 9
     },
     {
       "arquivo": "historico.test.js",
@@ -1008,7 +1008,7 @@
       "nome": "componente de outro curso com nome parecido não marca disciplina do catálogo",
       "ok": true,
       "erro": null,
-      "ms": 10
+      "ms": 9
     },
     {
       "arquivo": "historico.test.js",
@@ -1032,7 +1032,7 @@
       "nome": "monta a conferência com curso, turno e contagens",
       "ok": true,
       "erro": null,
-      "ms": 4
+      "ms": 5
     },
     {
       "arquivo": "interface.test.js",
@@ -1040,7 +1040,7 @@
       "nome": "primeira visita numa aba nova abre as boas-vindas",
       "ok": true,
       "erro": null,
-      "ms": 471
+      "ms": 435
     },
     {
       "arquivo": "interface.test.js",
@@ -1048,7 +1048,7 @@
       "nome": "todas as áreas abrem sem erro e com o título certo",
       "ok": true,
       "erro": null,
-      "ms": 1356
+      "ms": 1311
     },
     {
       "arquivo": "interface.test.js",
@@ -1056,7 +1056,7 @@
       "nome": "a configuração tem 3 etapas, e o ramo aparece na etapa 1 só para a Computação",
       "ok": true,
       "erro": null,
-      "ms": 802
+      "ms": 752
     },
     {
       "arquivo": "interface.test.js",
@@ -1064,7 +1064,7 @@
       "nome": "rota de disciplina abre o detalhe da disciplina",
       "ok": true,
       "erro": null,
-      "ms": 744
+      "ms": 733
     },
     {
       "arquivo": "interface.test.js",
@@ -1072,7 +1072,7 @@
       "nome": "Computação: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
       "ok": true,
       "erro": null,
-      "ms": 584
+      "ms": 562
     },
     {
       "arquivo": "interface.test.js",
@@ -1080,7 +1080,7 @@
       "nome": "Computação: 11 colunas no noturno",
       "ok": true,
       "erro": null,
-      "ms": 696
+      "ms": 583
     },
     {
       "arquivo": "interface.test.js",
@@ -1088,7 +1088,7 @@
       "nome": "Transportes: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
       "ok": true,
       "erro": null,
-      "ms": 659
+      "ms": 606
     },
     {
       "arquivo": "interface.test.js",
@@ -1096,7 +1096,7 @@
       "nome": "Transportes: 11 colunas no noturno",
       "ok": true,
       "erro": null,
-      "ms": 554
+      "ms": 566
     },
     {
       "arquivo": "interface.test.js",
@@ -1104,7 +1104,7 @@
       "nome": "Aeroespacial: 10 colunas no matutino, com as faixas do núcleo comum ao específico",
       "ok": true,
       "erro": null,
-      "ms": 576
+      "ms": 547
     },
     {
       "arquivo": "interface.test.js",
@@ -1112,7 +1112,7 @@
       "nome": "Aeroespacial: 11 colunas no noturno",
       "ok": true,
       "erro": null,
-      "ms": 604
+      "ms": 554
     },
     {
       "arquivo": "interface.test.js",
@@ -1120,7 +1120,7 @@
       "nome": "Civil: só o BICT, com as quatro formativas comuns e sem 2º ciclo",
       "ok": true,
       "erro": null,
-      "ms": 586
+      "ms": 591
     },
     {
       "arquivo": "interface.test.js",
@@ -1128,7 +1128,7 @@
       "nome": "Formação generalista: só o BICT, com as quatro formativas comuns e sem 2º ciclo",
       "ok": true,
       "erro": null,
-      "ms": 534
+      "ms": 541
     },
     {
       "arquivo": "interface.test.js",
@@ -1136,7 +1136,7 @@
       "nome": "o fluxograma marca aprovadas, sugeridas e falta de base pela cor e pelo rótulo",
       "ok": true,
       "erro": null,
-      "ms": 582
+      "ms": 551
     },
     {
       "arquivo": "interface.test.js",
@@ -1144,7 +1144,7 @@
       "nome": "com ramo escolhido, as vagas mostram as optativas do ramo",
       "ok": true,
       "erro": null,
-      "ms": 580
+      "ms": 549
     },
     {
       "arquivo": "interface.test.js",
@@ -1152,7 +1152,7 @@
       "nome": "a grade mostra os cartões sugeridos e o que ficou de fora",
       "ok": true,
       "erro": null,
-      "ms": 642
+      "ms": 560
     },
     {
       "arquivo": "interface.test.js",
@@ -1160,7 +1160,7 @@
       "nome": "o seletor de ramo aparece na Grade só para a Computação",
       "ok": true,
       "erro": null,
-      "ms": 837
+      "ms": 721
     },
     {
       "arquivo": "interface.test.js",
@@ -1168,7 +1168,7 @@
       "nome": "o painel da formação generalista mostra as cargas do PPC do BICT",
       "ok": true,
       "erro": null,
-      "ms": 528
+      "ms": 533
     },
     {
       "arquivo": "interface.test.js",
@@ -1176,7 +1176,7 @@
       "nome": "o painel da disciplina tem a caixa fechada; aberta, mostra os três níveis com as contagens dos dados e marca o da disciplina",
       "ok": true,
       "erro": null,
-      "ms": 635
+      "ms": 628
     },
     {
       "arquivo": "interface.test.js",
@@ -1184,7 +1184,7 @@
       "nome": "a caixa continua aberta ao escolher a dificuldade logo depois de abrir, e marca \"Sua escolha\"",
       "ok": true,
       "erro": null,
-      "ms": 695
+      "ms": 691
     },
     {
       "arquivo": "interface.test.js",
@@ -1192,7 +1192,7 @@
       "nome": "o cartão expandido da Grade e o painel Ajustar carga também têm a caixa",
       "ok": true,
       "erro": null,
-      "ms": 1016
+      "ms": 816
     },
     {
       "arquivo": "interface.test.js",
@@ -1200,7 +1200,7 @@
       "nome": "no fluxograma, a disciplina selecionada mostra a dificuldade e o link \"Como classificamos?\" abre o painel com a caixa aberta",
       "ok": true,
       "erro": null,
-      "ms": 956
+      "ms": 897
     },
     {
       "arquivo": "interface.test.js",
@@ -1208,7 +1208,7 @@
       "nome": "o plano fica só na aba (sessionStorage); localStorage guarda só tema e movimento",
       "ok": true,
       "erro": null,
-      "ms": 1029
+      "ms": 1004
     },
     {
       "arquivo": "interface.test.js",
@@ -1216,7 +1216,7 @@
       "nome": "nada é enviado para fora: a página só busca fontes e, ao importar PDF, o pdf.js",
       "ok": true,
       "erro": null,
-      "ms": 377
+      "ms": 426
     },
     {
       "arquivo": "interface.test.js",
@@ -1224,7 +1224,7 @@
       "nome": "desfazer volta a alteração anterior (até 20 passos)",
       "ok": true,
       "erro": null,
-      "ms": 564
+      "ms": 511
     },
     {
       "arquivo": "interface.test.js",
@@ -1232,7 +1232,7 @@
       "nome": "estado salvo inválido é descartado campo a campo",
       "ok": true,
       "erro": null,
-      "ms": 384
+      "ms": 371
     },
     {
       "arquivo": "interface.test.js",
@@ -1240,7 +1240,7 @@
       "nome": "importa um histórico do SIGAA, mostra a conferência e aplica as disciplinas",
       "ok": true,
       "erro": null,
-      "ms": 1989
+      "ms": 1984
     }
   ]
 }
