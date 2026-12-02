@@ -1267,7 +1267,7 @@ let md = `# Testes automáticos do protótipo em HTML (Grade Inteligente)
 
 **Arquivo testado:** \`site/public/index.html\` (versão de 01/12/2026, um único arquivo com o motor, os dados em JSON e a interface)
 **Ambiente:** Chromium ${resumo.chromium} controlado pelo Playwright, Node.js ${resumo.node}
-**Comando:** \`node site/testes/executar.js\` (na raiz do repositório)
+**Comando:** \`npm run test:site\` (ou \`node site/testes/executar.js\`, na raiz do repositório)
 **Data da execução:** ${data}
 **Resultado:** **${resumo.aprovados} de ${resumo.total} testes aprovados, ${resumo.falhas} falhas** (duração ≈ ${(resumo.duracaoMs / 1000).toFixed(1).replace(".", ",")} s)
 
@@ -1320,9 +1320,10 @@ for (const a of arquivos) {
 }
 md += `## Como executar de novo
 
-1. Na raiz do repositório, instale o Playwright com o Chromium: \`npm i -D playwright && npx playwright install chromium\`.
-2. Rode \`node site/testes/executar.js\`. Sem argumentos, ele testa \`site/public/index.html\` com os quatro históricos anonimizados de \`src/lib/__fixtures__\` e grava \`site/testes/resultados.json\`. A saída lista cada teste e termina com o total.
-3. Para refazer este relatório e o anexo com o código, rode \`node site/testes/gerar-relatorio.js docs/relatorio-testes-html\`.
+1. Na raiz do repositório, instale as dependências com \`npm install\` (ou \`bun install\`) e, só na primeira vez, o Chromium do Playwright com \`npm run test:navegador\`.
+2. Rode \`npm run test:site\` (o mesmo que \`node site/testes/executar.js\`). Sem argumentos, ele testa \`site/public/index.html\` com os quatro históricos anonimizados de \`src/lib/__fixtures__\` e grava \`site/testes/resultados.json\`. A saída lista cada teste e termina com o total. \`npm test\` roda também os testes da versão em React.
+3. Para refazer este relatório e o anexo com o código, rode \`npm run test:relatorio\`.
+4. As mesmas suítes rodam no GitHub Actions (\`.github/workflows/testes.yml\`) a cada envio à \`main\` e em cada pull request.
 `;
 fs.writeFileSync(path.join(OUT, "relatorio-testes.md"), md);
 

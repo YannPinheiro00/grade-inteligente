@@ -1,0 +1,33 @@
+# Roda as duas suítes de testes a cada envio à main e a cada pull request:
+# os 136 testes da versão em React (Vitest) e os 154 do site em HTML (Playwright + Chromium).
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependências
+        run: bun install --frozen-lockfile
+      - name: Instalar o Chromium do Playwright
+        run: bunx playwright install --with-deps chromium
+      - name: Testes da versão em React
+        run: bun run test:react
+      - name: Testes do site
+        run: bun run test:site
+      - name: Relatório dos testes do site
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-testes-site
+          path: site/testes/resultados.json

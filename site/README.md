@@ -19,7 +19,10 @@ O site está em https://gradeinteligente.yann-pinhero.workers.dev/#/inicio. Para
 Na raiz do repositório:
 
 ```sh
-npm i -D playwright && npx playwright install chromium
-node site/testes/executar.js
-node site/testes/gerar-relatorio.js docs/relatorio-testes-html
+npm install                  # ou: bun install
+npm run test:navegador       # só na primeira vez: baixa o Chromium do Playwright
+npm run test:site            # os 154 testes do site
+npm run test:relatorio       # relatório em docs/relatorio-testes-html
 ```
+
+`npm test` roda também os 136 testes da versão em React. As duas suítes rodam no GitHub Actions a cada envio à `main` e em cada pull request.
