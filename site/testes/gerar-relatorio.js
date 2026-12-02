@@ -60,7 +60,7 @@ md += `## Diferenças de comportamento em relação à versão do repositório
 
 Estas diferenças não são falhas, e os testes foram ajustados para a regra desta versão:
 
-- **Motivo da dificuldade:** a reprovação anterior só aparece no motivo quando sobe a disciplina de leve para moderada ("você já teve reprovação nela"). Numa disciplina que já era moderada ou pesada, o nível não muda e o motivo continua o da classificação. Na versão do repositório, o motivo sempre citava a reprovação.
+- **Motivo da dificuldade:** a reprovação anterior só aparece no motivo quando sobe a disciplina de fácil para intermediária ("você já teve reprovação nela"). Numa disciplina que já era intermediária ou difícil, o nível não muda e o motivo continua o da classificação. Na versão do repositório, o motivo sempre citava a reprovação.
 - **Vagas de optativa:** uma optativa aprovada preenche a primeira vaga livre, e a vaga marcada à mão é respeitada. Com o ramo de IA e Mineração de Dados e Aplicações na Engenharia (CO010) já aprovada, ela ocupa a Optativa I, e o motor sugere as outras duas do ramo nas vagas II e III.
 - **Títulos das áreas:** a interface usa "Sua grade sugerida", "Seu progresso" etc., e os testes de rota procuram o nome da área sem depender da frase exata.
 - **Fluxograma sem 2º ciclo:** Civil e a formação generalista mostram seis colunas no noturno, como na versão anterior.

@@ -571,14 +571,14 @@ t(g, "aluno indo para o 4º com reprovações: reprovadas e pendências antigas 
 });
 
 /* ---------- Dificuldade ---------- */
-g = "Dificuldade e limite de pesadas";
-t(g, "não passa do limite de pesadas e explica o que foi adiado", () => {
+g = "Dificuldade e limite de disciplinas difíceis";
+t(g, "não passa do limite de difíceis e explica o que foi adiado", () => {
   const r = T.grade({ periodo: 1, aprovadas: [], maxCreditos: 36, maxPesadas: 1 });
   T.eq(r.pesadas, 1);
   T.eq(r.itens.filter((i) => i.dificuldade.nivel === "pesada").length, 1);
-  T.ok(r.fora.some((f) => /limite de 1 disciplina pesada/.test(f.motivo)));
+  T.ok(r.fora.some((f) => /limite de 1 disciplina difícil/.test(f.motivo)));
 });
-t(g, "sem limite de pesadas, nada é adiado por dificuldade", () => {
+t(g, "sem limite de difíceis, nada é adiado por dificuldade", () => {
   const r = T.grade({ periodo: 1, aprovadas: [], maxCreditos: 30, maxPesadas: null });
   T.ok(!r.fora.some((f) => f.tipo === "pesadas"));
 });
@@ -590,14 +590,14 @@ t(g, "o ajuste do aluno prevalece sobre a classificação", () => {
   T.eq(T.dif(ct, { dif: { [ct]: "pesada" } }).nivel, "pesada");
   T.eq(T.dif(ct, { dif: { [ct]: "moderada" } }).nivel, "moderada");
 });
-t(g, "reprovação anterior sobe um nível, mas só até moderada", () => {
+t(g, "reprovação anterior sobe um nível, mas só até intermediária", () => {
   const es = T.porNome("Engenharia de Software").codigo, bd = T.porNome("Banco de Dados").codigo;
   T.eq(T.dif(es).nivel, "leve");
   T.eq(T.dif(es, { reprovacoesAnteriores: [es] }).nivel, "moderada");
   T.eq(T.dif(bd, { reprovacoesAnteriores: [bd] }).nivel, "moderada");
   T.eq(T.dif("BC001", { reprovacoesAnteriores: ["BC001"] }).nivel, "pesada");
 });
-t(g, "reprovada moderada não vira pesada nem sai pelo limite de pesadas", () => {
+t(g, "reprovada intermediária não vira difícil nem sai pelo limite de difíceis", () => {
   const ap = T.obrigAntes(4).filter((c) => !["BF007", "BC018", "CT001"].includes(c));
   const r = T.grade({ periodo: null, aprovadas: ap, reprovadas: ["BF007", "BC018"], maxPesadas: 2, maxCreditos: 26 });
   const fq = r.itens.find((i) => i.codigo === "BF007");
@@ -622,7 +622,7 @@ t(g, "toda disciplina da Computação tem classificação com motivo", () => {
   const sem = T.ctx().cur.filter((c) => !D.dificuldade[c.codigo] || !D.dificuldade[c.codigo].motivo).map((c) => c.codigo);
   T.eq(sem, []);
 });
-t(g, "atividades não contam como pesadas, e Libras não é confundida com Processamento de Sinais", () => {
+t(g, "atividades não contam como difíceis, e Libras não é confundida com Processamento de Sinais", () => {
   for (const c of CATALOGO.filter((x) => x.creditos === 0)) T.ok(T.dif(c.codigo, {}, "bict").nivel !== "pesada", c.nome);
   const libras = CATALOGO.find((c) => /Libras|Brasileira de Sinais/i.test(c.nome));
   T.ok(libras, "Libras está no catálogo");
@@ -1239,7 +1239,7 @@ md += `## Diferenças de comportamento em relação à versão do repositório
 
 Estas diferenças não são falhas, e os testes foram ajustados para a regra desta versão:
 
-- **Motivo da dificuldade:** a reprovação anterior só aparece no motivo quando sobe a disciplina de leve para moderada ("você já teve reprovação nela"). Numa disciplina que já era moderada ou pesada, o nível não muda e o motivo continua o da classificação. Na versão do repositório, o motivo sempre citava a reprovação.
+- **Motivo da dificuldade:** a reprovação anterior só aparece no motivo quando sobe a disciplina de fácil para intermediária ("você já teve reprovação nela"). Numa disciplina que já era intermediária ou difícil, o nível não muda e o motivo continua o da classificação. Na versão do repositório, o motivo sempre citava a reprovação.
 - **Vagas de optativa:** uma optativa aprovada preenche a primeira vaga livre, e a vaga marcada à mão é respeitada. Com o ramo de IA e Mineração de Dados e Aplicações na Engenharia (CO010) já aprovada, ela ocupa a Optativa I, e o motor sugere as outras duas do ramo nas vagas II e III.
 - **Títulos das áreas:** a interface usa "Sua grade sugerida", "Seu progresso" etc., e os testes de rota procuram o nome da área sem depender da frase exata.
 - **Fluxograma sem 2º ciclo:** Civil e a formação generalista mostram seis colunas no noturno, como na versão anterior.
