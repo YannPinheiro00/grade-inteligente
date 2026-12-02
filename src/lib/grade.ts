@@ -886,7 +886,7 @@ export function calcularGrade(p: Perfil): Resultado {
     if (c.dificuldade.pesada && pesadas >= maxPesadas) {
       bloqueadas.push({
         disciplina: d,
-        motivo: `Adiada: limite de ${maxPesadas} disciplina${maxPesadas === 1 ? "" : "s"} pesada${maxPesadas === 1 ? "" : "s"} no semestre`,
+        motivo: `Adiada: limite de ${maxPesadas} disciplina${maxPesadas === 1 ? " difícil" : "s difíceis"} no semestre`,
       });
       continue;
     }

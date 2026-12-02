@@ -580,7 +580,7 @@ describe("período não informado", () => {
 });
 
 // Limite de pesadas por semestre, ajustes do aluno e efeito das reprovações.
-describe("limite de disciplinas pesadas", () => {
+describe("limite de disciplinas difíceis", () => {
   it("não passa do limite e explica o que foi adiado", () => {
     const r = calcularGrade({
       ...base,
@@ -591,7 +591,7 @@ describe("limite de disciplinas pesadas", () => {
     });
     expect(r.pesadas).toBe(1);
     expect(r.grade.filter((s) => s.dificuldade.pesada)).toHaveLength(1);
-    expect(r.bloqueadas.some((b) => b.motivo.includes("limite de 1 disciplina pesada"))).toBe(true);
+    expect(r.bloqueadas.some((b) => b.motivo.includes("limite de 1 disciplina difícil"))).toBe(true);
   });
   it("sem limite, não adia nada por dificuldade", () => {
     const r = calcularGrade({
@@ -623,7 +623,7 @@ describe("limite de disciplinas pesadas", () => {
     const calc = DISCIPLINAS.find((d) => d.nome === "Cálculo Diferencial")!;
     expect(avaliarDificuldade(calc, { reprovadas: new Set([calc.codigo]) }).nivel).toBe("pesada");
   });
-  it("reprovada moderada não vira pesada nem sai da sugestão pelo limite de pesadas", () => {
+  it("reprovada intermediária não vira difícil nem sai da sugestão pelo limite de difíceis", () => {
     const cur = curriculo("computacao");
     const ate3 = cur
       .filter((d) => !d.optativa && periodoDisciplina(d, "matutino") <= 3)

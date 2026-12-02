@@ -119,7 +119,7 @@ export function Resumo({ plano, onGerar }: { plano: Planejamento; onGerar: () =>
         <Row k="Reprovações" v={String(plano.reprovadas.length)} />
         <Row k="Créditos máx." v={String(plano.maxCreditos)} />
         <Row
-          k="Pesadas"
+          k="Difíceis"
           v={
             plano.maxPesadas === null
               ? `${plano.resultado.pesadas} (sem limite)`

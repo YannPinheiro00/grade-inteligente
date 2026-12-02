@@ -797,7 +797,7 @@ const POR_CODIGO = new Map(CATALOGO.map((c) => [c.codigo, c]));
 const TURNOS = ["manha", "tarde", "noite"];
 const CAPACIDADE = { manha: 30, tarde: 30, noite: 20 };
 const STATUS_ROTULO = { aprovada: "Aprovada", em_andamento: "Cursando", reprovada: "Reprovada", indeterminada: "A confirmar", pendente: "A cursar" };
-const NIVEL_ROTULO = { leve: "Leve", moderada: "Moderada", pesada: "Pesada" };
+const NIVEL_ROTULO = { leve: "Fácil", moderada: "Intermediária", pesada: "Difícil" };
 const ORDINAL = (n) => `${n}º`;
 const ch = (c) => c.cargaHoraria ?? c.creditos * 15;
 const comparaNome = (a, b) => a.nome.localeCompare(b.nome, "pt-BR");
@@ -943,7 +943,7 @@ function dificuldade(ctx, st, c) {
     if (RE_DENSO.test(c.nome)) { pts += r.pontosConteudoDenso; mot.push("conteúdo denso"); }
     if (ch(c) >= r.cargaAlta) { pts += r.pontosCargaAlta; mot.push("carga horária alta"); }
     if (profundidade(ctx, c.codigo) >= r.profundidadeAlta) { pts += r.pontosProfundidade; mot.push("cadeia longa de bases"); }
-    d = { nivel: pts >= r.pontosPesada ? "pesada" : pts >= r.pontosModerada ? "moderada" : "leve", motivo: mot.length ? mot.join(", ") : "sem indícios de conteúdo pesado" };
+    d = { nivel: pts >= r.pontosPesada ? "pesada" : pts >= r.pontosModerada ? "moderada" : "leve", motivo: mot.length ? mot.join(", ") : "sem indícios de conteúdo difícil" };
   }
   if (st.reprovou[c.codigo] && d.nivel === "leve") return { nivel: "moderada", motivo: d.motivo + "; você já teve reprovação nela", ajustada: false };
   return { nivel: d.nivel, motivo: d.motivo, ajustada: false };
@@ -1051,7 +1051,7 @@ function motor(ctx, st, efe, preenchidaPor, ref, opcoes = {}) {
     const dif = dificuldade(ctx, st, c);
     if (itens.length >= maxDisc) { sair(k, "max-disciplinas", `Adiada: limite de ${maxDisc} disciplinas no semestre (${disp.nome})`); continue; }
     if (creditos + c.creditos > st.maxCreditos) { sair(k, "creditos", `Adiada: passaria do seu limite de ${st.maxCreditos} CR`); continue; }
-    if (dif.nivel === "pesada" && st.maxPesadas != null && pesadas >= st.maxPesadas) { sair(k, "pesadas", `Adiada: limite de ${st.maxPesadas} disciplina${st.maxPesadas > 1 ? "s" : ""} pesada${st.maxPesadas > 1 ? "s" : ""} no semestre`); continue; }
+    if (dif.nivel === "pesada" && st.maxPesadas != null && pesadas >= st.maxPesadas) { sair(k, "pesadas", `Adiada: limite de ${st.maxPesadas} disciplina${st.maxPesadas > 1 ? "s" : ""} ${st.maxPesadas > 1 ? "difíceis" : "difícil"} no semestre`); continue; }
     if (c.optativa) {
       const n = (faltaN[c.grupo] || 0) > 0, l = hEl.aceitaLivre.includes(c.grupo) && faltaL > 0;
       if (!n && !l) continue;
@@ -2222,7 +2222,7 @@ function telaBoasVindas() {
         h("li", {}, h("div", {}, h("strong", {}, "Envie o seu histórico"), h("span", { class: "texto-2" }, "Baixe o PDF no SIGAA (Ensino › Emitir Histórico) e anexe aqui. Se preferir, pule e preencha manualmente."))),
         h("li", {}, h("div", {}, h("strong", {}, "Confira a leitura"), h("span", { class: "texto-2" }, "Veja o que foi lido como aprovado, reprovado ou em andamento e corrija o que estiver errado antes de aplicar."))),
         h("li", {}, h("div", {}, h("strong", {}, "Diga o seu caminho"), h("span", { class: "texto-2" }, "Escolha o percurso (só o BICT ou BICT + engenharia), o ramo quando houver, o turno e o período em que você está."))),
-        h("li", {}, h("div", {}, h("strong", {}, "Informe a sua rotina"), h("span", { class: "texto-2" }, "Diga em que turnos pode ter aula. Se quiser, ajuste o limite de créditos e de disciplinas pesadas."))),
+        h("li", {}, h("div", {}, h("strong", {}, "Informe a sua rotina"), h("span", { class: "texto-2" }, "Diga em que turnos pode ter aula. Se quiser, ajuste o limite de créditos e de disciplinas difíceis."))),
         h("li", {}, h("div", {}, h("strong", {}, "Receba a grade sugerida"), h("span", { class: "texto-2" }, "Cada disciplina vem com o motivo da escolha. Acompanhe também a trilha do curso e a previsão de formatura."))))),
     h("section", { class: "jornada", "aria-labelledby": "jornada-dicas" },
       h("h2", { id: "jornada-dicas" }, "Dicas de uso"),
@@ -2325,8 +2325,8 @@ function controlesLimites() {
     onchange: (e) => { const n = +e.target.value; if (n > L.creditosUfma && !st.confirmouAcimaLimite) { confirmarLbl.hidden = false; confirmarLbl.classList.remove("agita"); void confirmarLbl.offsetWidth; confirmarLbl.classList.add("agita"); e.target.value = String(st.maxCreditos); valor.textContent = `${st.maxCreditos} CR`; anunciar(`Para passar de ${L.creditosUfma} CR, marque a confirmação.`); return; } acao((s) => (s.maxCreditos = n)); } });
   return [
     h("div", { class: "campo" }, h("div", { class: "linha" }, h("span", { class: "campo__rotulo" }, "Limite de créditos"), h("span", { class: "espaco" }), valor), range, confirmarLbl),
-    h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Disciplinas pesadas por semestre"),
-      radiogroup("Limite de pesadas", [...L.pesadasOpcoes.map((n) => ({ valor: n, rotulo: String(n) })), { valor: "sem", rotulo: "Sem limite" }], st.maxPesadas ?? "sem", (v) => acao((s) => (s.maxPesadas = v === "sem" ? null : v))),
+    h("div", { class: "campo" }, h("span", { class: "campo__rotulo" }, "Disciplinas difíceis por semestre"),
+      radiogroup("Limite de difíceis", [...L.pesadasOpcoes.map((n) => ({ valor: n, rotulo: String(n) })), { valor: "sem", rotulo: "Sem limite" }], st.maxPesadas ?? "sem", (v) => acao((s) => (s.maxPesadas = v === "sem" ? null : v))),
       h("p", { class: "dica" }, "A dificuldade é uma estimativa do app, não um dado do PPC.")),
   ];
 }
@@ -2374,7 +2374,7 @@ function areaGrade() {
   }
   // Ficaram de fora
   if (!V.vazia || V.vazia === "nada-cabe" || V.vazia === "sem-turno") {
-    const tiposRot = { creditos: "Limite de créditos", "max-disciplinas": "Limite de disciplinas", pesadas: "Limite de pesadas", capacidade: "Turnos cheios", "sem-turno": "Sem turno livre", "sem-turma": "Sem turma", conflito: "Conflito de horário", norma: "Dependem de norma do colegiado", atividade: "Atividades sem crédito", "pre-requisito": "Pré-requisito", eletivas: "Eletivas" };
+    const tiposRot = { creditos: "Limite de créditos", "max-disciplinas": "Limite de disciplinas", pesadas: "Limite de difíceis", capacidade: "Turnos cheios", "sem-turno": "Sem turno livre", "sem-turma": "Sem turma", conflito: "Conflito de horário", norma: "Dependem de norma do colegiado", atividade: "Atividades sem crédito", "pre-requisito": "Pré-requisito", eletivas: "Eletivas" };
     const grupos = {};
     for (const f of g.fora) (grupos[f.tipo] ||= []).push(f);
     out.push(h("details", { class: "acordeao" }, h("summary", {}, `Ficaram de fora (${g.fora.length})`, icone("chevron")),
@@ -2399,7 +2399,7 @@ function rodapeSalvo() {
 }
 function atualizarIndicadorSalvo() { const el = document.getElementById("indicador-salvo"); if (el) el.replaceWith(rodapeSalvo()); }
 function medidoresGrade() {
-  return [medidor("Créditos", V.grade.creditos, st.maxCreditos, "CR"), medidor("Pesadas", V.grade.pesadas, st.maxPesadas, "")];
+  return [medidor("Créditos", V.grade.creditos, st.maxCreditos, "CR"), medidor("Difíceis", V.grade.pesadas, st.maxPesadas, "")];
 }
 function estadoVazioGrade(motivo) {
   if (motivo === "sem-historico") {
@@ -2425,7 +2425,7 @@ function cartaoGrade(it) {
     h("p", { class: "texto-2" }, `Dificuldade estimada: ${NIVEL_ROTULO[it.dificuldade.nivel]} (${it.dificuldade.motivo}).`),
     h("div", { class: "cartao__acoes" },
       h("button", { class: "botao botao--fantasma", type: "button", "aria-expanded": ui.porQue.has(it.codigo) ? "true" : "false", onclick: () => { ui.porQue.has(it.codigo) ? ui.porQue.delete(it.codigo) : ui.porQue.add(it.codigo); render(); } }, "Por que esta?")),
-    ui.porQue.has(it.codigo) ? h("div", { class: "por-que" }, h("div", { class: "rotulo" }, "O que pesou na escolha"), h("ul", { class: "lista-simples" }, it.prioridade.partes.map((p) => h("li", {}, p.valor < 0 ? `${p.rotulo} (puxa para baixo)` : p.rotulo)))) : null,
+    ui.porQue.has(it.codigo) ? h("div", { class: "por-que" }, h("div", { class: "rotulo" }, "O que contou na escolha"), h("ul", { class: "lista-simples" }, it.prioridade.partes.map((p) => h("li", {}, p.valor < 0 ? `${p.rotulo} (puxa para baixo)` : p.rotulo)))) : null,
     campoHorario(it),
     h("div", { class: "linha" }, h("span", { class: "pequeno texto-2" }, "Dificuldade para mim:"),
       h("select", { "aria-label": `Dificuldade de ${it.nome} para mim`, onchange: (e) => acao((s) => { if (e.target.value) s.dif[it.codigo] = e.target.value; else delete s.dif[it.codigo]; }) },
@@ -2687,7 +2687,7 @@ function areaPerfil() {
       st.percurso === "computacao" ? linhaAjuste("Ramo de aprofundamento", "Só para Engenharia da Computação. Define as optativas I, II e III.", seletorRamo()) : null),
     h("section", { class: "grupo-ajustes" }, h("h2", {}, "Rotina e limites"),
       linhaAjuste("Disponibilidade", P.disponibilidades.find((d) => d.id === st.disponibilidade)?.desc, selectSimples("Disponibilidade", P.disponibilidades.map((d) => ({ valor: d.id, rotulo: d.nome })), st.disponibilidade, (v) => acao((s) => (s.disponibilidade = v)))),
-      linhaAjuste("Créditos e pesadas", `${st.maxCreditos} CR · ${st.maxPesadas ?? "sem limite de"} pesadas`, h("button", { class: "botao", type: "button", onclick: abrirAjustarCarga }, "Ajustar"))),
+      linhaAjuste("Créditos e difíceis", `${st.maxCreditos} CR · ${st.maxPesadas ?? "sem limite de"} difíceis`, h("button", { class: "botao", type: "button", onclick: abrirAjustarCarga }, "Ajustar"))),
     h("section", { class: "grupo-ajustes" }, h("h2", {}, "Histórico"),
       linhaAjuste(st.historico ? "Histórico importado" : "Nenhum histórico importado",
         st.historico ? `Em ${new Date(st.historico.aplicadoEm).toLocaleDateString("pt-BR")}${st.historico.curso ? " · " + st.historico.curso : ""}` : "Importe o PDF do SIGAA para preencher tudo de uma vez",

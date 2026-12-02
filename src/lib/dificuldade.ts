@@ -240,9 +240,9 @@ export const DIFICULDADE: Record<string, Entrada> = {
 
 /** Nome de cada nível para a tela. */
 export const ROTULO_NIVEL: Record<NivelDificuldade, string> = {
-  leve: "Leve",
-  moderada: "Moderada",
-  pesada: "Pesada",
+  leve: "Fácil",
+  moderada: "Intermediária",
+  pesada: "Difícil",
 };
 
 // Níveis do mais leve ao mais pesado, para subir ou comparar níveis.

@@ -307,7 +307,7 @@ function Index() {
                 </p>
               </div>
               <div className="mt-6 border-t pt-4">
-                <p className="text-sm font-medium">Disciplinas pesadas por semestre</p>
+                <p className="text-sm font-medium">Disciplinas difíceis por semestre</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Evita juntar muitas disciplinas difíceis no mesmo semestre. As que passarem do
                   limite ficam para depois e aparecem em “Ficaram de fora”.
@@ -327,19 +327,19 @@ function Index() {
                     Como o app classifica a dificuldade?
                   </summary>
                   <p className="mt-2">
-                    Cada disciplina foi classificada em leve, moderada ou pesada. É uma estimativa
-                    do app, não um dado do PPC. Pesadas: disciplinas de matemática (cálculos,
+                    Cada disciplina foi classificada em fácil, intermediária ou difícil. É uma estimativa
+                    do app, não um dado do PPC. Difíceis: disciplinas de matemática (cálculos,
                     geometria analítica, álgebra linear, estatística, cálculo numérico, EDOs,
                     matemática discreta) e teorias avançadas (sinais, imagens, computação gráfica,
-                    controle, linguagens formais, compiladores). Moderadas: físicas, químicas,
+                    controle, linguagens formais, compiladores). Intermediárias: físicas, químicas,
                     conteúdo técnico com cálculo ou programação e disciplinas de sistemas com
-                    projeto. Leves: leitura, escrita, gestão, laboratórios curtos e atividades. Se
-                    você já reprovou numa disciplina leve, ela passa a moderada; a reprovação
-                    sozinha nunca torna uma disciplina pesada.
+                    projeto. Fáceis: leitura, escrita, gestão, laboratórios curtos e atividades. Se
+                    você já reprovou numa disciplina fácil, ela passa a intermediária; a reprovação
+                    sozinha nunca torna uma disciplina difícil.
                   </p>
                   <p className="mt-2">
-                    Só as pesadas contam no limite acima. Você pode corrigir a classificação em cada
-                    disciplina (na trilha ou na lista completa), escolhendo leve, moderada ou pesada
+                    Só as difíceis contam no limite acima. Você pode corrigir a classificação em cada
+                    disciplina (na trilha ou na lista completa), escolhendo fácil, intermediária ou difícil
                     para você.
                   </p>
                 </details>
