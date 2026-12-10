@@ -1,0 +1,13 @@
+$ npx vitest run
+
+ RUN  v4.1.11 /home/user/degree-path-compass
+
+ ✓ src/lib/grade.test.ts (95 tests) 142ms
+ ✓ src/lib/historico.test.ts (30 tests) 43ms
+ ✓ src/test/app-routing.test.tsx (1 test) 8ms
+ ✓ src/test/trilha-formativa.test.tsx (10 tests) 1384ms
+
+ Test Files  4 passed (4)
+      Tests  136 passed (136)
+   Start at  12:42:17
+   Duration  2.48s (transform 1.02s, setup 478ms, import 1.58s, tests 1.58s, environment 1.41s)
