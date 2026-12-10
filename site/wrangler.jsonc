@@ -1,11 +1,14 @@
 // Configuração do Cloudflare Workers para publicar o protótipo (site/public/index.html).
 // No painel do Cloudflare, conecte o Worker a este repositório com o diretório raiz "site";
 // a cada push na main, o Cloudflare roda "npx wrangler deploy" e publica a pasta public.
+// Nas outras branches, o Cloudflare roda "npx wrangler preview", que cria uma prévia do site
+// e exige o bloco "previews" abaixo (pode ficar vazio; assets e compatibilidade valem para os dois).
 {
   "name": "gradeinteligente",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./public",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "previews": {}
 }
