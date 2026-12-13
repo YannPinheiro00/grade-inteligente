@@ -852,6 +852,52 @@ t(g, "Transportes e Aeroespacial também contam as vagas", () => {
   for (const p of ["transportes", "aeroespacial"]) T.cmp(T.progresso({ percurso: p }).porCategoria.find((c) => c.id === "optativa").total, ">=", 3, p);
 });
 
+/* ---------- Grafo de bases aconselhadas: aciclicidade ---------- */
+g = "Grafo curricular (DAG)";
+t(g, "cada percurso, com as arestas do PPC, da trilha e as complementares, admite ordenação topológica (sem ciclos)", () => {
+  for (const p of P.percursos.map((x) => x.id))
+    for (const turno of ["matutino", "noturno"]) {
+      const r = ordemTopologica(T.ctx(p, turno));
+      T.ok(r.aciclico, `${p} (${turno}): ciclo ${(r.ciclo || []).join(" → ")}`);
+      T.eq(r.ordem.length, r.nos, `${p} (${turno}): todos os vértices ordenados`);
+      T.cmp(r.arestas, ">", 0, `${p} (${turno}): arestas`);
+    }
+});
+t(g, "a ordem topológica põe toda base antes da disciplina que ela fundamenta", () => {
+  for (const p of P.percursos.map((x) => x.id)) {
+    const ctx = T.ctx(p);
+    const pos = new Map(ordemTopologica(ctx).ordem.map((c, i) => [c, i]));
+    for (const [cod, lista] of ctx.bases) for (const b of lista) T.cmp(pos.get(b.codigo), "<", pos.get(cod), `${p}: ${b.codigo} antes de ${cod}`);
+  }
+});
+t(g, "o grafo completo (catálogo inteiro, todas as bases e as bases das optativas dos ramos) também é acíclico", () => {
+  const bases = new Map(CATALOGO.map((c) => [c.codigo, [...(D.bases[c.codigo] || [])]]));
+  for (const [cod, o] of Object.entries(D.ramos.basesOptativas || {}))
+    for (const [tipo, lista] of [["ppc", o.ppc || []], ["complementar", o.recomendadas || []]])
+      for (const b of lista) bases.get(cod)?.push({ codigo: b, tipo });
+  const r = ordemTopologica({ cur: CATALOGO, bases });
+  T.ok(r.aciclico, "ciclo " + (r.ciclo || []).join(" → "));
+  T.eq(r.ordem.length, CATALOGO.length);
+  for (const tipos of [["ppc"], ["ppc", "trilha"], ["complementar"]]) T.ok(ordemTopologica({ cur: CATALOGO, bases }, tipos).aciclico, tipos.join("+"));
+});
+t(g, "toda base aponta para uma disciplina do catálogo e nenhuma disciplina é base de si mesma", () => {
+  for (const [cod, lista] of Object.entries(D.bases)) {
+    T.ok(POR_CODIGO.has(cod), `${cod} existe no catálogo`);
+    for (const b of lista) { T.ok(POR_CODIGO.has(b.codigo), `${cod} ← ${b.codigo}`); T.ok(b.codigo !== cod, `${cod} é base de si mesma`); T.ok(["ppc", "trilha", "complementar"].includes(b.tipo), `${cod}: tipo ${b.tipo}`); }
+  }
+});
+t(g, "o detector acusa um ciclo quando se injeta uma aresta complementar de volta", () => {
+  const ctx = T.ctx("computacao");
+  const bases = new Map([...ctx.bases].map(([k, v]) => [k, [...v]]));
+  bases.get("BC001").push({ codigo: "BC017", tipo: "complementar" }); // Funções de Várias Variáveis → Cálculo Diferencial
+  const r = ordemTopologica({ cur: ctx.cur, bases });
+  T.ok(!r.aciclico, "ciclo detectado");
+  T.eq(r.ciclo[0], r.ciclo[r.ciclo.length - 1], "ciclo fechado");
+  T.ok(r.ciclo.includes("BC001") && r.ciclo.includes("BC017"), "ciclo passa pela aresta injetada: " + r.ciclo.join(" → "));
+  for (let i = 0; i + 1 < r.ciclo.length; i++) T.ok(bases.get(r.ciclo[i + 1]).some((b) => b.codigo === r.ciclo[i]), `aresta ${r.ciclo[i]} → ${r.ciclo[i + 1]}`);
+  T.ok(ordemTopologica(ctx).aciclico, "o grafo original segue sem ciclo");
+});
+
 module.exports = testes;
 ```
 
@@ -1279,7 +1325,7 @@ A nova suíte roda o próprio \`index.html\` num navegador real (Chromium) e cha
 
 | Arquivo | O que testa | Testes | Aprovados |
 | --- | --- | ---: | ---: |
-${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos e previsão", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, critérios de dificuldade, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
+${porArq.map((x) => `| \`${x.a}\` | ${{ "motor.test.js": "Motor da grade, catálogo dos PPCs, regras de cada percurso, dificuldade, ramos, previsão e aciclicidade do grafo de bases", "historico.test.js": "Leitura do histórico do SIGAA (PDF por coluna e texto), com quatro históricos reais anonimizados", "interface.test.js": "Rotas, configuração, fluxograma, grade, progresso, critérios de dificuldade, armazenamento, rede, desfazer e importação do histórico" }[x.a]} | ${x.n} | ${x.ok} |`).join("\n")}
 | **Total** | | **${resumo.total}** | **${resumo.aprovados}** |
 
 Os casos da suíte antiga foram portados um a um, com as mesmas expectativas sempre que a regra continua a mesma. Os testes de interface, que antes renderizavam componentes React isolados, agora abrem o site numa aba nova e navegam pelas rotas. Foram acrescentados casos para o que só existe nesta versão: horário do SIGAA (conflito), validação do estado salvo, armazenamento só na aba, ausência de envio de dados, pilha de desfazer e importação completa do histórico pela tela.
@@ -1303,6 +1349,26 @@ Estas diferenças não são falhas, e os testes foram ajustados para a regra des
 - **Vagas de optativa:** uma optativa aprovada preenche a primeira vaga livre, e a vaga marcada à mão é respeitada. Com o ramo de IA e Mineração de Dados e Aplicações na Engenharia (CO010) já aprovada, ela ocupa a Optativa I, e o motor sugere as outras duas do ramo nas vagas II e III.
 - **Títulos das áreas:** a interface usa "Sua grade sugerida", "Seu progresso" etc., e os testes de rota procuram o nome da área sem depender da frase exata.
 - **Fluxograma sem 2º ciclo:** Civil e a formação generalista mostram seis colunas no noturno, como na versão anterior.
+
+## Verificação da aciclicidade do grafo curricular
+
+O fluxograma, a prioridade da sugestão e a heurística de dificuldade tratam as bases aconselhadas como um grafo dirigido acíclico (DAG): cada disciplina é um vértice e cada base gera uma aresta da base para a disciplina que ela fundamenta. Além das arestas tiradas do PPC (\`ppc\`) e da trilha formativa oficial (\`trilha\`), o app acrescenta arestas complementares (\`complementar\`), inferidas pelos autores sem fonte documental. Como essas arestas foram escritas à mão, a ausência de ciclos não pode ser apenas afirmada.
+
+A função \`ordemTopologica\` do \`index.html\` aplica o algoritmo de Kahn: remove repetidamente os vértices sem base pendente e, se algum vértice sobrar, o grafo tem ciclo, que a função devolve explicitamente. O grupo **Grafo curricular (DAG)** de \`motor.test.js\` falha se houver ciclo:
+
+- em cada percurso (Computação, Transportes, Aeroespacial, Civil, Mecânica, Ambiental e formação generalista), nos dois turnos, com todas as arestas, inclusive as complementares;
+- no grafo completo do catálogo, somando as bases das optativas dos ramos de aprofundamento;
+- e confere que a ordem obtida põe toda base antes da disciplina que ela fundamenta.
+
+Um teste de controle injeta uma aresta complementar de volta (Funções de Várias Variáveis como base de Cálculo Diferencial) e exige que o detector acuse o ciclo Cálculo Integral → Funções de Várias Variáveis → Cálculo Diferencial → Cálculo Integral, mostrando que o teste de fato reprovaria um grafo com ciclo.
+
+| Grafo | Vértices | Arestas (PPC / trilha / complementar) | Maior cadeia de bases | Resultado |
+| --- | ---: | ---: | ---: | --- |
+| Engenharia da Computação | 115 | 99 (42 / 26 / 31) | 9 arestas | acíclico |
+| Engenharia de Transportes | 123 | 76 (16 / 17 / 43) | 7 arestas | acíclico |
+| Engenharia Aeroespacial | 127 | 61 (39 / 17 / 5) | 8 arestas | acíclico |
+| Formação generalista (BICT) | 101 | 73 (32 / 22 / 19) | 6 arestas | acíclico |
+| Catálogo completo, com bases das optativas dos ramos | 228 | 203 | 10 arestas | acíclico |
 
 ## O que a suíte não cobre
 
