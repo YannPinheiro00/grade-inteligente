@@ -367,6 +367,14 @@ t(g, "base aconselhada pendente reduz a prioridade, sem bloquear", () => {
   T.ok(integral.prioridade.partes.some((p) => p.valor < 0 && /base aconselhada pendente/.test(p.rotulo)));
   T.ok(integral.detalhes.some((d) => /Base aconselhada ainda pendente/.test(d)));
 });
+t(g, "arestas do PPC para optativas do rol não entram no n_d (critério da seção 4.2.1)", () => {
+  // O aluno cursa só 3 das 14 optativas do rol; as bases que o PPC cita para elas ficam só no quadro do ramo.
+  const rol = CATALOGO.filter((c) => c.grupo === "optativa-computacao");
+  T.eq(rol.length, 14, "optativas do rol da Computação");
+  for (const o of rol) T.ok((D.bases[o.codigo] || []).every((b) => b.tipo === "complementar"), `${o.codigo} sem aresta do PPC ou da trilha`);
+  const doPpc = Object.values(D.ramos.basesOptativas).flatMap((b) => b.ppc);
+  T.eq(doPpc.length, 10, "arestas do PPC para optativas, guardadas no quadro do ramo");
+});
 
 /* ---------- Período ---------- */
 g = "Período não informado";

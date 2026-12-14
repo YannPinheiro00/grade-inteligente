@@ -163,9 +163,12 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   ],
   // 10º período
   CE017: [{ codigo: "CE016", tipo: "ppc" }],
-  // Optativas: "ppc" só para o que o PPC cita na ementa (seção 8.2); o resto é sugestão do app.
-  // As bases iniciais citadas pelo PPC (Fundamentos da Computação, AED I) ficam fora daqui para não
-  // inflar a prioridade dessas disciplinas no 1º ciclo; aparecem no quadro do ramo de aprofundamento.
+  // Optativas do rol (grupo "optativa-computacao"): critério do TCC (seção 4.2.1), as arestas do PPC
+  // cujo destino é uma optativa do rol não entram aqui, para não contar no n_d da prioridade. O aluno
+  // cursa só 3 das 14 optativas; contá-las como dependentes certas inflaria a prioridade das bases
+  // (Fundamentos da Computação passaria de 7 para 13). São 10 arestas: Fundamentos da Computação → 6
+  // optativas, AED I → 3 e Cálculo Numérico → Computação Científica. Ficam em BASES_OPTATIVAS
+  // (trilhas-especializacao.ts) e aparecem no quadro do ramo de aprofundamento. Aqui só complementares.
   CO001: [
     { codigo: "CT010", tipo: "complementar" },
     { codigo: "BC016", tipo: "complementar" },
@@ -173,7 +176,6 @@ export const BASE_ACONSELHADA: Record<string, { codigo: string; tipo: TipoLigaca
   CO002: [{ codigo: "CT001", tipo: "complementar" }],
   CO003: [{ codigo: "CE006", tipo: "complementar" }],
   CO004: [{ codigo: "CE005", tipo: "complementar" }],
-  CO005: [{ codigo: "BC020", tipo: "ppc" }],
   CO006: [
     { codigo: "CT003", tipo: "complementar" },
     { codigo: "CT004", tipo: "complementar" },

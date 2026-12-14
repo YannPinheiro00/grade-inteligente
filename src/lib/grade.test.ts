@@ -515,6 +515,14 @@ describe("cenários do diagnóstico (motor corrigido)", () => {
     expect(tec?.foraDoTurnoPrevisto).toBe(true);
     expect(tec?.motivo).toContain("noite");
   });
+  it("arestas do PPC para optativas do rol não entram no n_d (critério da seção 4.2.1)", () => {
+    const rol = curriculo("computacao").filter((d) => d.grupo === "optativa-computacao");
+    expect(rol).toHaveLength(14);
+    for (const o of rol) {
+      expect((BASE_ACONSELHADA[o.codigo] ?? []).every((b) => b.tipo === "complementar")).toBe(true);
+    }
+    expect(Object.values(BASES_OPTATIVAS).flatMap((b) => b.ppc)).toHaveLength(10);
+  });
   it("base aconselhada pendente reduz a prioridade, sem bloquear", () => {
     const r = calcularGrade({
       ...base,
