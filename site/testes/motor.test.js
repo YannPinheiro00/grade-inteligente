@@ -695,4 +695,50 @@ t(g, "Transportes e Aeroespacial também contam as vagas", () => {
   for (const p of ["transportes", "aeroespacial"]) T.cmp(T.progresso({ percurso: p }).porCategoria.find((c) => c.id === "optativa").total, ">=", 3, p);
 });
 
+/* ---------- Grafo de bases aconselhadas: aciclicidade ---------- */
+g = "Grafo curricular (DAG)";
+t(g, "cada percurso, com as arestas do PPC, da trilha e as complementares, admite ordenação topológica (sem ciclos)", () => {
+  for (const p of P.percursos.map((x) => x.id))
+    for (const turno of ["matutino", "noturno"]) {
+      const r = ordemTopologica(T.ctx(p, turno));
+      T.ok(r.aciclico, `${p} (${turno}): ciclo ${(r.ciclo || []).join(" → ")}`);
+      T.eq(r.ordem.length, r.nos, `${p} (${turno}): todos os vértices ordenados`);
+      T.cmp(r.arestas, ">", 0, `${p} (${turno}): arestas`);
+    }
+});
+t(g, "a ordem topológica põe toda base antes da disciplina que ela fundamenta", () => {
+  for (const p of P.percursos.map((x) => x.id)) {
+    const ctx = T.ctx(p);
+    const pos = new Map(ordemTopologica(ctx).ordem.map((c, i) => [c, i]));
+    for (const [cod, lista] of ctx.bases) for (const b of lista) T.cmp(pos.get(b.codigo), "<", pos.get(cod), `${p}: ${b.codigo} antes de ${cod}`);
+  }
+});
+t(g, "o grafo completo (catálogo inteiro, todas as bases e as bases das optativas dos ramos) também é acíclico", () => {
+  const bases = new Map(CATALOGO.map((c) => [c.codigo, [...(D.bases[c.codigo] || [])]]));
+  for (const [cod, o] of Object.entries(D.ramos.basesOptativas || {}))
+    for (const [tipo, lista] of [["ppc", o.ppc || []], ["complementar", o.recomendadas || []]])
+      for (const b of lista) bases.get(cod)?.push({ codigo: b, tipo });
+  const r = ordemTopologica({ cur: CATALOGO, bases });
+  T.ok(r.aciclico, "ciclo " + (r.ciclo || []).join(" → "));
+  T.eq(r.ordem.length, CATALOGO.length);
+  for (const tipos of [["ppc"], ["ppc", "trilha"], ["complementar"]]) T.ok(ordemTopologica({ cur: CATALOGO, bases }, tipos).aciclico, tipos.join("+"));
+});
+t(g, "toda base aponta para uma disciplina do catálogo e nenhuma disciplina é base de si mesma", () => {
+  for (const [cod, lista] of Object.entries(D.bases)) {
+    T.ok(POR_CODIGO.has(cod), `${cod} existe no catálogo`);
+    for (const b of lista) { T.ok(POR_CODIGO.has(b.codigo), `${cod} ← ${b.codigo}`); T.ok(b.codigo !== cod, `${cod} é base de si mesma`); T.ok(["ppc", "trilha", "complementar"].includes(b.tipo), `${cod}: tipo ${b.tipo}`); }
+  }
+});
+t(g, "o detector acusa um ciclo quando se injeta uma aresta complementar de volta", () => {
+  const ctx = T.ctx("computacao");
+  const bases = new Map([...ctx.bases].map(([k, v]) => [k, [...v]]));
+  bases.get("BC001").push({ codigo: "BC017", tipo: "complementar" }); // Funções de Várias Variáveis → Cálculo Diferencial
+  const r = ordemTopologica({ cur: ctx.cur, bases });
+  T.ok(!r.aciclico, "ciclo detectado");
+  T.eq(r.ciclo[0], r.ciclo[r.ciclo.length - 1], "ciclo fechado");
+  T.ok(r.ciclo.includes("BC001") && r.ciclo.includes("BC017"), "ciclo passa pela aresta injetada: " + r.ciclo.join(" → "));
+  for (let i = 0; i + 1 < r.ciclo.length; i++) T.ok(bases.get(r.ciclo[i + 1]).some((b) => b.codigo === r.ciclo[i]), `aresta ${r.ciclo[i]} → ${r.ciclo[i + 1]}`);
+  T.ok(ordemTopologica(ctx).aciclico, "o grafo original segue sem ciclo");
+});
+
 module.exports = testes;

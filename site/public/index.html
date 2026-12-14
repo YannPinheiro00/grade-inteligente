@@ -876,6 +876,54 @@ function exigencias(percurso, cur) {
   return ex;
 }
 
+/**
+ * Ordenação topológica (algoritmo de Kahn) do grafo de bases aconselhadas.
+ * Vértices: disciplinas; arestas: base → disciplina que ela fundamenta. `tipos` filtra a origem das
+ * arestas ("ppc", "trilha", "complementar"); sem filtro, entram todas, inclusive as complementares
+ * inferidas pelo app. Se sobrar vértice com grau de entrada positivo, o grafo tem ciclo, e `ciclo`
+ * traz um deles (lista de códigos, com o primeiro repetido no fim). Aceita um contexto do percurso
+ * ou um objeto { cur, bases } montado à parte (usado nos testes).
+ */
+function ordemTopologica(ctx, tipos = null) {
+  const nos = ctx.cur.map((c) => c.codigo);
+  const entrada = new Map(nos.map((c) => [c, 0])), saida = new Map(nos.map((c) => [c, []]));
+  let arestas = 0;
+  for (const c of nos)
+    for (const b of ctx.bases.get(c) || []) {
+      if ((tipos && !tipos.includes(b.tipo)) || !saida.has(b.codigo)) continue;
+      saida.get(b.codigo).push(c);
+      entrada.set(c, entrada.get(c) + 1);
+      arestas++;
+    }
+  const nivel = new Map(), fila = nos.filter((c) => entrada.get(c) === 0), ordem = [];
+  for (const c of fila) nivel.set(c, 0);
+  while (fila.length) {
+    const u = fila.shift();
+    ordem.push(u);
+    for (const v of saida.get(u)) {
+      nivel.set(v, Math.max(nivel.get(v) ?? 0, nivel.get(u) + 1));
+      entrada.set(v, entrada.get(v) - 1);
+      if (entrada.get(v) === 0) fila.push(v);
+    }
+  }
+  let ciclo = null;
+  if (ordem.length < nos.length) {
+    // Sobra só o que está em ciclo ou depende de um: anda pelas bases até repetir um vértice.
+    const resto = new Set(nos.filter((c) => entrada.get(c) > 0));
+    const caminho = [], pos = new Map();
+    let c = [...resto][0];
+    while (!pos.has(c)) {
+      pos.set(c, caminho.length);
+      caminho.push(c);
+      c = (ctx.bases.get(c) || []).find((b) => resto.has(b.codigo) && (!tipos || tipos.includes(b.tipo))).codigo;
+    }
+    ciclo = caminho.slice(pos.get(c)).reverse();
+    ciclo.push(ciclo[0]);
+  }
+  const profundidadeMax = ordem.reduce((m, c) => Math.max(m, nivel.get(c)), 0);
+  return { nos: nos.length, arestas, ordem, aciclico: !ciclo, ciclo, profundidadeMax };
+}
+
 /** Profundidade da cadeia de bases (para a heurística de dificuldade). */
 function profundidade(ctx, cod, visit = new Set()) {
   if (ctx.prof.has(cod)) return ctx.prof.get(cod);
