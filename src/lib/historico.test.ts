@@ -304,6 +304,16 @@ describe("históricos SIGAA reais (anonimizados)", () => {
     }
   });
 
+  it("as fixtures não trazem nota, frequência, turma, semestre real nem ENADE", () => {
+    for (const fx of [bictFormando, bictAtivo, engenharia, engenharia2]) {
+      const { itens } = fx as { itens: ItemPdf[] };
+      const lido = lerHistoricoSigaa(itens);
+      expect(lido.tentativas.every((t) => t.nota === null)).toBe(true);
+      expect(lido.tentativas.every((t) => /^000\d\.[12]$/.test(t.periodoLetivo ?? ""))).toBe(true);
+      expect(itens.some((i) => /ENADE|Docente|Período Letivo Atual|Status:/.test(i.s))).toBe(false);
+    }
+  });
+
   it("todas as disciplinas citadas existem no catálogo", () => {
     const codigos = new Set(DISCIPLINAS.map((d) => d.codigo));
     for (const r of [formando, ativo, eng, eng2])
