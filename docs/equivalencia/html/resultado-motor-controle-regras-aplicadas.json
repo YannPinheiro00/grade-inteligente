@@ -1,0 +1,94 @@
+{
+ "errosAntes": {},
+ "errosDepois": {},
+ "antes": "00583b8 com as regras de 9e45fad e 7fe645b aplicadas",
+ "depois": "d3bcbb6 (main)",
+ "perfis": 10000,
+ "entradasIguais": true,
+ "funcoes": 20,
+ "comparacoes": 124090,
+ "diferencas": 0,
+ "porFuncao": {
+  "contexto": {
+   "comparacoes": 14,
+   "diferencas": 0
+  },
+  "duracao": {
+   "comparacoes": 14,
+   "diferencas": 0
+  },
+  "exigencias": {
+   "comparacoes": 14,
+   "diferencas": 0
+  },
+  "profundidade": {
+   "comparacoes": 1340,
+   "diferencas": 0
+  },
+  "categoriaTrilha": {
+   "comparacoes": 1340,
+   "diferencas": 0
+  },
+  "rotuloGrupo": {
+   "comparacoes": 1340,
+   "diferencas": 0
+  },
+  "percursoInfo": {
+   "comparacoes": 14,
+   "diferencas": 0
+  },
+  "regraPercurso": {
+   "comparacoes": 14,
+   "diferencas": 0
+  },
+  "validarEstado": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "statusEfetivo": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "estimarPeriodo": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "periodoReferencia": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "motor": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "progresso": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "planoAteFormatura": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "optativasDasVagas": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "horasEletivas": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "cadeiaPendente": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "dificuldade": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  },
+  "calcularVisao": {
+   "comparacoes": 10000,
+   "diferencas": 0
+  }
+ },
+ "exemplos": {}
+}

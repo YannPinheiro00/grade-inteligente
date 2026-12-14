@@ -33,6 +33,7 @@ Planejador de semestre para alunos do Bacharelado Interdisciplinar em Ciência e
 | `src/components/planejamento/`       | Blocos da página (histórico, lista, painel lateral, resultado, formação generalista)                                                                 |
 | `src/components/TrilhaFormativa.tsx` | Trilha visual (fluxograma) de todos os percursos                                                                                                     |
 | `docs/historico-de-commits.md`       | O que cada commit do projeto mudou                                                                                                                   |
+| `docs/equivalencia/`                 | Scripts e resultados da verificação de equivalência entre versões (React e HTML) citada no TCC                                                       |
 
 Cada arquivo começa com um comentário, em português, que explica o seu papel; funções, tipos e blocos da tela também são comentados.
 
