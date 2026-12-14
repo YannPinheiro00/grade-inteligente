@@ -100,3 +100,7 @@ Também dá para rodar uma suíte só, com `bun run test:react` ou `bun run test
 As duas suítes também rodam no GitHub Actions (`.github/workflows/testes.yml`) a cada envio à `main` e em cada pull request; o resultado aparece na aba Actions e no próprio pull request.
 
 Alterações enviadas para `main` no GitHub sincronizam com o Lovable. Para atualizar o site publicado, use **Publish → Update** no Lovable.
+
+## Licença
+
+Código distribuído sob a licença MIT. Veja o arquivo [LICENSE](LICENSE).
