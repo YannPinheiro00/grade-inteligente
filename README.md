@@ -75,6 +75,7 @@ Cada arquivo começa com um comentário, em português, que explica o seu papel;
 - Desenho Computacional no noturno (ajustado para o 2º período; o PPC indica o 3º).
 - Equivalências entre BF015/CO005 (Computação Científica) e BG002/CO007 (Governança de TI).
 - PPCs do 2º ciclo de Civil, Mecânica e Ambiental e Sanitária.
+- Avaliação formal sobre trilhas formativas, para análise mais completa de aderência das cadeiras sugeridas para as subáreas estudadas.
 
 ## Desenvolvimento
 
