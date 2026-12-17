@@ -1,0 +1,41 @@
+{
+ "erros": 0,
+ "perfis": 10000,
+ "funcoesComparadas": 25,
+ "porFuncao": {
+  "g.aulasSemanais": 228,
+  "g.categoria": 228,
+  "g.ehOpcaoDeOptativa": 228,
+  "tf.categoriaTrilha": 228,
+  "g.profundidadeBase": 228,
+  "g.periodoDisciplina": 456,
+  "g.exigenciasEletivas": 7,
+  "g.nucleosLivreEscolha": 7,
+  "g.curriculo": 7,
+  "g.duracaoPercurso": 14,
+  "g.ordenarPorPeriodo": 14,
+  "tf.listarLigacoesTrilha": 14,
+  "g.curtoDaEngenharia": 7,
+  "g.rotulosGrupo": 8,
+  "g.calcularGrade": 10000,
+  "g.calcularProgresso": 10000,
+  "g.horasEletivasFaltando": 10000,
+  "g.estimarPeriodo": 10000,
+  "g.avaliarDificuldade": 10000,
+  "g.preencherVagasOptativas": 10000,
+  "tf.faltaBaseAconselhada": 10000,
+  "tf.contarLiberadas": 10000,
+  "tf.faixaColuna": 10000,
+  "te.optativasDasVagas": 1758,
+  "te.trilhaEspecializacao": 1758
+ },
+ "comparacoes": 95190,
+ "diferencas": 0,
+ "exemplos": [],
+ "soNaNova": [
+  "g.aprovadaOuCursando",
+  "g.somarHoras",
+  "ba.basesObrigatorias"
+ ],
+ "soNaAntiga": []
+}
